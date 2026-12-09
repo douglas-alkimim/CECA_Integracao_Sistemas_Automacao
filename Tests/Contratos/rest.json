@@ -1,0 +1,78 @@
+{
+  "aquisicao": {
+    "id": 26,
+    "instante": "2026-12-07T12:00:00.000000Z",
+    "data": "2026-12-07",
+    "hora": "09:00:00",
+    "qualidade": "boa",
+    "nivel": 50,
+    "vazao_entrada": 12,
+    "vazao_saida": 6,
+    "pressao_recalque": 2.5,
+    "setpoint_nivel": 60,
+    "bomba_1": 1,
+    "bomba_2": 0,
+    "valvula_saida": 1,
+    "modo_automatico": 0,
+    "trip_nivel": 0,
+    "trip_pressao": 0
+  },
+  "comandos": {
+    "modo": {
+      "automatico": false
+    },
+    "equipamento": {
+      "equipamento": "bomba_1",
+      "ligar": true
+    },
+    "setpoint": {
+      "valor": 62.5
+    },
+    "rearme": {}
+  },
+  "formulario_candidato": {
+    "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c|rearme|1"
+  },
+  "eventos": [
+    {
+      "id": 12,
+      "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+      "instante": "2026-12-07T12:00:00.000000Z",
+      "origem": "streamlit",
+      "alvo": "modo_automatico",
+      "solicitado": 0,
+      "confirmado": 0,
+      "resultado": "confirmado",
+      "descricao": "Modo manual confirmado no campo."
+    }
+  ],
+  "erros": [
+    {
+      "http": 422,
+      "codigo": "invalido",
+      "exemplo": {
+        "valor": 90.1
+      }
+    },
+    {
+      "http": 409,
+      "codigo": "conflito",
+      "exemplo": {
+        "equipamento": "bomba_1",
+        "ligar": true
+      },
+      "precondicao": "AUTO"
+    },
+    {
+      "http": 503,
+      "codigo": "indisponivel",
+      "precondicao": "falha antes de enviar"
+    },
+    {
+      "http": 202,
+      "resultado": "incerto",
+      "precondicao": "perda da confirmação após envio"
+    }
+  ],
+  "formulario_fio": "intencao=&intencao=8145632e-5372-49fc-b21f-5c47fb342a2a%7Crearme%7C1"
+}

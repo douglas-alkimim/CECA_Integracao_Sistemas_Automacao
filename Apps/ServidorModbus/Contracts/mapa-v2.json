@@ -1,0 +1,96 @@
+{
+  "versao": 2,
+  "transporte": "Modbus TCP",
+  "porta_padrao": 1502,
+  "unit_id": 1,
+  "base": 0,
+  "ordem": "big-endian bytes e palavras",
+  "aquisicao": {
+    "funcao": 4,
+    "endereco": 0,
+    "quantidade": 10
+  },
+  "campos_input": [
+    {
+      "nome": "nivel",
+      "endereco": 0,
+      "palavras": 2,
+      "tipo": "float32"
+    },
+    {
+      "nome": "vazao_entrada",
+      "endereco": 2,
+      "palavras": 2,
+      "tipo": "float32"
+    },
+    {
+      "nome": "vazao_saida",
+      "endereco": 4,
+      "palavras": 2,
+      "tipo": "float32"
+    },
+    {
+      "nome": "pressao_recalque",
+      "endereco": 6,
+      "palavras": 2,
+      "tipo": "float32"
+    },
+    {
+      "nome": "setpoint_nivel",
+      "endereco": 8,
+      "palavras": 1,
+      "tipo": "uint16",
+      "divisor": 10
+    },
+    {
+      "nome": "estados",
+      "endereco": 9,
+      "palavras": 1,
+      "tipo": "bits",
+      "bits": [
+        "bomba_1",
+        "bomba_2",
+        "valvula_saida",
+        "modo_automatico",
+        "trip_nivel",
+        "trip_pressao"
+      ]
+    }
+  ],
+  "discrete_inputs": [
+    "bomba_1",
+    "bomba_2",
+    "valvula_saida",
+    "trip_nivel",
+    "trip_pressao"
+  ],
+  "coils": {
+    "0": "bomba_1",
+    "1": "bomba_2",
+    "2": "valvula_saida",
+    "10": "modo_automatico",
+    "11": "rearme"
+  },
+  "holding_registers": {
+    "0": {
+      "nome": "setpoint_nivel",
+      "min": 200,
+      "max": 900,
+      "divisor": 10
+    }
+  },
+  "funcoes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "excecoes": {
+    "01": "função não suportada",
+    "02": "endereço ou intervalo fora da área publicada",
+    "03": "quantidade, valor ou codificação inválidos",
+    "06": "comando recusado pelo modo, intertravamento ou condição de rearme"
+  }
+}

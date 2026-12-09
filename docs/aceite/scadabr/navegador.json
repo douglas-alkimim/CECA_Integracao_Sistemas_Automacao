@@ -1,0 +1,346 @@
+{
+  "utc": "2026-12-07T14:43:40.333Z",
+  "versao": "158.0.8127.108",
+  "resolucao": "1440x1080",
+  "migrada": {
+    "atuais": [
+      {
+        "chave": "nivel",
+        "texto": "LT-101 Nível do tanque\n57,5 %\n0 %\n100 %"
+      },
+      {
+        "chave": "vazao_entrada",
+        "texto": "FT-101 Vazão de entrada\n14,25 m³/h\n0 m³/h\n25 m³/h"
+      },
+      {
+        "chave": "vazao_saida",
+        "texto": "FT-102 Vazão de saída\n0 m³/h\n0 m³/h\n25 m³/h"
+      },
+      {
+        "chave": "pressao_recalque",
+        "texto": "PT-101 Pressão de recalque\n3,75 bar\n0 bar\n8 bar"
+      },
+      {
+        "chave": "setpoint_nivel",
+        "texto": "LIC-101.SP Referência\n62,5 %\n20 %\n90 %"
+      },
+      {
+        "chave": "bomba_1",
+        "texto": "P-101 Bomba principal\n1\n● Ligada"
+      },
+      {
+        "chave": "bomba_2",
+        "texto": "P-102 Bomba reserva\n1\n● Ligada"
+      },
+      {
+        "chave": "valvula_saida",
+        "texto": "XV-102 Válvula de saída\n0\n○ Fechada"
+      },
+      {
+        "chave": "modo_automatico",
+        "texto": "HS-100 Modo de operação\n0\n○ Manual"
+      }
+    ],
+    "tendencias": [
+      {
+        "chave": "nivel",
+        "pontos": 46
+      },
+      {
+        "chave": "vazao_entrada",
+        "pontos": 46
+      },
+      {
+        "chave": "vazao_saida",
+        "pontos": 46
+      },
+      {
+        "chave": "pressao_recalque",
+        "pontos": 46
+      },
+      {
+        "chave": "setpoint_nivel",
+        "pontos": 46
+      },
+      {
+        "chave": "bomba_1",
+        "pontos": 46
+      },
+      {
+        "chave": "bomba_2",
+        "pontos": 46
+      },
+      {
+        "chave": "valvula_saida",
+        "pontos": 46
+      },
+      {
+        "chave": "modo_automatico",
+        "pontos": 46
+      }
+    ]
+  },
+  "restaurada": {
+    "atuais": [
+      {
+        "chave": "nivel",
+        "texto": "LT-101 Nível do tanque\n57,5 %\n0 %\n100 %"
+      },
+      {
+        "chave": "vazao_entrada",
+        "texto": "FT-101 Vazão de entrada\n14,25 m³/h\n0 m³/h\n25 m³/h"
+      },
+      {
+        "chave": "vazao_saida",
+        "texto": "FT-102 Vazão de saída\n0 m³/h\n0 m³/h\n25 m³/h"
+      },
+      {
+        "chave": "pressao_recalque",
+        "texto": "PT-101 Pressão de recalque\n4,9 bar\n0 bar\n8 bar"
+      },
+      {
+        "chave": "setpoint_nivel",
+        "texto": "LIC-101.SP Referência\n63,5 %\n20 %\n90 %"
+      },
+      {
+        "chave": "bomba_1",
+        "texto": "P-101 Bomba principal\n0\n○ Desligada"
+      },
+      {
+        "chave": "bomba_2",
+        "texto": "P-102 Bomba reserva\n0\n○ Desligada"
+      },
+      {
+        "chave": "valvula_saida",
+        "texto": "XV-102 Válvula de saída\n1\n● Aberta"
+      },
+      {
+        "chave": "modo_automatico",
+        "texto": "HS-100 Modo de operação\n0\n○ Manual"
+      }
+    ],
+    "tendencias": [
+      {
+        "chave": "nivel",
+        "pontos": 73
+      },
+      {
+        "chave": "vazao_entrada",
+        "pontos": 73
+      },
+      {
+        "chave": "vazao_saida",
+        "pontos": 73
+      },
+      {
+        "chave": "pressao_recalque",
+        "pontos": 73
+      },
+      {
+        "chave": "setpoint_nivel",
+        "pontos": 73
+      },
+      {
+        "chave": "bomba_1",
+        "pontos": 73
+      },
+      {
+        "chave": "bomba_2",
+        "pontos": 73
+      },
+      {
+        "chave": "valvula_saida",
+        "pontos": 73
+      },
+      {
+        "chave": "modo_automatico",
+        "pontos": 73
+      }
+    ]
+  },
+  "stub": {
+    "foto": {
+      "nivel": 57.5,
+      "vazao_entrada": 14.25,
+      "vazao_saida": 0,
+      "pressao_recalque": 4.9,
+      "setpoint_nivel": 63.5,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 0,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    "flags": {
+      "falha": false,
+      "falha_hist": false,
+      "perder": false,
+      "corrida_auto": false
+    },
+    "amostras": 75,
+    "eventos": {
+      "fda9862e-c7c0-465b-b025-2279f05b627c": {
+        "id": 1,
+        "intencao": "fda9862e-c7c0-465b-b025-2279f05b627c",
+        "instante": "2026-12-07T14:43:24.938289+00:00",
+        "origem": "scadabr",
+        "alvo": "bomba_1",
+        "solicitado": 0,
+        "confirmado": null,
+        "resultado": "recusado",
+        "descricao": "Equipamento em AUTO."
+      },
+      "52a091db-f2c0-4f92-acd4-08e7d3b928a0": {
+        "id": 2,
+        "intencao": "52a091db-f2c0-4f92-acd4-08e7d3b928a0",
+        "instante": "2026-12-07T14:43:25.882964+00:00",
+        "origem": "scadabr",
+        "alvo": "modo_automatico",
+        "solicitado": 0,
+        "confirmado": 0,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "3d2c4be8-380d-4f76-b442-ce050b25b319": {
+        "id": 3,
+        "intencao": "3d2c4be8-380d-4f76-b442-ce050b25b319",
+        "instante": "2026-12-07T14:43:28.108011+00:00",
+        "origem": "scadabr",
+        "alvo": "bomba_1",
+        "solicitado": 0,
+        "confirmado": 0,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "64420d49-1091-47aa-a98d-14ef1eed44f4": {
+        "id": 4,
+        "intencao": "64420d49-1091-47aa-a98d-14ef1eed44f4",
+        "instante": "2026-12-07T14:43:28.979036+00:00",
+        "origem": "scadabr",
+        "alvo": "bomba_2",
+        "solicitado": 0,
+        "confirmado": 0,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "ceb9ded6-3e99-48c8-93e2-49ea2765b11e": {
+        "id": 5,
+        "intencao": "ceb9ded6-3e99-48c8-93e2-49ea2765b11e",
+        "instante": "2026-12-07T14:43:29.842633+00:00",
+        "origem": "scadabr",
+        "alvo": "valvula_saida",
+        "solicitado": 1,
+        "confirmado": 1,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "8adddd24-7492-4531-9694-2d6e1301534c": {
+        "id": 6,
+        "intencao": "8adddd24-7492-4531-9694-2d6e1301534c",
+        "instante": "2026-12-07T14:43:30.710305+00:00",
+        "origem": "scadabr",
+        "alvo": "setpoint_nivel",
+        "solicitado": 63.5,
+        "confirmado": 63.5,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b": {
+        "id": 7,
+        "intencao": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
+        "instante": "2026-12-07T14:43:34.975791+00:00",
+        "origem": "scadabr",
+        "alvo": "rearme",
+        "solicitado": 1,
+        "confirmado": null,
+        "resultado": "incerto",
+        "descricao": "Autoria do pulso sem confirmação."
+      },
+      "9b19b62f-04d8-444b-9338-91c6054d27b0": {
+        "id": 8,
+        "intencao": "9b19b62f-04d8-444b-9338-91c6054d27b0",
+        "instante": "2026-12-07T14:43:35.925642+00:00",
+        "origem": "scadabr",
+        "alvo": "rearme",
+        "solicitado": 1,
+        "confirmado": 0,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      },
+      "19ab83cd-36ce-4a55-88cb-f313266cc40a": {
+        "id": 9,
+        "intencao": "19ab83cd-36ce-4a55-88cb-f313266cc40a",
+        "instante": "2026-12-07T14:43:39.511178+00:00",
+        "origem": "scadabr",
+        "alvo": "modo_automatico",
+        "solicitado": 0,
+        "confirmado": 0,
+        "resultado": "confirmado",
+        "descricao": "Estado confirmado."
+      }
+    },
+    "chegadas": [
+      {
+        "id": "fda9862e-c7c0-465b-b025-2279f05b627c",
+        "alvo": "bomba_1",
+        "novo": true,
+        "corpo": "intencao=fda9862e-c7c0-465b-b025-2279f05b627c%7Cbomba_1%7C0"
+      },
+      {
+        "id": "52a091db-f2c0-4f92-acd4-08e7d3b928a0",
+        "alvo": "modo_automatico",
+        "novo": true,
+        "corpo": "intencao=52a091db-f2c0-4f92-acd4-08e7d3b928a0%7Cmodo_automatico%7C0"
+      },
+      {
+        "id": "3d2c4be8-380d-4f76-b442-ce050b25b319",
+        "alvo": "bomba_1",
+        "novo": true,
+        "corpo": "intencao=3d2c4be8-380d-4f76-b442-ce050b25b319%7Cbomba_1%7C0"
+      },
+      {
+        "id": "64420d49-1091-47aa-a98d-14ef1eed44f4",
+        "alvo": "bomba_2",
+        "novo": true,
+        "corpo": "intencao=64420d49-1091-47aa-a98d-14ef1eed44f4%7Cbomba_2%7C0"
+      },
+      {
+        "id": "ceb9ded6-3e99-48c8-93e2-49ea2765b11e",
+        "alvo": "valvula_saida",
+        "novo": true,
+        "corpo": "intencao=ceb9ded6-3e99-48c8-93e2-49ea2765b11e%7Cvalvula_saida%7C1"
+      },
+      {
+        "id": "8adddd24-7492-4531-9694-2d6e1301534c",
+        "alvo": "setpoint_nivel",
+        "novo": true,
+        "corpo": "intencao=8adddd24-7492-4531-9694-2d6e1301534c%7Csetpoint_nivel%7C63.5"
+      },
+      {
+        "id": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
+        "alvo": "rearme",
+        "novo": true,
+        "corpo": "intencao=6caf2bd7-de2b-42d8-9f0c-e9e0e272991b%7Crearme%7C1"
+      },
+      {
+        "id": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
+        "alvo": "rearme",
+        "novo": false,
+        "corpo": "intencao=6caf2bd7-de2b-42d8-9f0c-e9e0e272991b%7Crearme%7C1"
+      },
+      {
+        "id": "9b19b62f-04d8-444b-9338-91c6054d27b0",
+        "alvo": "rearme",
+        "novo": true,
+        "corpo": "intencao=9b19b62f-04d8-444b-9338-91c6054d27b0%7Crearme%7C1"
+      },
+      {
+        "id": "19ab83cd-36ce-4a55-88cb-f313266cc40a",
+        "alvo": "modo_automatico",
+        "novo": true,
+        "corpo": "intencao=19ab83cd-36ce-4a55-88cb-f313266cc40a%7Cmodo_automatico%7C0"
+      }
+    ]
+  }
+}

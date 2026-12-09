@@ -1,0 +1,388 @@
+{
+  "tarefas": [
+    {
+      "tarefa": "Pausa, navegação e consulta passiva; nove atuais e nove tendências conferidos",
+      "coletas": 1
+    },
+    {
+      "tarefa": "Reconhecimento e pausa da sessão A não alteram a sessão B",
+      "coletas": 4,
+      "diferenca": 1
+    },
+    {
+      "tarefa": "Falha explícita, vencimento e recuperação em ciclos de 1 s",
+      "coletas": 10
+    },
+    {
+      "tarefa": "Pedido pendente, confirmação, recusa e rearme com resposta perdida e consulta passiva",
+      "coletas": 15
+    },
+    {
+      "tarefa": "Atuação em AUTO bloqueada com explicação",
+      "coletas": 17
+    }
+  ],
+  "matriz": {
+    "ST-A1": {
+      "tag": "LT-101 · Nível do tanque",
+      "valor": "57,5 %",
+      "captura": "indicadores.png"
+    },
+    "ST-A2": {
+      "tag": "FT-101 · Vazão de entrada",
+      "valor": "14,25 m³/h",
+      "captura": "indicadores.png"
+    },
+    "ST-A3": {
+      "tag": "FT-102 · Vazão de saída",
+      "valor": "0 m³/h",
+      "captura": "indicadores.png"
+    },
+    "ST-A4": {
+      "tag": "PT-101 · Pressão de recalque",
+      "valor": "3,75 bar",
+      "captura": "indicadores.png"
+    },
+    "ST-A5": {
+      "tag": "LIC-101.SP · Referência de nível",
+      "valor": "62,5 %",
+      "captura": "indicadores.png"
+    },
+    "ST-A6": {
+      "tag": "P-101 · Bomba principal",
+      "valor": "Ligada",
+      "captura": "indicadores.png"
+    },
+    "ST-A7": {
+      "tag": "P-102 · Bomba reserva",
+      "valor": "Ligada",
+      "captura": "indicadores.png"
+    },
+    "ST-A8": {
+      "tag": "XV-102 · Válvula de saída",
+      "valor": "Fechada",
+      "captura": "indicadores.png"
+    },
+    "ST-A9": {
+      "tag": "HS-100 · Modo da estação",
+      "valor": "Manual",
+      "captura": "indicadores.png"
+    },
+    "ST-H1": {
+      "tag": "LT-101 · Nível do tanque",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · 55 %",
+        "2026-12-07T12:02:51.737261-03:00 · 54 %",
+        "2026-12-07T12:02:56.737261-03:00 · 57,5 %"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H2": {
+      "tag": "FT-101 · Vazão de entrada",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · 10 m³/h",
+        "2026-12-07T12:02:51.737261-03:00 · 0 m³/h",
+        "2026-12-07T12:02:56.737261-03:00 · 14,25 m³/h"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H3": {
+      "tag": "FT-102 · Vazão de saída",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · 4 m³/h",
+        "2026-12-07T12:02:51.737261-03:00 · 2 m³/h",
+        "2026-12-07T12:02:56.737261-03:00 · 0 m³/h"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H4": {
+      "tag": "PT-101 · Pressão de recalque",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · 2,1 bar",
+        "2026-12-07T12:02:51.737261-03:00 · 0,2 bar",
+        "2026-12-07T12:02:56.737261-03:00 · 3,75 bar"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H5": {
+      "tag": "LIC-101.SP · Referência de nível",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · 60 %",
+        "2026-12-07T12:02:51.737261-03:00 · 60 %",
+        "2026-12-07T12:02:56.737261-03:00 · 62,5 %"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H6": {
+      "tag": "P-101 · Bomba principal",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · Ligada",
+        "2026-12-07T12:02:51.737261-03:00 · Desligada",
+        "2026-12-07T12:02:56.737261-03:00 · Ligada"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H7": {
+      "tag": "P-102 · Bomba reserva",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · Desligada",
+        "2026-12-07T12:02:51.737261-03:00 · Desligada",
+        "2026-12-07T12:02:56.737261-03:00 · Ligada"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H8": {
+      "tag": "XV-102 · Válvula de saída",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · Aberta",
+        "2026-12-07T12:02:51.737261-03:00 · Aberta",
+        "2026-12-07T12:02:56.737261-03:00 · Fechada"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    },
+    "ST-H9": {
+      "tag": "HS-100 · Modo da estação",
+      "amostras": [
+        "2026-12-07T12:02:46.737261-03:00 · Automático",
+        "2026-12-07T12:02:51.737261-03:00 · Manual",
+        "2026-12-07T12:02:56.737261-03:00 · Manual"
+      ],
+      "fonte_eixo_px": 12.11,
+      "captura": "tendencias.png"
+    }
+  },
+  "inicio": "2026-12-07T15:02:51.336238+00:00",
+  "navegador": "153.0.8010.12",
+  "resultado": "aprovado",
+  "fim": "2026-12-07T15:03:38.969719+00:00",
+  "chamadas": [
+    {
+      "instante": "2026-12-07T15:02:56.188351+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:02:56.737261+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:02:58.365335+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:04.042167+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:04.512827+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:04.929755+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:06.554885+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:07.057568+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:10.493286+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:11.197103+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:15.638093+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:16.172391+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:23.731190+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:23.824027+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:26.730802+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:26.815600+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:27.341548+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:27.843241+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:28.313626+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:28.829104+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:29.345844+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:29.837449+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:30.342554+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:30.816796+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:30.926481+00:00",
+      "rota": "/planta/comandos/equipamento",
+      "metodo": "POST",
+      "intencao": "369a042b-6eaf-4d10-99fa-72709062c3b1",
+      "origem": "streamlit",
+      "corpo": {
+        "equipamento": "bomba_1",
+        "ligar": false
+      }
+    },
+    {
+      "instante": "2026-12-07T15:03:32.340133+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:32.863829+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:33.302854+00:00",
+      "rota": "/planta/comandos/equipamento",
+      "metodo": "POST",
+      "intencao": "c3f024b0-3d2b-4f0d-b3a5-6a0d6d03262c",
+      "origem": "streamlit",
+      "corpo": {
+        "equipamento": "bomba_1",
+        "ligar": false
+      }
+    },
+    {
+      "instante": "2026-12-07T15:03:33.352344+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:33.834205+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:34.342926+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:34.850457+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:35.228902+00:00",
+      "rota": "/planta/comandos/rearme",
+      "metodo": "POST",
+      "intencao": "29f8a8b6-9488-42d7-bff8-0e42ada64a4a",
+      "origem": "streamlit",
+      "corpo": {}
+    },
+    {
+      "instante": "2026-12-07T15:03:35.351058+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:35.619867+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:35.843339+00:00",
+      "rota": "/planta/comandos/intencoes/29f8a8b6-9488-42d7-bff8-0e42ada64a4a",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:36.380594+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:36.765842+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:37.367475+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:37.861399+00:00",
+      "rota": "/planta/medicoes/historico?quantidade=120",
+      "metodo": "GET"
+    },
+    {
+      "instante": "2026-12-07T15:03:38.386680+00:00",
+      "rota": "/planta/medicoes/atual?origem=streamlit",
+      "metodo": "GET"
+    }
+  ]
+}

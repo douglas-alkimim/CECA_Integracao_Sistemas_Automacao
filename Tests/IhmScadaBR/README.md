@@ -1,0 +1,31 @@
+# Ensaio individual do ScadaBR
+
+Esta bancada usa duas instâncias reais do ScadaBR 1.2 e um substituto REST do tanque. As portas 19200, 19201 e 19202 ficam no loopback. O projeto Compose tem nome próprio. As bases de ensaio podem ser recriadas para repetir o teste.
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `compose.yaml` | Supervisores de origem e destino, serviço de instalação e substituto REST. |
+| `substituto.py` | Aquisições e eventos de referência, retorno correlacionado, falhas controladas e registro dos reenvios. |
+| `legado.json` | Projeto original de Douglas usado no teste de migração. |
+| `legado.py` | Prepara o legado com a fonte de ensaio e comprova a preservação dos trios XID, instante e valor. |
+| `navegador.cjs` | Opera o Chromium, confere a matriz dos gráficos e exerce estados, alarmes, comandos e falhas. |
+
+## Reprodução a partir da raiz de Douglas
+
+Instalar Docker Compose, Python 3, Node.js, Playwright e Chromium. O navegador foi testado com Playwright 1.62.1 e Chrome 158. Se Playwright estiver em outro diretório, definir `NODE_PATH` com sua pasta de módulos. Para usar o Chrome já instalado, configurar `CHROMIUM_PATH` com o executável.
+
+```powershell
+$compose = 'Tests/IhmScadaBR/compose.yaml'
+docker compose -f $compose build scadabr instalador
+docker compose -f $compose up -d backend scadabr restaurado
+$env:PYTHONPATH = (Resolve-Path Apps/IhmScadaBR).Path
+$env:SCADABR_URL = 'http://127.0.0.1:19200/ScadaBR'
+python -B Tests/IhmScadaBR/legado.py preparar
+docker compose -f $compose run --rm instalador
+python -B Tests/IhmScadaBR/legado.py verificar
+docker compose -f $compose run --rm -e SCADABR_URL=http://restaurado:8080/ScadaBR -e PROJECT_FILE=/provas/exportacao.json -e EXPORT_FILE=/provas/reimportada.json instalador
+node Tests/IhmScadaBR/navegador.cjs
+docker compose -f $compose down
+```
+
+O script de preparação adapta apenas a fonte HTTP da cópia de ensaio. O programa de navegador verifica 9 indicadores e 9 tendências em cada uma das duas instalações, troca de vista, pausa/retorno da coleta, interrupções independentes de histórico e aquisição, ACK, condição de corrida de modo AUTO e os seis alvos de comando. O primeiro pulso de rearme é aplicado e tem sua resposta descartada. A nova chegada do mesmo UUID não soma outro pulso. Um novo clique gera outro UUID. Os arquivos resultantes ficam em [docs/aceite/scadabr](../../docs/aceite/scadabr/README.md).

@@ -1,0 +1,224 @@
+{
+  "versao": 1,
+  "finalidade": "Entradas observáveis de bancada para a interface. Cada cenário pode ser utilizado isoladamente.",
+  "amostras": [
+    {
+      "id": 701,
+      "instante": "2026-12-07T08:15:00-03:00",
+      "data": "2026-12-07",
+      "hora": "08:15:00",
+      "qualidade": "boa",
+      "nivel": 55,
+      "vazao_entrada": 10,
+      "vazao_saida": 4,
+      "pressao_recalque": 2.1,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 702,
+      "instante": "2026-12-07T08:15:05-03:00",
+      "data": "2026-12-07",
+      "hora": "08:15:05",
+      "qualidade": "boa",
+      "nivel": 54,
+      "vazao_entrada": 0,
+      "vazao_saida": 2,
+      "pressao_recalque": 0.2,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 0,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 703,
+      "instante": "2026-12-07T08:15:10-03:00",
+      "data": "2026-12-07",
+      "hora": "08:15:10",
+      "qualidade": "boa",
+      "nivel": 57.5,
+      "vazao_entrada": 14.25,
+      "vazao_saida": 0,
+      "pressao_recalque": 3.75,
+      "setpoint_nivel": 62.5,
+      "bomba_1": 1,
+      "bomba_2": 1,
+      "valvula_saida": 0,
+      "modo_automatico": 0,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    }
+  ],
+  "alarmes": [
+    {
+      "medicao": {
+        "id": 704,
+        "instante": "2026-12-07T08:15:15-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:15",
+        "qualidade": "boa",
+        "nivel": 90,
+        "vazao_entrada": 0,
+        "vazao_saida": 5,
+        "pressao_recalque": 0.2,
+        "setpoint_nivel": 70,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 1,
+        "modo_automatico": 0,
+        "trip_nivel": 0,
+        "trip_pressao": 0
+      },
+      "condicoes_ativas": [
+        "nivel_muito_alto"
+      ]
+    },
+    {
+      "medicao": {
+        "id": 705,
+        "instante": "2026-12-07T08:15:20-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:20",
+        "qualidade": "boa",
+        "nivel": 95,
+        "vazao_entrada": 0,
+        "vazao_saida": 3,
+        "pressao_recalque": 0.2,
+        "setpoint_nivel": 70,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 1,
+        "modo_automatico": 0,
+        "trip_nivel": 1,
+        "trip_pressao": 0
+      },
+      "condicoes_ativas": [
+        "nivel_muito_alto",
+        "desvio_nivel",
+        "protecao_nivel"
+      ]
+    },
+    {
+      "medicao": {
+        "id": 706,
+        "instante": "2026-12-07T08:15:25-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:25",
+        "qualidade": "boa",
+        "nivel": 84.5,
+        "vazao_entrada": 0,
+        "vazao_saida": 3,
+        "pressao_recalque": 0.2,
+        "setpoint_nivel": 80,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 1,
+        "modo_automatico": 0,
+        "trip_nivel": 0,
+        "trip_pressao": 0
+      },
+      "condicoes_ativas": []
+    },
+    {
+      "medicao": {
+        "id": 707,
+        "instante": "2026-12-07T08:15:30-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:30",
+        "qualidade": "boa",
+        "nivel": 19.5,
+        "vazao_entrada": 16,
+        "vazao_saida": 0,
+        "pressao_recalque": 4.75,
+        "setpoint_nivel": 40,
+        "bomba_1": 1,
+        "bomba_2": 1,
+        "valvula_saida": 0,
+        "modo_automatico": 1,
+        "trip_nivel": 0,
+        "trip_pressao": 0
+      },
+      "condicoes_ativas": [
+        "nivel_baixo",
+        "pressao_alta",
+        "desvio_nivel"
+      ]
+    },
+    {
+      "medicao": {
+        "id": 708,
+        "instante": "2026-12-07T08:15:35-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:35",
+        "qualidade": "boa",
+        "nivel": 20,
+        "vazao_entrada": 0,
+        "vazao_saida": 0,
+        "pressao_recalque": 5.25,
+        "setpoint_nivel": 40,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 0,
+        "modo_automatico": 0,
+        "trip_nivel": 0,
+        "trip_pressao": 1
+      },
+      "condicoes_ativas": [
+        "pressao_alta",
+        "protecao_pressao"
+      ]
+    },
+    {
+      "medicao": {
+        "id": 709,
+        "instante": "2026-12-07T08:15:40-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:40",
+        "qualidade": "boa",
+        "nivel": 20,
+        "vazao_entrada": 0,
+        "vazao_saida": 0,
+        "pressao_recalque": 4.5,
+        "setpoint_nivel": 40,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 0,
+        "modo_automatico": 0,
+        "trip_nivel": 0,
+        "trip_pressao": 1
+      },
+      "condicoes_ativas": [
+        "protecao_pressao"
+      ]
+    },
+    {
+      "medicao": {
+        "id": 710,
+        "instante": "2026-12-07T08:15:45-03:00",
+        "data": "2026-12-07",
+        "hora": "08:15:45",
+        "qualidade": "boa",
+        "nivel": 20,
+        "vazao_entrada": 0,
+        "vazao_saida": 0,
+        "pressao_recalque": 4.5,
+        "setpoint_nivel": 40,
+        "bomba_1": 0,
+        "bomba_2": 0,
+        "valvula_saida": 0,
+        "modo_automatico": 0,
+        "trip_nivel": 0,
+        "trip_pressao": 0
+      },
+      "condicoes_ativas": []
+    }
+  ]
+}

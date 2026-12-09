@@ -1,0 +1,57 @@
+{
+  "descricao": "Fotografia determinística em modo manual",
+  "modbus_tcp_request_hex": "00 13 00 00 00 06 01 04 00 00 00 0a",
+  "modbus_tcp_response_hex": "00 13 00 00 00 17 01 04 14 42 48 00 00 41 40 00 00 40 c0 00 00 40 20 00 00 02 58 00 05",
+  "registradores": [
+    16968,
+    0,
+    16704,
+    0,
+    16576,
+    0,
+    16416,
+    0,
+    600,
+    5
+  ],
+  "esperado": {
+    "nivel": 50,
+    "vazao_entrada": 12,
+    "vazao_saida": 6,
+    "pressao_recalque": 2.5,
+    "setpoint_nivel": 60,
+    "bomba_1": 1,
+    "bomba_2": 0,
+    "valvula_saida": 1,
+    "modo_automatico": 0,
+    "trip_nivel": 0,
+    "trip_pressao": 0
+  },
+  "consultas": [
+    {
+      "pdu": "04 00 08 00 02",
+      "resposta": "04 04 02 58 00 05",
+      "aquisicoes": 0
+    },
+    {
+      "pdu": "04 00 00 00 01",
+      "resposta": "04 02 42 48",
+      "aquisicoes": 0
+    },
+    {
+      "pdu": "04 00 09 00 02",
+      "resposta": "84 02",
+      "aquisicoes": 0
+    },
+    {
+      "pdu": "06 00 00 03 85",
+      "resposta": "86 03",
+      "aquisicoes": 0
+    },
+    {
+      "pdu": "05 00 0c ff 00",
+      "resposta": "85 02",
+      "aquisicoes": 0
+    }
+  ]
+}

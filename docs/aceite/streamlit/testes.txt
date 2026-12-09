@@ -1,0 +1,12 @@
+test_agenda_isolada_e_ciclo_dos_alarmes (__main__.TesteOperacao.test_agenda_isolada_e_ciclo_dos_alarmes) ... ok
+test_coleta_e_historico_independentes (__main__.TesteOperacao.test_coleta_e_historico_independentes) ... ok
+test_falha_de_inicializacao_nao_publica_singleton_parcial (__main__.TesteOperacao.test_falha_de_inicializacao_nao_publica_singleton_parcial) ... ok
+test_isolamento_do_dominio (__main__.TesteOperacao.test_isolamento_do_dominio) ... ok
+test_pedidos (__main__.TesteOperacao.test_pedidos) ... ok
+test_um_trabalho_por_sessao_mesmo_em_timeout_e_pausa (__main__.TesteOperacao.test_um_trabalho_por_sessao_mesmo_em_timeout_e_pausa)
+Um worker lento não cria outro pedido nem inicia coleta após pausa. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.211s
+
+OK

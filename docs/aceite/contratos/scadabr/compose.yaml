@@ -1,0 +1,22 @@
+name: tq100-w001
+services:
+  origem:
+    image: cmdviegas/scadabr:1.2
+    ports:
+      - "127.0.0.1:19481:8080"
+    networks: [bancada]
+  restaurado:
+    image: cmdviegas/scadabr:1.2
+    ports:
+      - "127.0.0.1:19482:8080"
+    networks: [bancada]
+  receptor:
+    image: python:3.12-slim
+    command: ["python", "-u", "/prova/receptor.py"]
+    volumes:
+      - ./receptor.py:/prova/receptor.py:ro
+    ports:
+      - "127.0.0.1:19483:8000"
+    networks: [bancada]
+networks:
+  bancada: {}

@@ -1,0 +1,49 @@
+{
+  "codificacao": "application/x-www-form-urlencoded",
+  "bons": [
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0000|modo_automatico|0"
+    },
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0001|bomba_1|1"
+    },
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0002|bomba_2|0"
+    },
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0003|valvula_saida|1"
+    },
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0004|setpoint_nivel|62.5"
+    },
+    {
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0005|rearme|1"
+    }
+  ],
+  "invalidos": [
+    "00000000-0000-0000-0000-000000000000|rearme|0",
+    "00000000-0000-0000-0000-000000000000|modo_automatico|9",
+    "00000000-0000-0000-0000-000000000000|setpoint_nivel|90.1",
+    "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx|valvula_saida|1"
+  ],
+  "repeticao": [
+    {
+      "passo": 1,
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0005|rearme|1",
+      "falha": "descartar a resposta após o processamento",
+      "pulsos_acumulados": 1
+    },
+    {
+      "passo": 2,
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0005|rearme|1",
+      "efeito": "devolver o resultado registrado",
+      "pulsos_acumulados": 1
+    },
+    {
+      "passo": 3,
+      "intencao": "0d32422b-71a9-4726-a858-53066afd0006|rearme|1",
+      "efeito": "segunda ação deliberada",
+      "pulsos_acumulados": 2
+    }
+  ]
+}

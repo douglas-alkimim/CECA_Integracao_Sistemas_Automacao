@@ -1,0 +1,1734 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Supervisão de nível TQ-100",
+    "version": "2.0.0",
+    "description": "Contrato de bancada da onda W001. Campos e unidades em catalogo.json."
+  },
+  "paths": {
+    "/saude": {
+      "get": {
+        "operationId": "saude",
+        "summary": "Prontidão passiva do backend.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saude"
+                },
+                "example": {
+                  "estado": "pronto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/variaveis": {
+      "get": {
+        "operationId": "variaveis",
+        "summary": "Catálogo operacional.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogo"
+                },
+                "example": {
+                  "nivel": {
+                    "tag": "LT-101",
+                    "descricao": "Nível do tanque",
+                    "tipo": "analogica",
+                    "tipo_dado": "float32",
+                    "unidade": "%",
+                    "min": 0,
+                    "max": 100
+                  },
+                  "vazao_entrada": {
+                    "tag": "FT-101",
+                    "descricao": "Vazão de entrada",
+                    "tipo": "analogica",
+                    "tipo_dado": "float32",
+                    "unidade": "m³/h",
+                    "min": 0,
+                    "max": 25
+                  },
+                  "vazao_saida": {
+                    "tag": "FT-102",
+                    "descricao": "Vazão de saída",
+                    "tipo": "analogica",
+                    "tipo_dado": "float32",
+                    "unidade": "m³/h",
+                    "min": 0,
+                    "max": 25
+                  },
+                  "pressao_recalque": {
+                    "tag": "PT-101",
+                    "descricao": "Pressão de recalque",
+                    "tipo": "analogica",
+                    "tipo_dado": "float32",
+                    "unidade": "bar",
+                    "min": 0,
+                    "max": 8
+                  },
+                  "setpoint_nivel": {
+                    "tag": "LIC-101.SP",
+                    "descricao": "Setpoint de nível",
+                    "tipo": "analogica",
+                    "tipo_dado": "decimal",
+                    "unidade": "%",
+                    "min": 20,
+                    "max": 90
+                  },
+                  "bomba_1": {
+                    "tag": "P-101",
+                    "descricao": "Bomba principal",
+                    "tipo": "discreta",
+                    "tipo_dado": "binario",
+                    "unidade": "",
+                    "min": 0,
+                    "max": 1
+                  },
+                  "bomba_2": {
+                    "tag": "P-102",
+                    "descricao": "Bomba reserva",
+                    "tipo": "discreta",
+                    "tipo_dado": "binario",
+                    "unidade": "",
+                    "min": 0,
+                    "max": 1
+                  },
+                  "valvula_saida": {
+                    "tag": "XV-102",
+                    "descricao": "Válvula de saída",
+                    "tipo": "discreta",
+                    "tipo_dado": "binario",
+                    "unidade": "",
+                    "min": 0,
+                    "max": 1
+                  },
+                  "modo_automatico": {
+                    "tag": "HS-100",
+                    "descricao": "Modo automático",
+                    "tipo": "discreta",
+                    "tipo_dado": "binario",
+                    "unidade": "",
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/medicoes/atual": {
+      "get": {
+        "operationId": "adquirir",
+        "summary": "Aquisição nova e persistência íntegra.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "origem",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "scadabr",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Medicao"
+                },
+                "example": {
+                  "id": 26,
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "data": "2026-12-07",
+                  "hora": "09:00:00",
+                  "qualidade": "boa",
+                  "nivel": 50,
+                  "vazao_entrada": 12,
+                  "vazao_saida": 6,
+                  "pressao_recalque": 2.5,
+                  "setpoint_nivel": 60,
+                  "bomba_1": 1,
+                  "bomba_2": 0,
+                  "valvula_saida": 1,
+                  "modo_automatico": 0,
+                  "trip_nivel": 0,
+                  "trip_pressao": 0
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Impede reaproveitamento da aquisição.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/medicoes/ultima": {
+      "get": {
+        "operationId": "ultima",
+        "summary": "Última amostra persistida, sem consulta ao campo.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Medicao"
+                },
+                "example": {
+                  "id": 26,
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "data": "2026-12-07",
+                  "hora": "09:00:00",
+                  "qualidade": "boa",
+                  "nivel": 50,
+                  "vazao_entrada": 12,
+                  "vazao_saida": 6,
+                  "pressao_recalque": 2.5,
+                  "setpoint_nivel": 60,
+                  "bomba_1": 1,
+                  "bomba_2": 0,
+                  "valvula_saida": 1,
+                  "modo_automatico": 0,
+                  "trip_nivel": 0,
+                  "trip_pressao": 0
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Ainda sem registro para esta consulta."
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/medicoes/historico": {
+      "get": {
+        "operationId": "historico",
+        "summary": "Últimas N medições em ordem de aquisição crescente.",
+        "parameters": [
+          {
+            "name": "quantidade",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 120
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Medicao"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 26,
+                    "instante": "2026-12-07T12:00:00.000000Z",
+                    "data": "2026-12-07",
+                    "hora": "09:00:00",
+                    "qualidade": "boa",
+                    "nivel": 50,
+                    "vazao_entrada": 12,
+                    "vazao_saida": 6,
+                    "pressao_recalque": 2.5,
+                    "setpoint_nivel": 60,
+                    "bomba_1": 1,
+                    "bomba_2": 0,
+                    "valvula_saida": 1,
+                    "modo_automatico": 0,
+                    "trip_nivel": 0,
+                    "trip_pressao": 0
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/eventos": {
+      "get": {
+        "operationId": "eventos",
+        "summary": "Eventos mais recentes primeiro.",
+        "parameters": [
+          {
+            "name": "quantidade",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Evento"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 12,
+                    "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                    "instante": "2026-12-07T12:00:00.000000Z",
+                    "origem": "streamlit",
+                    "alvo": "modo_automatico",
+                    "solicitado": 0,
+                    "confirmado": 0,
+                    "resultado": "confirmado",
+                    "descricao": "Modo manual confirmado no campo."
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/ultimo": {
+      "get": {
+        "operationId": "ultimoComando",
+        "summary": "Último comando da origem; consulta passiva para a IHM.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "origem",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "scadabr",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "modo_automatico",
+                  "solicitado": 0,
+                  "confirmado": 0,
+                  "resultado": "confirmado",
+                  "descricao": "Modo manual confirmado no campo."
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Ainda sem registro para esta consulta."
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/intencoes/{intencao}": {
+      "get": {
+        "operationId": "consultarIntencao",
+        "summary": "Resultado registrado de uma intenção.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intencao",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "modo_automatico",
+                  "solicitado": 0,
+                  "confirmado": 0,
+                  "resultado": "confirmado",
+                  "descricao": "Modo manual confirmado no campo."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Intenção desconhecida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "desconhecida",
+                  "descricao": "Intenção desconhecida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Capacidade indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "Capacidade indisponível.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/modo": {
+      "post": {
+        "operationId": "enviarModo",
+        "summary": "Solicita e confirma modo no equipamento.",
+        "parameters": [
+          {
+            "name": "X-Intencao",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Origem",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Modo"
+              },
+              "example": {
+                "automatico": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado. Para repetição da intenção, devolve o resultado já registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "modo_automatico",
+                  "solicitado": 0,
+                  "confirmado": 0,
+                  "resultado": "confirmado",
+                  "descricao": "Modo manual confirmado."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Ação registrada, efeito pendente ou incerto. Consultar a intenção e realizar confirmação passiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "modo_automatico",
+                  "solicitado": 0,
+                  "confirmado": null,
+                  "resultado": "incerto",
+                  "descricao": "Resposta à escrita perdida."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de modo, proteção ou reutilização divergente de uma intenção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "conflito",
+                  "descricao": "Conflito de conteúdo com a intenção gravada.",
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O pedido não chegou a ser enviado ao campo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "O pedido não chegou a ser enviado ao campo.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/equipamento": {
+      "post": {
+        "operationId": "enviarEquipamento",
+        "summary": "Solicita e confirma equipamento no equipamento.",
+        "parameters": [
+          {
+            "name": "X-Intencao",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Origem",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Equipamento"
+              },
+              "example": {
+                "equipamento": "bomba_1",
+                "ligar": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado. Para repetição da intenção, devolve o resultado já registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "bomba_1",
+                  "solicitado": 1,
+                  "confirmado": 1,
+                  "resultado": "confirmado",
+                  "descricao": "P-101 confirmada ligada."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Ação registrada, efeito pendente ou incerto. Consultar a intenção e realizar confirmação passiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "bomba_1",
+                  "solicitado": 1,
+                  "confirmado": null,
+                  "resultado": "incerto",
+                  "descricao": "Resposta à escrita perdida."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de modo, proteção ou reutilização divergente de uma intenção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "conflito",
+                  "descricao": "Equipamento em automático.",
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O pedido não chegou a ser enviado ao campo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "O pedido não chegou a ser enviado ao campo.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/setpoint": {
+      "post": {
+        "operationId": "enviarSetpoint",
+        "summary": "Solicita e confirma setpoint no equipamento.",
+        "parameters": [
+          {
+            "name": "X-Intencao",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Origem",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Setpoint"
+              },
+              "example": {
+                "valor": 62.5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado. Para repetição da intenção, devolve o resultado já registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "setpoint_nivel",
+                  "solicitado": 62.5,
+                  "confirmado": 62.5,
+                  "resultado": "confirmado",
+                  "descricao": "Setpoint confirmado em 62,5%."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Ação registrada, efeito pendente ou incerto. Consultar a intenção e realizar confirmação passiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "setpoint_nivel",
+                  "solicitado": 62.5,
+                  "confirmado": null,
+                  "resultado": "incerto",
+                  "descricao": "Resposta à escrita perdida."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de modo, proteção ou reutilização divergente de uma intenção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "conflito",
+                  "descricao": "Conflito de conteúdo com a intenção gravada.",
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O pedido não chegou a ser enviado ao campo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "O pedido não chegou a ser enviado ao campo.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/rearme": {
+      "post": {
+        "operationId": "enviarRearme",
+        "summary": "Solicita e confirma rearme no equipamento.",
+        "parameters": [
+          {
+            "name": "X-Intencao",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Origem",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "streamlit",
+                "operador"
+              ],
+              "default": "operador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rearme"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado. Para repetição da intenção, devolve o resultado já registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "rearme",
+                  "solicitado": 1,
+                  "confirmado": 0,
+                  "resultado": "confirmado",
+                  "descricao": "Rearme recebido; proteção de pressão confirmada liberada."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Ação registrada, efeito pendente ou incerto. Consultar a intenção e realizar confirmação passiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "streamlit",
+                  "alvo": "rearme",
+                  "solicitado": 1,
+                  "confirmado": null,
+                  "resultado": "incerto",
+                  "descricao": "Resposta à escrita perdida."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de modo, proteção ou reutilização divergente de uma intenção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "conflito",
+                  "descricao": "Pressão acima do limite de rearme.",
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O pedido não chegou a ser enviado ao campo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "O pedido não chegou a ser enviado ao campo.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/planta/comandos/scadabr": {
+      "post": {
+        "operationId": "publicarScadaBR",
+        "summary": "Trata o formulário do HTTP Sender do ScadaBR 1.2 e correlaciona o feedback pelo UUID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "intencao": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\|(?:(?:modo_automatico|bomba_1|bomba_2|valvula_saida)\\|[01]|rearme\\|1|setpoint_nivel\\|(?:[2-8][0-9](?:\\.[0-9])?|90(?:\\.0)?))$"
+                      },
+                      {
+                        "const": ""
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\|(?:(?:modo_automatico|bomba_1|bomba_2|valvula_saida)\\|[01]|rearme\\|1|setpoint_nivel\\|(?:[2-8][0-9](?:\\.[0-9])?|90(?:\\.0)?))$"
+                            },
+                            {
+                              "const": ""
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "intencao"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c|rearme|1"
+              },
+              "encoding": {
+                "intencao": {
+                  "style": "form",
+                  "explode": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado. Para repetição da intenção, devolve o resultado já registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "scadabr",
+                  "alvo": "rearme",
+                  "solicitado": 1,
+                  "confirmado": 0,
+                  "resultado": "confirmado",
+                  "descricao": "Rearme recebido; proteção de pressão confirmada liberada."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Ação registrada, efeito pendente ou incerto. Consultar a intenção e realizar confirmação passiva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                },
+                "example": {
+                  "id": 12,
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                  "instante": "2026-12-07T12:00:00.000000Z",
+                  "origem": "scadabr",
+                  "alvo": "rearme",
+                  "solicitado": 1,
+                  "confirmado": null,
+                  "resultado": "incerto",
+                  "descricao": "Resposta à escrita perdida."
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Somente sentinelas vazias; zero atuações."
+          },
+          "207": {
+            "description": "Mais de uma intenção válida. Resultado na ordem do formulário.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "integer",
+                        "enum": [
+                          200,
+                          202,
+                          409,
+                          503
+                        ]
+                      },
+                      "corpo": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/Evento"
+                          },
+                          {
+                            "$ref": "#/components/schemas/Falha"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "corpo"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "example": [
+                  {
+                    "status": 200,
+                    "corpo": {
+                      "id": 12,
+                      "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c",
+                      "instante": "2026-12-07T12:00:00.000000Z",
+                      "origem": "scadabr",
+                      "alvo": "rearme",
+                      "solicitado": 1,
+                      "confirmado": 0,
+                      "resultado": "confirmado",
+                      "descricao": "Rearme recebido; proteção de pressão confirmada liberada."
+                    }
+                  },
+                  {
+                    "status": 409,
+                    "corpo": {
+                      "codigo": "conflito",
+                      "descricao": "Equipamento em automático.",
+                      "intencao": "19d31696-09df-4d82-bfa4-8741929bc105"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito de modo, proteção ou reutilização divergente de uma intenção.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "conflito",
+                  "descricao": "Pressão acima do limite de rearme.",
+                  "intencao": "27d18f2a-e2ea-45cf-8634-71c6da0c971c"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "invalido",
+                  "descricao": "Entrada inválida.",
+                  "intencao": null
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O pedido não chegou a ser enviado ao campo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Falha"
+                },
+                "example": {
+                  "codigo": "indisponivel",
+                  "descricao": "O pedido não chegou a ser enviado ao campo.",
+                  "intencao": null
+                }
+              }
+            }
+          }
+        },
+        "description": "Um ou mais campos intencao, mantidos em ordem de chegada. Ignorar valores vazios iniciais e reter todas as intenções. Sem intenção válida em formulário apenas vazio, responder 204. Validar todo o formulário antes de enviar qualquer intenção; depois auditar e processar cada comando independentemente. Repetições de UUID consultam o resultado durável."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Medicao": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "hora": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?$"
+          },
+          "qualidade": {
+            "type": "string",
+            "enum": [
+              "boa"
+            ]
+          },
+          "nivel": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "vazao_entrada": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 25
+          },
+          "vazao_saida": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 25
+          },
+          "pressao_recalque": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "setpoint_nivel": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 90
+          },
+          "bomba_1": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "bomba_2": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "valvula_saida": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "modo_automatico": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "trip_nivel": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "trip_pressao": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "instante",
+          "data",
+          "hora",
+          "qualidade",
+          "nivel",
+          "vazao_entrada",
+          "vazao_saida",
+          "pressao_recalque",
+          "setpoint_nivel",
+          "bomba_1",
+          "bomba_2",
+          "valvula_saida",
+          "modo_automatico",
+          "trip_nivel",
+          "trip_pressao"
+        ],
+        "additionalProperties": false
+      },
+      "Evento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "intencao": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "instante": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "origem": {
+            "type": "string",
+            "enum": [
+              "streamlit",
+              "scadabr",
+              "operador",
+              "legado"
+            ]
+          },
+          "alvo": {
+            "type": "string"
+          },
+          "solicitado": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "confirmado": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "resultado": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "confirmado",
+              "recusado",
+              "indisponivel",
+              "incerto",
+              "legado"
+            ]
+          },
+          "descricao": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "intencao",
+          "instante",
+          "origem",
+          "alvo",
+          "solicitado",
+          "confirmado",
+          "resultado",
+          "descricao"
+        ],
+        "additionalProperties": false
+      },
+      "Falha": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "intencao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "codigo",
+          "descricao",
+          "intencao"
+        ],
+        "additionalProperties": false
+      },
+      "Catalogo": {
+        "type": "object",
+        "properties": {
+          "nivel": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "vazao_entrada": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "vazao_saida": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "pressao_recalque": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "setpoint_nivel": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "bomba_1": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "bomba_2": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "valvula_saida": {
+            "$ref": "#/components/schemas/Variavel"
+          },
+          "modo_automatico": {
+            "$ref": "#/components/schemas/Variavel"
+          }
+        },
+        "required": [
+          "nivel",
+          "vazao_entrada",
+          "vazao_saida",
+          "pressao_recalque",
+          "setpoint_nivel",
+          "bomba_1",
+          "bomba_2",
+          "valvula_saida",
+          "modo_automatico"
+        ],
+        "additionalProperties": false
+      },
+      "Variavel": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "analogica",
+              "discreta"
+            ]
+          },
+          "tipo_dado": {
+            "type": "string",
+            "enum": [
+              "float32",
+              "decimal",
+              "binario"
+            ]
+          },
+          "unidade": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tag",
+          "descricao",
+          "tipo",
+          "tipo_dado",
+          "unidade",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false
+      },
+      "Saude": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pronto"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "Modo": {
+        "type": "object",
+        "properties": {
+          "automatico": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "automatico"
+        ],
+        "additionalProperties": false
+      },
+      "Equipamento": {
+        "type": "object",
+        "properties": {
+          "equipamento": {
+            "type": "string",
+            "enum": [
+              "bomba_1",
+              "bomba_2",
+              "valvula_saida"
+            ]
+          },
+          "ligar": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "equipamento",
+          "ligar"
+        ],
+        "additionalProperties": false
+      },
+      "Setpoint": {
+        "type": "object",
+        "properties": {
+          "valor": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 90,
+            "multipleOf": 0.1
+          }
+        },
+        "required": [
+          "valor"
+        ],
+        "additionalProperties": false
+      },
+      "Rearme": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  }
+}

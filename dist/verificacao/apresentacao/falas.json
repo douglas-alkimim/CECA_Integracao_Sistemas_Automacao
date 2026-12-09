@@ -1,0 +1,38 @@
+[
+  {
+    "numero": 1,
+    "titulo": "Cenário e instrumentação",
+    "fala": "Este é o meu trabalho de integração para supervisão de um tanque de nível. O tanque recebe água por duas bombas em paralelo, uma principal e outra de reserva. A água sai por uma válvula. A operação precisa conciliar capacidade de enchimento, consumo e proteção contra transbordamento e pressão alta. No sinótico, acompanhem o líquido desde as bombas até o tanque e depois até a saída. São nove variáveis. As cinco grandezas numéricas são nível em porcentagem, vazão de entrada, vazão de saída, pressão de recalque e referência de nível. As vazões são medidas em metros cúbicos por hora e a pressão em bar. Os quatro valores discretos indicam as duas bombas, a posição da válvula e o modo da estação. Cada indicação tem tag, escala ou texto de estado. As duas proteções aparecem como diagnósticos adicionais. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-01.wav"
+  },
+  {
+    "numero": 2,
+    "titulo": "Modelo e aquisição",
+    "fala": "No equipamento, o volume útil é de vinte metros cúbicos. A variação do volume é a vazão de entrada menos a vazão de saída. Ao expressar o nível em porcentagem e o tempo em horas, a função de transferência da vazão líquida para o nível é cinco dividido por ésse. O equipamento mantém a vazão constante no intervalo de cálculo de cinco minutos. A atualização discreta soma ao nível anterior cinco doze avos da vazão líquida e respeita os limites físicos de zero e cem por cento. Um exemplo permite conferir o sinal e a escala. Partindo de cinquenta por cento, com entrada líquida de seis metros cúbicos por hora, os três níveis seguintes são cinquenta e dois e meio, cinquenta e cinco, e cinquenta e sete e meio por cento. Na operação há também demanda, pressão e variação dos instrumentos. O equipamento aplica o modelo ao receber a leitura completa. O horário da amostra armazenada é a hora real de aquisição. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-02.wav"
+  },
+  {
+    "numero": 3,
+    "titulo": "Regras e intertravamentos",
+    "fala": "Há seis regras. A primeira liga a bomba principal quando o nível cai mais de oito pontos abaixo da referência. A segunda desliga essa bomba quando o nível passa de quatro pontos acima da referência. Essa diferença entre os limites evita comutação a cada pequena variação. A terceira liga a bomba de reserva com queda superior a vinte pontos e a desliga quando o nível alcança a referência. A quarta regra protege contra esvaziamento. A válvula fecha abaixo de dez por cento e volta a abrir acima de vinte. A quinta bloqueia as duas bombas quando o nível alcança noventa e cinco por cento. Elas só são liberadas abaixo de oitenta e cinco. A sexta retém a proteção quando a pressão supera cinco bar. O rearme exige pressão segura e pedido do operador. Essas duas proteções valem tanto em automático como em manual. Reconhecer um alarme registra ciência. O rearme atua sobre a retenção no equipamento. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-03.wav"
+  },
+  {
+    "numero": 4,
+    "titulo": "Arquitetura e qualidade da informação",
+    "fala": "As duas telas operam o mesmo tanque através da interface de supervisão. Streamlit e ScadaBR só trocam dados de processo pela API REST. O backend FastAPI faz a leitura industrial por Modbus TCP e grava a fotografia com o SQLAlchemy no SQLite. Ele é o único participante das duas redes. O histórico e a auditoria de comandos também passam pela API. Na arquitetura Vulcan, cada aplicação é responsável por suas capacidades. As entradas de protocolo e de tela chamam os casos públicos montados pela composição concreta. O equipamento decide a dinâmica e os intertravamentos. O backend decide a ordem da aquisição, a transação e a auditoria. As interfaces decidem a cadência de coleta e como apresentar a informação ao operador. No uso diário, horário, qualidade e idade ajudam a distinguir uma leitura atual da última leitura conhecida. Quando a comunicação cai, o valor antigo continua identificado e o comando dependente fica bloqueado. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-04.wav"
+  },
+  {
+    "numero": 5,
+    "titulo": "Operação nas duas IHMs",
+    "fala": "Agora vamos operar as duas interfaces restauradas. Primeiro abro a supervisão no Streamlit. A barra identifica a amostra e a qualidade. O sinótico mostra o caminho do líquido e os indicadores exibem as nove variáveis. A vista de tendências mostra as mesmas nove grandezas ao longo do tempo. Para as bombas, a válvula e o modo, observem os degraus. O nível, a pressão e as vazões permitem acompanhar variações contínuas. Vou para o ScadaBR. As fontes, os pontos, os detectores e as vistas foram recuperados da exportação nativa. O supervisório mostra o mesmo processo com sua própria periodicidade. Por isso os identificadores mais recentes das duas telas podem ser diferentes. O valor de cada tela deve corresponder ao seu identificador armazenado. Solicito o modo manual pelo Streamlit. Pelo ScadaBR, altero a referência de nível. Em ambos os casos, acompanho o resultado informado pela supervisão e procuro o mesmo identificador de intenção na auditoria. Essa associação mostra quem pediu, o que pediu e o que o equipamento confirmou. Ao final volto à referência original e seleciono automático. As duas interfaces têm nove indicadores e nove tendências cada uma, totalizando trinta e seis representações verificadas com dados. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-05.wav"
+  },
+  {
+    "numero": 6,
+    "titulo": "Persistência e encerramento",
+    "fala": "Para concluir, volto ao histórico. A leitura tem identificador, data, hora, grandezas numéricas e estados. A consulta recupera as amostras já gravadas e não faz o equipamento avançar. A migração conserva as vinte e cinco medições recebidas com o trabalho original. No ensaio, uma medição existente no início da exposição é recuperada novamente ao final e seus campos são comparados. Também recuperamos os eventos dos dois operadores por identificador. Isso fecha o percurso desde o equipamento, passando pela aquisição e persistência, até a decisão do operador e a confirmação do comando. O pacote reúne as quatro aplicações, a exportação nativa e o procedimento para repetir a restauração e a demonstração. ",
+    "arquivo": "E:\\Integracao\\Integracao_Douglas\\dist\\verificacao\\apresentacao\\fala-06.wav"
+  }
+]

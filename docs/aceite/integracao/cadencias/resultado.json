@@ -1,0 +1,699 @@
+{
+  "projeto": "tq100-w003",
+  "utc": "2026-12-07T15:03:47.105Z",
+  "periodosMs": {
+    "scadabr": 2000,
+    "streamlit": 1000
+  },
+  "medianasObservadasMs": {
+    "scadabr": 2001,
+    "streamlit": 997
+  },
+  "janelaOciosaMinimaMs": 5100,
+  "consultasPassivas": [
+    "2026-12-07T15:03:13.921Z",
+    "2026-12-07T15:03:14.592Z",
+    "2026-12-07T15:03:15.256Z",
+    "2026-12-07T15:03:15.929Z",
+    "2026-12-07T15:03:16.594Z",
+    "2026-12-07T15:03:17.268Z",
+    "2026-12-07T15:03:17.944Z",
+    "2026-12-07T15:03:18.604Z"
+  ],
+  "base": {
+    "utc": "2026-12-07T15:03:13.885Z",
+    "pedidos": 30,
+    "passos": 30,
+    "linhas": 440,
+    "ultimo": 440,
+    "scadabr": 29,
+    "streamlit": 1
+  },
+  "etapas": [
+    {
+      "nome": "Ambas pausadas e consultas passivas",
+      "inicio": "2026-12-07T15:03:13.885Z",
+      "fim": "2026-12-07T15:03:19.886Z",
+      "inicioLog": 30,
+      "fimLog": 30,
+      "delta": {
+        "pedidos": 0,
+        "passos": 0,
+        "linhas": 0,
+        "ultimo": 0,
+        "scadabr": 0,
+        "streamlit": 0
+      },
+      "primeiroId": null,
+      "ultimoId": null
+    },
+    {
+      "nome": "Somente ScadaBR",
+      "inicio": "2026-12-07T15:03:19.886Z",
+      "fim": "2026-12-07T15:03:26.606Z",
+      "inicioLog": 30,
+      "fimLog": 33,
+      "delta": {
+        "pedidos": 3,
+        "passos": 3,
+        "linhas": 3,
+        "ultimo": 3,
+        "scadabr": 3,
+        "streamlit": 0
+      },
+      "primeiroId": 441,
+      "ultimoId": 443
+    },
+    {
+      "nome": "Somente Streamlit",
+      "inicio": "2026-12-07T15:03:26.606Z",
+      "fim": "2026-12-07T15:03:31.461Z",
+      "inicioLog": 33,
+      "fimLog": 36,
+      "delta": {
+        "pedidos": 3,
+        "passos": 3,
+        "linhas": 3,
+        "ultimo": 3,
+        "scadabr": 0,
+        "streamlit": 3
+      },
+      "primeiroId": 444,
+      "ultimoId": 446
+    },
+    {
+      "nome": "As duas IHMs ativas",
+      "inicio": "2026-12-07T15:03:31.461Z",
+      "fim": "2026-12-07T15:03:38.857Z",
+      "inicioLog": 36,
+      "fimLog": 46,
+      "delta": {
+        "pedidos": 10,
+        "passos": 10,
+        "linhas": 10,
+        "ultimo": 10,
+        "scadabr": 4,
+        "streamlit": 6
+      },
+      "primeiroId": 447,
+      "ultimoId": 456
+    },
+    {
+      "nome": "ScadaBR continua após pausar Streamlit",
+      "inicio": "2026-12-07T15:03:40.214Z",
+      "fim": "2026-12-07T15:03:46.232Z",
+      "inicioLog": 48,
+      "fimLog": 50,
+      "delta": {
+        "pedidos": 2,
+        "passos": 2,
+        "linhas": 2,
+        "ultimo": 2,
+        "scadabr": 2,
+        "streamlit": 0
+      },
+      "primeiroId": 459,
+      "ultimoId": 460
+    }
+  ],
+  "intervaloAoPausar": {
+    "inicio": "2026-12-07T15:03:38.857Z",
+    "fim": "2026-12-07T15:03:40.214Z"
+  },
+  "fim": {
+    "utc": "2026-12-07T15:03:46.232Z",
+    "pedidos": 50,
+    "passos": 50,
+    "linhas": 460,
+    "ultimo": 460,
+    "scadabr": 39,
+    "streamlit": 11
+  },
+  "http": [
+    {
+      "hora": "2026-12-07T15:03:19.991388064Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:21.984918113Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:23.985790819Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:27.818764450Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:28.766199817Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:29.781415939Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:31.536727295Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:32.865672869Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:33.529199870Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:33.823808408Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:34.863509039Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:35.580011346Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:35.849143790Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:36.902960292Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:37.539946098Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:37.899542592Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:38.832458265Z",
+      "url": "/planta/medicoes/atual?origem=streamlit",
+      "status": 200,
+      "origem": "streamlit"
+    },
+    {
+      "hora": "2026-12-07T15:03:39.536397930Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:41.528211943Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    },
+    {
+      "hora": "2026-12-07T15:03:43.532377792Z",
+      "url": "/planta/medicoes/atual?origem=scadabr",
+      "status": 200,
+      "origem": "scadabr"
+    }
+  ],
+  "campo": [
+    {
+      "hora": "2026-12-07T15:03:19.977401270Z",
+      "numero": 31
+    },
+    {
+      "hora": "2026-12-07T15:03:21.975316445Z",
+      "numero": 32
+    },
+    {
+      "hora": "2026-12-07T15:03:23.975033818Z",
+      "numero": 33
+    },
+    {
+      "hora": "2026-12-07T15:03:27.799977257Z",
+      "numero": 34
+    },
+    {
+      "hora": "2026-12-07T15:03:28.760090811Z",
+      "numero": 35
+    },
+    {
+      "hora": "2026-12-07T15:03:29.774463782Z",
+      "numero": 36
+    },
+    {
+      "hora": "2026-12-07T15:03:31.521393610Z",
+      "numero": 37
+    },
+    {
+      "hora": "2026-12-07T15:03:32.845242536Z",
+      "numero": 38
+    },
+    {
+      "hora": "2026-12-07T15:03:33.519413389Z",
+      "numero": 39
+    },
+    {
+      "hora": "2026-12-07T15:03:33.813491381Z",
+      "numero": 40
+    },
+    {
+      "hora": "2026-12-07T15:03:34.847595799Z",
+      "numero": 41
+    },
+    {
+      "hora": "2026-12-07T15:03:35.543044598Z",
+      "numero": 42
+    },
+    {
+      "hora": "2026-12-07T15:03:35.836860748Z",
+      "numero": 43
+    },
+    {
+      "hora": "2026-12-07T15:03:36.882884386Z",
+      "numero": 44
+    },
+    {
+      "hora": "2026-12-07T15:03:37.523167616Z",
+      "numero": 45
+    },
+    {
+      "hora": "2026-12-07T15:03:37.879599469Z",
+      "numero": 46
+    },
+    {
+      "hora": "2026-12-07T15:03:38.816693500Z",
+      "numero": 47
+    },
+    {
+      "hora": "2026-12-07T15:03:39.524527643Z",
+      "numero": 48
+    },
+    {
+      "hora": "2026-12-07T15:03:41.520652978Z",
+      "numero": 49
+    },
+    {
+      "hora": "2026-12-07T15:03:43.520007841Z",
+      "numero": 50
+    }
+  ],
+  "sqlite": [
+    {
+      "id": 441,
+      "instante": "2026-12-07T15:03:19.977553Z",
+      "data": "2026-12-07",
+      "hora": "12:03:19.977553",
+      "qualidade": "boa",
+      "nivel": 53.34340286254883,
+      "vazao_entrada": 9.145561218261719,
+      "vazao_saida": 6.175482749938965,
+      "pressao_recalque": 2.944582223892212,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 442,
+      "instante": "2026-12-07T15:03:21.975527Z",
+      "data": "2026-12-07",
+      "hora": "12:03:21.975527",
+      "qualidade": "boa",
+      "nivel": 54.34905242919922,
+      "vazao_entrada": 8.957925796508789,
+      "vazao_saida": 6.544369220733643,
+      "pressao_recalque": 3.0728979110717773,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 443,
+      "instante": "2026-12-07T15:03:23.975102Z",
+      "data": "2026-12-07",
+      "hora": "12:03:23.975102",
+      "qualidade": "boa",
+      "nivel": 55.536216735839844,
+      "vazao_entrada": 9.24093246459961,
+      "vazao_saida": 6.391737461090088,
+      "pressao_recalque": 2.9822983741760254,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 444,
+      "instante": "2026-12-07T15:03:27.800103Z",
+      "data": "2026-12-07",
+      "hora": "12:03:27.800103",
+      "qualidade": "boa",
+      "nivel": 56.73273468017578,
+      "vazao_entrada": 9.231585502624512,
+      "vazao_saida": 6.35993766784668,
+      "pressao_recalque": 3.0678493976593018,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 445,
+      "instante": "2026-12-07T15:03:28.760154Z",
+      "data": "2026-12-07",
+      "hora": "12:03:28.760154",
+      "qualidade": "boa",
+      "nivel": 57.89535903930664,
+      "vazao_entrada": 9.267279624938965,
+      "vazao_saida": 6.476985931396484,
+      "pressao_recalque": 3.049987554550171,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 446,
+      "instante": "2026-12-07T15:03:29.774516Z",
+      "data": "2026-12-07",
+      "hora": "12:03:29.774516",
+      "qualidade": "boa",
+      "nivel": 59.607940673828125,
+      "vazao_entrada": 9.027239799499512,
+      "vazao_saida": 4.917037010192871,
+      "pressao_recalque": 3.080613613128662,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 447,
+      "instante": "2026-12-07T15:03:31.521586Z",
+      "data": "2026-12-07",
+      "hora": "12:03:31.521586",
+      "qualidade": "boa",
+      "nivel": 61.42601776123047,
+      "vazao_entrada": 9.509934425354004,
+      "vazao_saida": 5.146556854248047,
+      "pressao_recalque": 3.0572004318237305,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 448,
+      "instante": "2026-12-07T15:03:32.845904Z",
+      "data": "2026-12-07",
+      "hora": "12:03:32.845904",
+      "qualidade": "boa",
+      "nivel": 62.851844787597656,
+      "vazao_entrada": 8.999517440795898,
+      "vazao_saida": 5.577528476715088,
+      "pressao_recalque": 3.243701219558716,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 449,
+      "instante": "2026-12-07T15:03:33.519820Z",
+      "data": "2026-12-07",
+      "hora": "12:03:33.519820",
+      "qualidade": "boa",
+      "nivel": 64.6455078125,
+      "vazao_entrada": 9.048392295837402,
+      "vazao_saida": 4.743607521057129,
+      "pressao_recalque": 3.2419869899749756,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 450,
+      "instante": "2026-12-07T15:03:33.812726Z",
+      "data": "2026-12-07",
+      "hora": "12:03:33.812726",
+      "qualidade": "boa",
+      "nivel": 62.421749114990234,
+      "vazao_entrada": 0,
+      "vazao_saida": 5.337010860443115,
+      "pressao_recalque": 0.25666922330856323,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 451,
+      "instante": "2026-12-07T15:03:34.847838Z",
+      "data": "2026-12-07",
+      "hora": "12:03:34.847838",
+      "qualidade": "boa",
+      "nivel": 60.280242919921875,
+      "vazao_entrada": 0,
+      "vazao_saida": 5.139617919921875,
+      "pressao_recalque": 0.26370367407798767,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 452,
+      "instante": "2026-12-07T15:03:35.543309Z",
+      "data": "2026-12-07",
+      "hora": "12:03:35.543309",
+      "qualidade": "boa",
+      "nivel": 58.13148880004883,
+      "vazao_entrada": 0,
+      "vazao_saida": 5.1570143699646,
+      "pressao_recalque": 0.3076397478580475,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 453,
+      "instante": "2026-12-07T15:03:35.837124Z",
+      "data": "2026-12-07",
+      "hora": "12:03:35.837124",
+      "qualidade": "boa",
+      "nivel": 56.16432571411133,
+      "vazao_entrada": 0,
+      "vazao_saida": 4.721184730529785,
+      "pressao_recalque": 0.2055983543395996,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 454,
+      "instante": "2026-12-07T15:03:36.883154Z",
+      "data": "2026-12-07",
+      "hora": "12:03:36.883154",
+      "qualidade": "boa",
+      "nivel": 53.98479461669922,
+      "vazao_entrada": 0,
+      "vazao_saida": 5.2308759689331055,
+      "pressao_recalque": 0.2259688824415207,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 455,
+      "instante": "2026-12-07T15:03:37.523788Z",
+      "data": "2026-12-07",
+      "hora": "12:03:37.523788",
+      "qualidade": "boa",
+      "nivel": 51.96619415283203,
+      "vazao_entrada": 0,
+      "vazao_saida": 4.844644546508789,
+      "pressao_recalque": 0.11367151141166687,
+      "setpoint_nivel": 60,
+      "bomba_1": 0,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 456,
+      "instante": "2026-12-07T15:03:37.880175Z",
+      "data": "2026-12-07",
+      "hora": "12:03:37.880175",
+      "qualidade": "boa",
+      "nivel": 54.06346130371094,
+      "vazao_entrada": 9.280391693115234,
+      "vazao_saida": 4.246953010559082,
+      "pressao_recalque": 2.995140790939331,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 457,
+      "instante": "2026-12-07T15:03:38.816961Z",
+      "data": "2026-12-07",
+      "hora": "12:03:38.816961",
+      "qualidade": "boa",
+      "nivel": 56.32284927368164,
+      "vazao_entrada": 9.310561180114746,
+      "vazao_saida": 3.8880298137664795,
+      "pressao_recalque": 2.9982659816741943,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 458,
+      "instante": "2026-12-07T15:03:39.524668Z",
+      "data": "2026-12-07",
+      "hora": "12:03:39.524668",
+      "qualidade": "boa",
+      "nivel": 58.119972229003906,
+      "vazao_entrada": 8.858551979064941,
+      "vazao_saida": 4.545451641082764,
+      "pressao_recalque": 3.015735149383545,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 459,
+      "instante": "2026-12-07T15:03:41.520750Z",
+      "data": "2026-12-07",
+      "hora": "12:03:41.520750",
+      "qualidade": "boa",
+      "nivel": 60.08040237426758,
+      "vazao_entrada": 9.232789993286133,
+      "vazao_saida": 4.527763843536377,
+      "pressao_recalque": 3.122027635574341,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    },
+    {
+      "id": 460,
+      "instante": "2026-12-07T15:03:43.520112Z",
+      "data": "2026-12-07",
+      "hora": "12:03:43.520112",
+      "qualidade": "boa",
+      "nivel": 62.23508834838867,
+      "vazao_entrada": 9.301807403564453,
+      "vazao_saida": 4.130558490753174,
+      "pressao_recalque": 3.156014919281006,
+      "setpoint_nivel": 60,
+      "bomba_1": 1,
+      "bomba_2": 0,
+      "valvula_saida": 1,
+      "modo_automatico": 1,
+      "trip_nivel": 0,
+      "trip_pressao": 0
+    }
+  ],
+  "historicoRestIgual": true
+}

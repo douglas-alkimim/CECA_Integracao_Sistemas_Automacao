@@ -1,0 +1,102 @@
+name: tq100-douglas
+
+services:
+  campo:
+    build: ../Apps/ServidorModbus
+    environment:
+      TQ_MODBUS_HOST: 0.0.0.0
+      TQ_MODBUS_PORT: 1502
+      TQ_CENARIO: ${TQ_CENARIO:-normal}
+      TQ_SEMENTE: ${TQ_SEMENTE:-42}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',1502),1).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [campo]
+
+  backend:
+    build: ../Apps/Backend
+    depends_on:
+      campo: {condition: service_healthy}
+    environment:
+      TQ_API_HOST: 0.0.0.0
+      TQ_API_PORT: 8000
+      TQ_MODBUS_HOST: ${TQ_HOST_EQUIPAMENTO:-campo}
+      TQ_MODBUS_PORT: ${TQ_PORTA_EQUIPAMENTO:-1502}
+      TQ_DB_PATH: /dados/planta_nivel.db
+      TQ_LEGACY_DB: /origem/planta_nivel.db
+    volumes:
+      - dados:/dados
+      - ../api/planta_nivel.db:/origem/planta_nivel.db:ro
+    ports:
+      - "127.0.0.1:${TQ_HTTP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude',timeout=2).close()"]
+      interval: 4s
+      timeout: 3s
+      retries: 16
+    networks: [interfaces, campo]
+
+  streamlit:
+    build: ../Apps/IhmStreamlit
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:${TQ_STREAMLIT_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=2).close()"]
+      interval: 4s
+      timeout: 3s
+      retries: 16
+    networks: [interfaces]
+
+  scadabr:
+    build:
+      context: ../Apps/IhmScadaBR
+      target: supervisor
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      BACKEND_URL: http://backend:8000
+      TZ: America/Sao_Paulo
+    volumes:
+      - supervisao:/root/db
+    ports:
+      - "127.0.0.1:${TQ_SCADA_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /ScadaBR/login.htm HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3 && head -n1 <&3 | grep -q \" 200 \"'"]
+      start_period: 30s
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [interfaces]
+
+  importador:
+    build:
+      context: ../Apps/IhmScadaBR
+      target: importador
+    depends_on:
+      scadabr: {condition: service_healthy}
+    environment:
+      SCADABR_URL: http://scadabr:8080/ScadaBR
+      BACKEND_URL: http://backend:8000
+      SCADABR_PERIODO: ${TQ_PERIODO_SCADA:-5}
+      PROJECT_FILE: /projeto/tq100.json
+      EXPORT_FILE: /entrega/scadabr.json
+      SCADABR_USER: ${SCADABR_USER:-admin}
+      SCADABR_PASSWORD: ${SCADABR_PASSWORD:-admin}
+    volumes:
+      - ${TQ_SCADA_PROJECT:-../Apps/IhmScadaBR/projeto.json}:/projeto/tq100.json:ro
+      - ./exportar.py:/projeto/exportar.py:ro
+      - ${TQ_EXPORT_DIR:-../.operacao/exportacoes}:/entrega
+    networks: [interfaces]
+
+networks:
+  interfaces: {}
+  campo: {internal: true}
+volumes:
+  dados: {}
+  supervisao: {}

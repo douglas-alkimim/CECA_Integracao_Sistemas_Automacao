@@ -1,0 +1,51 @@
+{
+  "volume_m3": 20,
+  "periodo_h": "1/12",
+  "ganho": "5/12",
+  "ruido": 0,
+  "casos": [
+    {
+      "inicial": 50,
+      "vazao_liquida": [
+        6,
+        6,
+        6
+      ],
+      "esperado": [
+        52.5,
+        55,
+        57.5
+      ]
+    },
+    {
+      "inicial": 50,
+      "vazao_liquida": [
+        0,
+        -6
+      ],
+      "esperado": [
+        50,
+        47.5
+      ]
+    },
+    {
+      "inicial": 99,
+      "vazao_liquida": [
+        6
+      ],
+      "esperado": [
+        100
+      ]
+    },
+    {
+      "inicial": 1,
+      "vazao_liquida": [
+        -6
+      ],
+      "esperado": [
+        0
+      ]
+    }
+  ],
+  "tolerancia_ponto_percentual": 0.01
+}

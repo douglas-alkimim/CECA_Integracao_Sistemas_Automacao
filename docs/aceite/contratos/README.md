@@ -1,0 +1,13 @@
+# Aceite de I001 e W001 · 07/12/2026
+
+**Resultado: aceito.** O inventário, os contratos v2, os exemplos, o perfil Vulcan e a filosofia das telas estão disponíveis para as quatro implementações. A bancada utilizou ScadaBR 1.2, Chromium e duas bases independentes.
+
+| Critério | Resultado observado e evidência |
+|---|---|
+| Preservação e migração | 17 arquivos restauráveis. Banco v0 íntegro, 25 de 25 medições idênticas célula a célula, 0 eventos. A fixture de evento cobre a via de migração não exercitada pelos dados originais. [Inventário e integridade](baseline/README.md). |
+| REST, fotografia e modelo | Sete testes passaram via `uv run Tests/Contratos/verificar.py`. OpenAPI 3.1 validado por openapi-spec-validator 0.7.2. O validador independente construiu/decodificou a ADU Modbus a partir de medidas de engenharia, comparou catálogo, esquemas de comando e exemplos, recuperou o degrau e conferiu os IDs das 36 representações e vetores de alarme. [Vetores e verificador](../../../Tests/Contratos/README.md). |
+| HTTP do ScadaBR | A tela leu 47,25 % via HTTP Retriever. Dois cliques voluntários no mesmo botão entregaram UUIDs distintos. O receptor aplicou o primeiro pulso e fechou o socket. O publicador repetiu o mesmo corpo e a deduplicação reteve uma única atuação. O formulário pode trazer mais de uma ocorrência de `intencao`, inclusive sentinela vazia. A resposta por lote e o tratamento de cada intenção constam no contrato do backend. [Transações observadas](scadabr/resultado.json). |
+| Exportação e restauração real | A segunda instância começou sem pontos, fontes, vistas ou publicadores. Importou a exportação nativa, exibiu o ponto com valor e aceitou um terceiro clique. [Exportação de origem](scadabr/exportacao-origem.json), [reexportação](scadabr/exportacao-restaurada.json) e [captura restaurada](scadabr/vista-restaurada.png). |
+| Autoridade e operação | Registrados domínios, ciclo de vida, seis regras, dois contratos e medição real do modo de publicação. A filosofia define o ciclo dos sete alarmes, a caducidade, a projeção dos comandos e onze tarefas de operador. [Arquitetura](../../arquitetura.md) e [filosofia](../../filosofia-ihm.md). |
+
+O contrato de campo solicita FC04(0,10) para adquirir e FC04(8,2) para confirmar. O ScadaBR usa um ponto alfanumérico virtual, HTTP Sender com `changesOnly=false` e `sendSnapshot=false`, e uma chave UUID a cada clique. O backend deve registrar cada intenção antes de escrever no campo, tratar repetições e preservar a ordem de vários valores no mesmo formulário. Estas são as entradas da W002. O ensaio desta onda caracteriza uma vista mínima; o aceite das 36 representações da solução final requer as ondas posteriores.

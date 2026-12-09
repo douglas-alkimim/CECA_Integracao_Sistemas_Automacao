@@ -1,0 +1,134 @@
+{
+  "onda": "W001",
+  "item": "I001",
+  "data_local": "2026-12-07",
+  "originais_zip_sha256": "be540eca78f71abf52ef39c0992efa7172a25c3a6f1ccd775ed30ddc6f9a806d",
+  "arquivos": [
+    {
+      "caminho": "0_instalar_bibliotecas.bat",
+      "bytes": 144,
+      "sha256": "18c3d4f148d9dfb3e97f922fe5c4782c80889610daadc63486d143edfc6b3ef0",
+      "acervo": true,
+      "destino": "Adaptar para instalação local isolada."
+    },
+    {
+      "caminho": "1_servidor_modbus.bat",
+      "bytes": 142,
+      "sha256": "75f5b31782b92461a6e2229771bc6c72ffe50006326b156a53afd66cba44b47f",
+      "acervo": true,
+      "destino": "Encaminhar para a nova entrada do servidor."
+    },
+    {
+      "caminho": "2_api_fastapi.bat",
+      "bytes": 122,
+      "sha256": "419676a561d1ad89ad1d938eb40309dbb7557d0482d6fce2bc2b4169acaed4ff",
+      "acervo": true,
+      "destino": "Encaminhar para o novo backend."
+    },
+    {
+      "caminho": "3_ihm_streamlit.bat",
+      "bytes": 151,
+      "sha256": "1ec085156328d50aeee4d3d3c95ed9ebf843f6e5486f4a545d33bbe36a7c08d6",
+      "acervo": true,
+      "destino": "Encaminhar para a nova IHM."
+    },
+    {
+      "caminho": "Guia_Planta_de_Nivel.pdf",
+      "bytes": 966896,
+      "sha256": "ac5fb42713af567133f45f400fe58ccaeb3e9b64f2037eaa34b8aeeb231e92a2",
+      "acervo": true,
+      "destino": "Preservar o guia anterior no acervo e publicar guia atualizado na entrega."
+    },
+    {
+      "caminho": "README.md",
+      "bytes": 863,
+      "sha256": "7a3d8cc52d04de5fd2f6fa8d212654e1aa26e043343d56aa501e11c7bf9c9c13",
+      "acervo": true,
+      "destino": "Substituir pelo panorama das quatro aplicações."
+    },
+    {
+      "caminho": "api/api_planta.py",
+      "bytes": 11740,
+      "sha256": "a4ee3f6c5f592b43ef0bcd47f830650b27b853da6d96d3a3380959eab439c955",
+      "acervo": true,
+      "destino": "Migrar para boundary, composition e domínio Supervisao no backend."
+    },
+    {
+      "caminho": "api/planta_nivel.db",
+      "bytes": 24576,
+      "sha256": "e9ac7fd2b5e27e882ff98c8174bd55265473541c8eee181dbaa54cfc92ca3fac",
+      "acervo": true,
+      "destino": "Preservar byte a byte e migrar uma cópia de trabalho pelo framework."
+    },
+    {
+      "caminho": "ihm_streamlit/.streamlit/config.toml",
+      "bytes": 272,
+      "sha256": "8c7be61fb2b9643f01939cc3d1f3aac33a477183087f498f91180ceb01fecbe2",
+      "acervo": true,
+      "destino": "Reaproveitar e verificar o tema da IHM."
+    },
+    {
+      "caminho": "ihm_streamlit/ihm_planta.py",
+      "bytes": 25966,
+      "sha256": "1714437c602b760f95a106cdf60ad331fbfedd74d8354d1ebe8ada500ab8b300",
+      "acervo": true,
+      "destino": "Migrar apresentação e operação para IhmStreamlit."
+    },
+    {
+      "caminho": "requirements.txt",
+      "bytes": 182,
+      "sha256": "16c0c9249c1e6f39d11236e99b5bef9b6fe78438552f4dd3d5d1b9bf2d4d488c",
+      "acervo": true,
+      "destino": "Separar dependências por aplicação e fixar versões verificadas."
+    },
+    {
+      "caminho": "scadabr/fundo_planta_scadabr.png",
+      "bytes": 105577,
+      "sha256": "b2007c8c2059a0244ae905571d07690bc7f767c0098a68d01364cbaf0d9af294",
+      "acervo": true,
+      "destino": "Substituir a imagem operacional e preservar esta versão."
+    },
+    {
+      "caminho": "scadabr/fundo_planta_scadabr.svg",
+      "bytes": 13918,
+      "sha256": "c23a1f5f5965a61df51e9d282faa6540fc8d80fbfde48c510860fa65b103bc96",
+      "acervo": true,
+      "destino": "Corrigir o sinótico e a descrição do caminho dos comandos."
+    },
+    {
+      "caminho": "scadabr/planta_nivel_scadabr_import.json",
+      "bytes": 40887,
+      "sha256": "43f4f03b03c69475246a20c0d793af304066dcbb0ec5ab554b91b2de5b016b96",
+      "acervo": true,
+      "destino": "Preservar o modelo anterior e substituir pela exportação nativa."
+    },
+    {
+      "caminho": "servidor/__pycache__/mapa_modbus.cpython-311.pyc",
+      "bytes": 3165,
+      "sha256": "b7e7ba2efb7642f69acceaa3163c166c7f4d748211ab8630cb7d5338302eb343",
+      "acervo": false,
+      "destino": "Cache reproduzível inventariado e excluído da cópia."
+    },
+    {
+      "caminho": "servidor/mapa_modbus.py",
+      "bytes": 5314,
+      "sha256": "eee90263c2480c1704896e48ff74f7828d6b96ddddb6b2eb3c01a6d5a252f45d",
+      "acervo": true,
+      "destino": "Publicar o novo contrato de campo e mapear o endereço legado."
+    },
+    {
+      "caminho": "servidor/servidor_modbus.py",
+      "bytes": 11567,
+      "sha256": "8f2cbe7401341b10e63c58a98cde1f72ae1832cc7537de3de4384d2e1a32ccfe",
+      "acervo": true,
+      "destino": "Migrar dinâmica, regras e intertravamentos a PlantaNivel."
+    },
+    {
+      "caminho": "trabalho.pdf",
+      "bytes": 455564,
+      "sha256": "71bc3699999db0003bdbb9759c6f88b4028925371338719db5e9e0ca9da35ebc",
+      "acervo": true,
+      "destino": "Preservar o enunciado original."
+    }
+  ]
+}

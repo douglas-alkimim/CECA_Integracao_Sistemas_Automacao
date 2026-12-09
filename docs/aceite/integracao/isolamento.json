@@ -1,0 +1,80 @@
+{
+  "servicos": {
+    "campo": {
+      "imagem": "sha256:5046a288e0cdca8c169b4e1642b73ee5d40fabec7ce87df9b8b912577031fcac",
+      "prontidao": "healthy",
+      "redes": {
+        "tq100-w003_campo": "172.28.0.2"
+      },
+      "montagens": [],
+      "portas": {}
+    },
+    "backend": {
+      "imagem": "sha256:26c0e51d14dc99ee545bfdf8b402e4dd5fff6dd0da4816f2f35684836381880d",
+      "prontidao": "healthy",
+      "redes": {
+        "tq100-w003_campo": "172.28.0.3",
+        "tq100-w003_interfaces": "172.29.0.2"
+      },
+      "montagens": [
+        {
+          "destino": "/origem/planta_nivel.db",
+          "gravavel": false
+        },
+        {
+          "destino": "/dados",
+          "gravavel": true
+        }
+      ],
+      "portas": {
+        "8000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19300"
+          }
+        ]
+      }
+    },
+    "streamlit": {
+      "imagem": "sha256:07e85aeaed2b29363f4f04bc69cb42f91bf15c1c9ea2c78cb9e3bff8e0137b60",
+      "prontidao": "healthy",
+      "redes": {
+        "tq100-w003_interfaces": "172.29.0.4"
+      },
+      "montagens": [],
+      "portas": {
+        "8501/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19301"
+          }
+        ]
+      }
+    },
+    "scadabr": {
+      "imagem": "sha256:f65f4781d13e3fcced4963556e3bcacb4f79653f1b3879888e9b73bb23e58f59",
+      "prontidao": "healthy",
+      "redes": {
+        "tq100-w003_interfaces": "172.29.0.3"
+      },
+      "montagens": [
+        {
+          "destino": "/root/db",
+          "gravavel": true
+        }
+      ],
+      "portas": {
+        "8080/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19302"
+          }
+        ]
+      }
+    }
+  },
+  "tcp_backend_para_campo": "0",
+  "tcp_streamlit_para_campo": "11",
+  "tcp_scadabr_para_campo": "124",
+  "utc": "2026-12-07T15:10:13.801150+00:00"
+}

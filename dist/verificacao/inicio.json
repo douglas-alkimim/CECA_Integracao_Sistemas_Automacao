@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-07T15:20:45.683591+00:00",
+  "projeto": "tq100-entrega-1207",
+  "raiz_extraida": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas",
+  "contagem": {
+    "aquisicoes": {
+      "scadabr": 3
+    },
+    "passos_modbus": 3,
+    "novas_linhas": 3,
+    "medicoes_legadas": 25
+  },
+  "nativo": {
+    "sha256_origem": "2946521771251aa7572ddf17ecad65db1655fa5c4bea5edc63119991a161c057",
+    "sha256_reexportacao": "e658e22e54ad52c7acfa9b87c8d52f0c5f1c497202c97474d8e5fd734a375300",
+    "colecoes": {
+      "graphicalViews": 2,
+      "dataSources": 2,
+      "dataPoints": 13,
+      "publishers": 1,
+      "watchLists": 1
+    },
+    "periodo_s": 5,
+    "detectores": [
+      "PED_TQ_NIVEL_ALTO",
+      "PED_TQ_NIVEL_BAIXO",
+      "PED_TQ_PRESSAO_ALTA",
+      "PED_TQ_TRIP_N",
+      "PED_TQ_TRIP_P"
+    ],
+    "fundos": {
+      "GV_PLANTA_SUP": "uploads/fundo-tq100.png",
+      "GV_PLANTA_HIST": null
+    }
+  }
+}

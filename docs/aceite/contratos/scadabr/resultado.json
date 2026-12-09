@@ -1,0 +1,157 @@
+{
+  "data": "2026-12-07T14:20:49.168Z",
+  "chromium": "158.0.8127.108",
+  "scadabr": "1.2",
+  "imagem": "cmdviegas/scadabr@sha256:c673b8934fdf8c481288a3b484d5a952cb658fb1f6fb5cedaa2f8c870eb86cc9",
+  "bancoRestauracaoAntes": {
+    "graphicalViews": [],
+    "dataSources": [],
+    "dataPoints": [],
+    "publishers": []
+  },
+  "statusOrigem": {
+    "data": {
+      "complete": true
+    },
+    "hasMessages": true,
+    "messages": [
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data source 'DS_HTTP_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data source 'DS_COMANDOS_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_NIVEL_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_INTENCAO_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_NIVEL_BANCADA': salvo"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_INTENCAO_BANCADA': salvo"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Representação 'GV_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Publisher 'PUB_REARME_BANCADA': adicionado"
+      }
+    ]
+  },
+  "statusRestaurado": {
+    "data": {
+      "complete": true
+    },
+    "hasMessages": true,
+    "messages": [
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data source 'DS_COMANDOS_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data source 'DS_HTTP_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_NIVEL_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_INTENCAO_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_NIVEL_BANCADA': salvo"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Data point 'DP_INTENCAO_BANCADA': salvo"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Representação 'GV_BANCADA': adicionado"
+      },
+      {
+        "contextKey": null,
+        "contextualMessage": null,
+        "genericMessage": "Publisher 'PUB_REARME_BANCADA': adicionado"
+      }
+    ]
+  },
+  "leituras": 11,
+  "chegadas": [
+    {
+      "utc": "2026-12-07T14:20:43.097168+00:00",
+      "tipo": "application/x-www-form-urlencoded",
+      "corpo": "intencao=&intencao=64b3683c-faba-4e1e-9d3c-2d493ddd70df%7Crearme%7C1",
+      "id": "64b3683c-faba-4e1e-9d3c-2d493ddd70df",
+      "nova": true,
+      "perdeu_resposta": true
+    },
+    {
+      "utc": "2026-12-07T14:20:43.098557+00:00",
+      "tipo": "application/x-www-form-urlencoded",
+      "corpo": "intencao=&intencao=64b3683c-faba-4e1e-9d3c-2d493ddd70df%7Crearme%7C1",
+      "id": "64b3683c-faba-4e1e-9d3c-2d493ddd70df",
+      "nova": false,
+      "perdeu_resposta": false
+    },
+    {
+      "utc": "2026-12-07T14:20:43.276195+00:00",
+      "tipo": "application/x-www-form-urlencoded",
+      "corpo": "intencao=41b0889b-424e-4f2c-aba3-60aa8704f99b%7Crearme%7C1",
+      "id": "41b0889b-424e-4f2c-aba3-60aa8704f99b",
+      "nova": true,
+      "perdeu_resposta": false
+    },
+    {
+      "utc": "2026-12-07T14:20:49.102778+00:00",
+      "tipo": "application/x-www-form-urlencoded",
+      "corpo": "intencao=&intencao=6d378377-3cec-499a-8e06-e71ffe484ad3%7Crearme%7C1",
+      "id": "6d378377-3cec-499a-8e06-e71ffe484ad3",
+      "nova": true,
+      "perdeu_resposta": false
+    }
+  ],
+  "aplicadas": {
+    "64b3683c-faba-4e1e-9d3c-2d493ddd70df": {
+      "acao": "rearme",
+      "valor": "1"
+    },
+    "41b0889b-424e-4f2c-aba3-60aa8704f99b": {
+      "acao": "rearme",
+      "valor": "1"
+    },
+    "6d378377-3cec-499a-8e06-e71ffe484ad3": {
+      "acao": "rearme",
+      "valor": "1"
+    }
+  }
+}

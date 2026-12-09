@@ -1,0 +1,170 @@
+{
+  "versao": 1,
+  "finalidade": "Critérios de apresentação e IDs estáveis para referenciar a captura de cada representação.",
+  "origem_do_valor_atual": "Amostra 703 em amostras.json",
+  "historico": "Amostras 701 a 703 ordenadas por instante e id",
+  "criterios": [
+    {
+      "chave": "nivel",
+      "tag": "LT-101",
+      "unidade": "%",
+      "escala": "0–100",
+      "atual": "barra",
+      "historico": "linha",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A1",
+          "historico": "ST-H1"
+        },
+        "ScadaBR": {
+          "atual": "SC-A1",
+          "historico": "SC-H1"
+        }
+      }
+    },
+    {
+      "chave": "vazao_entrada",
+      "tag": "FT-101",
+      "unidade": "m³/h",
+      "escala": "0–25",
+      "atual": "barra",
+      "historico": "linha",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A2",
+          "historico": "ST-H2"
+        },
+        "ScadaBR": {
+          "atual": "SC-A2",
+          "historico": "SC-H2"
+        }
+      }
+    },
+    {
+      "chave": "vazao_saida",
+      "tag": "FT-102",
+      "unidade": "m³/h",
+      "escala": "0–25",
+      "atual": "barra",
+      "historico": "linha",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A3",
+          "historico": "ST-H3"
+        },
+        "ScadaBR": {
+          "atual": "SC-A3",
+          "historico": "SC-H3"
+        }
+      }
+    },
+    {
+      "chave": "pressao_recalque",
+      "tag": "PT-101",
+      "unidade": "bar",
+      "escala": "0–8",
+      "atual": "barra",
+      "historico": "linha",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A4",
+          "historico": "ST-H4"
+        },
+        "ScadaBR": {
+          "atual": "SC-A4",
+          "historico": "SC-H4"
+        }
+      }
+    },
+    {
+      "chave": "setpoint_nivel",
+      "tag": "LIC-101.SP",
+      "unidade": "%",
+      "escala": "20–90",
+      "atual": "barra",
+      "historico": "degraus de referência",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A5",
+          "historico": "ST-H5"
+        },
+        "ScadaBR": {
+          "atual": "SC-A5",
+          "historico": "SC-H5"
+        }
+      }
+    },
+    {
+      "chave": "bomba_1",
+      "tag": "P-101",
+      "unidade": "",
+      "escala": "0 = Desligada; 1 = Ligada",
+      "atual": "símbolo e texto",
+      "historico": "degraus 0/1",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A6",
+          "historico": "ST-H6"
+        },
+        "ScadaBR": {
+          "atual": "SC-A6",
+          "historico": "SC-H6"
+        }
+      }
+    },
+    {
+      "chave": "bomba_2",
+      "tag": "P-102",
+      "unidade": "",
+      "escala": "0 = Desligada; 1 = Ligada",
+      "atual": "símbolo e texto",
+      "historico": "degraus 0/1",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A7",
+          "historico": "ST-H7"
+        },
+        "ScadaBR": {
+          "atual": "SC-A7",
+          "historico": "SC-H7"
+        }
+      }
+    },
+    {
+      "chave": "valvula_saida",
+      "tag": "XV-102",
+      "unidade": "",
+      "escala": "0 = Fechada; 1 = Aberta",
+      "atual": "símbolo e texto",
+      "historico": "degraus 0/1",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A8",
+          "historico": "ST-H8"
+        },
+        "ScadaBR": {
+          "atual": "SC-A8",
+          "historico": "SC-H8"
+        }
+      }
+    },
+    {
+      "chave": "modo_automatico",
+      "tag": "HS-100",
+      "unidade": "",
+      "escala": "0 = Manual; 1 = Automático",
+      "atual": "símbolo e texto",
+      "historico": "degraus 0/1",
+      "verificacoes": {
+        "Streamlit": {
+          "atual": "ST-A9",
+          "historico": "ST-H9"
+        },
+        "ScadaBR": {
+          "atual": "SC-A9",
+          "historico": "SC-H9"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "nivel": {
+    "tag": "LT-101",
+    "descricao": "Nível do tanque",
+    "tipo": "analogica",
+    "tipo_dado": "float32",
+    "unidade": "%",
+    "min": 0,
+    "max": 100
+  },
+  "vazao_entrada": {
+    "tag": "FT-101",
+    "descricao": "Vazão de entrada",
+    "tipo": "analogica",
+    "tipo_dado": "float32",
+    "unidade": "m³/h",
+    "min": 0,
+    "max": 25
+  },
+  "vazao_saida": {
+    "tag": "FT-102",
+    "descricao": "Vazão de saída",
+    "tipo": "analogica",
+    "tipo_dado": "float32",
+    "unidade": "m³/h",
+    "min": 0,
+    "max": 25
+  },
+  "pressao_recalque": {
+    "tag": "PT-101",
+    "descricao": "Pressão de recalque",
+    "tipo": "analogica",
+    "tipo_dado": "float32",
+    "unidade": "bar",
+    "min": 0,
+    "max": 8
+  },
+  "setpoint_nivel": {
+    "tag": "LIC-101.SP",
+    "descricao": "Setpoint de nível",
+    "tipo": "analogica",
+    "tipo_dado": "decimal",
+    "unidade": "%",
+    "min": 20,
+    "max": 90
+  },
+  "bomba_1": {
+    "tag": "P-101",
+    "descricao": "Bomba principal",
+    "tipo": "discreta",
+    "tipo_dado": "binario",
+    "unidade": "",
+    "min": 0,
+    "max": 1
+  },
+  "bomba_2": {
+    "tag": "P-102",
+    "descricao": "Bomba reserva",
+    "tipo": "discreta",
+    "tipo_dado": "binario",
+    "unidade": "",
+    "min": 0,
+    "max": 1
+  },
+  "valvula_saida": {
+    "tag": "XV-102",
+    "descricao": "Válvula de saída",
+    "tipo": "discreta",
+    "tipo_dado": "binario",
+    "unidade": "",
+    "min": 0,
+    "max": 1
+  },
+  "modo_automatico": {
+    "tag": "HS-100",
+    "descricao": "Modo automático",
+    "tipo": "discreta",
+    "tipo_dado": "binario",
+    "unidade": "",
+    "min": 0,
+    "max": 1
+  }
+}

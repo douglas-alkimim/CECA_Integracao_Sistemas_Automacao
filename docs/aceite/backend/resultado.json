@@ -1,0 +1,37 @@
+{
+  "item": "I003",
+  "instante": "2026-12-07T14:33:37.679742+00:00",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "pacotes": {
+    "SQLAlchemy": "2.0.43",
+    "fastapi": "0.115.14",
+    "pydantic": "2.11.7",
+    "tzdata": "2025.2",
+    "uvicorn": "0.35.0"
+  },
+  "comando": "python -B Tests/Backend/verificar.py",
+  "exit_code": 0,
+  "imports_de_aplicacoes_irmas": false,
+  "arquivos_produto_analisados": 13,
+  "resultado": [
+    "test_comandos_e_pulso (__main__.FluxosHTTP.test_comandos_e_pulso)",
+    "Exercita comandos, recusa, repetições concorrentes e perda de eco do pulso. ... ok",
+    "test_concorrencia_e_historico (__main__.FluxosHTTP.test_concorrencia_e_historico)",
+    "Confere as quatro aquisições simultâneas, persistência e consultas passivas. ... ok",
+    "test_falhas_e_recuperacao (__main__.FluxosHTTP.test_falhas_e_recuperacao)",
+    "Induz falhas reais de gravação, de auditoria e de acesso ao equipamento. ... ok",
+    "test_lote_scadabr (__main__.FluxosHTTP.test_lote_scadabr)",
+    "Valida o lote antes da primeira escrita, incluindo sentinela e UUID repetido. ... ok",
+    "test_rollback_e_eventos (__main__.Migracao.test_rollback_e_eventos)",
+    "Interrompe a 12ª inserção, restaura o esquema v0 e repete duas vezes. ... ok",
+    "test_singleton_concorrente (__main__.Migracao.test_singleton_concorrente)",
+    "Confere a identidade da composição e de seus três casos sob concorrência. ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 6 tests in 24.278s",
+    "",
+    "OK"
+  ]
+}

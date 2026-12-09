@@ -1,0 +1,212 @@
+{
+  "data_local": "2026-12-07",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "user_version": 0,
+  "integrity_check": [
+    "ok"
+  ],
+  "sqlite_sequence": [
+    {
+      "name": "medicoes",
+      "seq": 25
+    }
+  ],
+  "schema": {
+    "medicoes": [
+      {
+        "cid": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "data",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "hora",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "hora_simulada",
+        "type": "TEXT",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 4,
+        "name": "nivel",
+        "type": "REAL",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 5,
+        "name": "vazao_entrada",
+        "type": "REAL",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 6,
+        "name": "vazao_saida",
+        "type": "REAL",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 7,
+        "name": "pressao_recalque",
+        "type": "REAL",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 8,
+        "name": "setpoint_nivel",
+        "type": "REAL",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 9,
+        "name": "bomba_1",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 10,
+        "name": "bomba_2",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 11,
+        "name": "valvula_saida",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 12,
+        "name": "modo_automatico",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 13,
+        "name": "trip_nivel",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 14,
+        "name": "trip_pressao",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ],
+    "eventos": [
+      {
+        "cid": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "notnull": 0,
+        "dflt_value": null,
+        "pk": 1
+      },
+      {
+        "cid": 1,
+        "name": "data",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 2,
+        "name": "hora",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      },
+      {
+        "cid": 3,
+        "name": "descricao",
+        "type": "TEXT",
+        "notnull": 1,
+        "dflt_value": null,
+        "pk": 0
+      }
+    ]
+  },
+  "linhas": {
+    "medicoes": 25,
+    "eventos": 0
+  },
+  "primeira": {
+    "id": 1,
+    "data": "2026-11-11",
+    "hora": "20:25:20",
+    "hora_simulada": "06:05",
+    "nivel": 51.59,
+    "vazao_entrada": 0.0,
+    "vazao_saida": 8.35,
+    "pressao_recalque": 0.21,
+    "setpoint_nivel": 60.0,
+    "bomba_1": 0,
+    "bomba_2": 0,
+    "valvula_saida": 1,
+    "modo_automatico": 1,
+    "trip_nivel": 0,
+    "trip_pressao": 0
+  },
+  "ultima": {
+    "id": 25,
+    "data": "2026-11-11",
+    "hora": "20:26:08",
+    "hora_simulada": "08:05",
+    "nivel": 49.22,
+    "vazao_entrada": 9.17,
+    "vazao_saida": 8.81,
+    "pressao_recalque": 2.92,
+    "setpoint_nivel": 60.0,
+    "bomba_1": 1,
+    "bomba_2": 0,
+    "valvula_saida": 1,
+    "modo_automatico": 1,
+    "trip_nivel": 0,
+    "trip_pressao": 0
+  },
+  "arquivo_sha256": "e9ac7fd2b5e27e882ff98c8174bd55265473541c8eee181dbaa54cfc92ca3fac"
+}

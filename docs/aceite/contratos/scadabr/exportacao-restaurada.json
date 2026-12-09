@@ -1,0 +1,158 @@
+{
+  "graphicalViews": [
+    {
+      "user": "admin",
+      "anonymousAccess": "NONE",
+      "viewComponents": [
+        {
+          "type": "SIMPLE",
+          "dataPointXid": "DP_NIVEL_BANCADA",
+          "bkgdColorOverride": "",
+          "displayControls": false,
+          "displayPointName": true,
+          "nameOverride": "",
+          "settableOverride": false,
+          "styleAttribute": "",
+          "x": 5,
+          "y": 5
+        },
+        {
+          "type": "SCRIPT",
+          "dataPointXid": "DP_INTENCAO_BANCADA",
+          "bkgdColorOverride": null,
+          "displayControls": false,
+          "nameOverride": null,
+          "script": "return '<button type=\"button\" onclick=\"mango.view.setPoint(' + point.getId() + ', ' + pointComponent.getId() + ', crypto.randomUUID()+\\'|rearme|1\\')\">Solicitar rearme</button>';",
+          "settableOverride": true,
+          "x": 5,
+          "y": 65
+        }
+      ],
+      "sharingUsers": [],
+      "backgroundFilename": null,
+      "name": "TQ-100 bancada",
+      "xid": "GV_BANCADA"
+    }
+  ],
+  "dataSources": [
+    {
+      "xid": "DS_COMANDOS_BANCADA",
+      "type": "VIRTUAL",
+      "updatePeriodType": "SECONDS",
+      "enabled": true,
+      "name": "Intenções do operador",
+      "updatePeriods": 60
+    },
+    {
+      "xid": "DS_HTTP_BANCADA",
+      "type": "HTTP_RETRIEVER",
+      "alarmLevels": {
+        "DATA_RETRIEVAL_FAILURE": "URGENT",
+        "PARSE_EXCEPTION": "URGENT"
+      },
+      "updatePeriodType": "SECONDS",
+      "enabled": true,
+      "name": "Leitura do TQ-100",
+      "retries": 0,
+      "timeoutSeconds": 10,
+      "updatePeriods": 2,
+      "url": "http://receptor:8000/planta/medicoes/atual"
+    }
+  ],
+  "dataPoints": [
+    {
+      "xid": "DP_INTENCAO_BANCADA",
+      "loggingType": "ON_CHANGE",
+      "intervalLoggingPeriodType": "MINUTES",
+      "intervalLoggingType": "INSTANT",
+      "purgeType": "YEARS",
+      "pointLocator": {
+        "dataType": "ALPHANUMERIC",
+        "changeType": {
+          "type": "NO_CHANGE",
+          "startValue": ""
+        },
+        "settable": true
+      },
+      "eventDetectors": [],
+      "engineeringUnits": "",
+      "chartColour": null,
+      "chartRenderer": null,
+      "dataSourceXid": "DS_COMANDOS_BANCADA",
+      "defaultCacheSize": 1,
+      "deviceName": "Comandos REST",
+      "discardExtremeValues": false,
+      "discardHighLimit": 1.7976931348623157e+308,
+      "discardLowLimit": -1.7976931348623157e+308,
+      "enabled": true,
+      "intervalLoggingPeriod": 15,
+      "name": "Pedido de rearme",
+      "purgePeriod": 1,
+      "textRenderer": {
+        "type": "PLAIN",
+        "suffix": ""
+      },
+      "tolerance": 0
+    },
+    {
+      "xid": "DP_NIVEL_BANCADA",
+      "loggingType": "ON_CHANGE",
+      "intervalLoggingPeriodType": "MINUTES",
+      "intervalLoggingType": "INSTANT",
+      "purgeType": "YEARS",
+      "pointLocator": {
+        "dataType": "NUMERIC",
+        "ignoreIfMissing": false,
+        "timeFormat": "",
+        "timeRegex": "",
+        "valueFormat": "",
+        "valueRegex": "\"nivel\"\\s*:\\s*([0-9.+-]+)"
+      },
+      "eventDetectors": [],
+      "engineeringUnits": "",
+      "chartColour": null,
+      "chartRenderer": null,
+      "dataSourceXid": "DS_HTTP_BANCADA",
+      "defaultCacheSize": 1,
+      "deviceName": "TQ-100",
+      "discardExtremeValues": false,
+      "discardHighLimit": 1.7976931348623157e+308,
+      "discardLowLimit": -1.7976931348623157e+308,
+      "enabled": true,
+      "intervalLoggingPeriod": 15,
+      "name": "LT-101",
+      "purgePeriod": 1,
+      "textRenderer": {
+        "type": "PLAIN",
+        "suffix": " %"
+      },
+      "tolerance": 0
+    }
+  ],
+  "publishers": [
+    {
+      "xid": "PUB_REARME_BANCADA",
+      "type": "HTTP_SENDER",
+      "points": [
+        {
+          "dataPointId": "DP_INTENCAO_BANCADA",
+          "includeTimestamp": false,
+          "parameterName": "intencao"
+        }
+      ],
+      "snapshotSendPeriodType": "MINUTES",
+      "dateFormat": "DATE_FORMAT_BASIC",
+      "cacheWarningSize": 100,
+      "changesOnly": false,
+      "enabled": true,
+      "name": "Pedidos REST",
+      "raiseResultWarning": true,
+      "sendSnapshot": false,
+      "snapshotSendPeriods": 5,
+      "staticHeaders": [],
+      "staticParameters": [],
+      "url": "http://receptor:8000/planta/comandos/scadabr",
+      "usePost": true
+    }
+  ]
+}

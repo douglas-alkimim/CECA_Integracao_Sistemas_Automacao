@@ -1,0 +1,37 @@
+{
+  "inicio": "2026-12-07T15:20:03.0207915Z",
+  "extraida": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas",
+  "projeto": "tq100-entrega-1207",
+  "volumes_antes": [],
+  "volumes_depois": [
+    "tq100-entrega-1207_dados",
+    "tq100-entrega-1207_supervisao"
+  ],
+  "origem": "2946521771251AA7572DDF17ECAD65DB1655FA5C4BEA5EDC63119991A161C057",
+  "servicos": [
+    {
+      "Service": "backend",
+      "Health": "healthy",
+      "Image": "tq100-entrega-1207-backend",
+      "State": "running"
+    },
+    {
+      "Service": "campo",
+      "Health": "healthy",
+      "Image": "tq100-entrega-1207-campo",
+      "State": "running"
+    },
+    {
+      "Service": "scadabr",
+      "Health": "healthy",
+      "Image": "tq100-entrega-1207-scadabr",
+      "State": "running"
+    },
+    {
+      "Service": "streamlit",
+      "Health": "healthy",
+      "Image": "tq100-entrega-1207-streamlit",
+      "State": "running"
+    }
+  ]
+}
