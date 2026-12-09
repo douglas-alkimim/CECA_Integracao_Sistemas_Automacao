@@ -1,12 +1,9 @@
-"""Esquema, restauração inicial e migração transacional do SQLite por SQLAlchemy."""
-import os
-import tempfile
+"""Esquema transacional e preparação do SQLite por SQLAlchemy."""
 from dataclasses import fields
 from datetime import datetime, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Column, Float, Integer, MetaData, String, Table, create_engine, event, inspect, select, text
+from sqlalchemy import Column, Float, Integer, MetaData, String, Table, create_engine, event, inspect
 from sqlalchemy.engine import URL
 
 from Domains.Supervisao.DTOs.registros import Fotografia
@@ -75,80 +72,8 @@ def criar_motor(caminho):
     return engine
 
 
-def preparar_arquivo(destino, legado):
-    """Publica uma cópia consistente sem substituir uma base já presente.
-
-    Args:
-        destino: Arquivo de trabalho no volume da API.
-        legado: Origem opcional aberta em modo somente leitura.
-
-    Raises:
-        FalhaArmazenamento: O arquivo ou a transação não permitiu concluir a operação.
-    """
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    if legado is None:
-        return
-    if destino == legado:
-        raise FalhaArmazenamento("Use um destino diferente da origem legada.")
-    if destino.exists():
-        return
-    if not legado.is_file():
-        raise FalhaArmazenamento("O arquivo de origem indicado não existe.")
-    # VACUUM INTO inclui transações de WAL já confirmadas na origem. O link
-    # de publicação falha atomicamente se outro processo tiver criado o destino.
-    origem = create_engine(f"sqlite:///{legado.as_uri()}?mode=ro&uri=true")
-    try:
-        with tempfile.TemporaryDirectory(dir=destino.parent) as pasta:
-            copia = Path(pasta) / "copia.db"
-            with origem.connect() as leitura:
-                leitura.execute(text("VACUUM INTO :copia"), {"copia": str(copia)})
-            try:
-                if os.name == "nt":
-                    # MoveFileW recusa um destino existente. Também funciona em volumes sem hard links.
-                    os.rename(copia, destino)
-                else:
-                    os.link(copia, destino)
-            except FileExistsError:
-                pass
-    finally:
-        origem.dispose()
-
-
-def _copiar_legado(conexao):
-    """Converte linhas preservando as tabelas v0 integrais para reconciliação.
-
-    Args:
-        conexao: Conexão ativa usada na operação.
-    """
-    for tabela in ("medicoes", "eventos"):
-        conexao.exec_driver_sql(f"ALTER TABLE {tabela} RENAME TO legado_v0_{tabela}")
-    METADADOS.create_all(conexao)
-    antigas = MetaData()
-    medicoes = Table("legado_v0_medicoes", antigas, autoload_with=conexao)
-    eventos = Table("legado_v0_eventos", antigas, autoload_with=conexao)
-    for linha in conexao.execute(select(medicoes).order_by(medicoes.c.id)).mappings():
-        horario = datetime.fromisoformat(f"{linha['data']}T{linha['hora']}").replace(tzinfo=FUSO)
-        valores = {campo: linha[campo] for campo in ("id", "data", "hora", *VARIAVEIS)}
-        conexao.execute(MEDICOES.insert().values(**valores, instante=instante_utc(horario), qualidade="boa"))
-    for linha in conexao.execute(select(eventos).order_by(eventos.c.id)).mappings():
-        horario = datetime.fromisoformat(f"{linha['data']}T{linha['hora']}").replace(tzinfo=FUSO)
-        conexao.execute(EVENTOS.insert().values(id=linha["id"], instante=instante_utc(horario), origem="legado",
-                        alvo="legado", resultado="legado", descricao=linha["descricao"]))
-    # Uma origem que apagou sua última linha pode ter seq maior que MAX(id).
-    # A primeira gravação v2 deve respeitar também esses IDs históricos.
-    for nome in ("medicoes", "eventos"):
-        anterior = conexao.execute(text("SELECT seq FROM sqlite_sequence WHERE name = :nome"),
-                                   {"nome": f"legado_v0_{nome}"}).scalar_one_or_none()
-        if anterior is not None:
-            atualizado = conexao.execute(text("UPDATE sqlite_sequence SET seq = max(seq, :seq) WHERE name = :nome"),
-                                          {"seq": anterior, "nome": nome})
-            if atualizado.rowcount == 0:
-                conexao.execute(text("INSERT INTO sqlite_sequence (name, seq) VALUES (:nome, :seq)"),
-                                {"nome": nome, "seq": anterior})
-
-
-def migrar(engine):
-    """Avança uma base v0 conhecida ou cria base nova em uma única transação.
+def preparar_esquema(engine):
+    """Cria o esquema v2 em base vazia ou valida uma base v2 existente.
 
     Args:
         engine: Engine configurado para incluir DDL no controle de transação.
@@ -159,7 +84,7 @@ def migrar(engine):
     with engine.begin() as conexao:
         versao = conexao.exec_driver_sql("PRAGMA user_version").scalar_one()
         if conexao.exec_driver_sql("PRAGMA quick_check").scalars().all() != ["ok"]:
-            raise FalhaArmazenamento("A cópia de trabalho não passou na verificação de integridade.")
+            raise FalhaArmazenamento("O arquivo de trabalho não passou na verificação de integridade.")
         nomes = set(inspect(conexao).get_table_names())
         if versao == 2:
             for tabela in (MEDICOES, EVENTOS):
@@ -167,11 +92,8 @@ def migrar(engine):
                     raise FalhaArmazenamento("Versão 2 com esquema incompatível.")
             return
         if versao != 0:
-            raise FalhaArmazenamento("Versão de esquema desconhecida.")
-        if nomes == {"medicoes", "eventos"}:
-            _copiar_legado(conexao)
-        elif not nomes:
-            METADADOS.create_all(conexao)
-        else:
-            raise FalhaArmazenamento("Esquema de origem desconhecido.")
+            raise FalhaArmazenamento("Versão de esquema não suportada. Apague o arquivo SQLite e inicie com uma base nova.")
+        if nomes:
+            raise FalhaArmazenamento("Base existente sem versão 2 não é suportada. Apague o arquivo SQLite e inicie com uma base nova.")
+        METADADOS.create_all(conexao)
         conexao.exec_driver_sql("PRAGMA user_version=2")

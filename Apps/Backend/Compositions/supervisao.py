@@ -32,8 +32,7 @@ class ComposicaoSupervisao:
                 raiz = Path(__file__).resolve().parents[1]
                 catalogo = json.loads((raiz / "Contracts/catalogo.json").read_text(encoding="utf-8"))
                 caminho = Path(os.environ.get("TQ_DB_PATH", raiz / "dados/planta_nivel.db")).resolve()
-                origem = os.environ.get("TQ_LEGACY_DB")
-                historico = HistoricoSQLAlchemy(caminho, Path(origem).resolve() if origem else None)
+                historico = HistoricoSQLAlchemy(caminho)
                 campo = ClienteModbus(os.getenv("TQ_MODBUS_HOST", "127.0.0.1"), int(os.getenv("TQ_MODBUS_PORT", "1502")),
                                       float(os.getenv("TQ_MODBUS_TIMEOUT", "2.0")), catalogo)
                 guarda = Lock()

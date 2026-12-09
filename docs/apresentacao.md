@@ -50,7 +50,7 @@ Antes da exposição, iniciar os quatro serviços seguindo o [README do projeto]
 
 **Mostrar** a origem, o solicitado e o confirmado dos eventos. Abrir a amostra inicial do ensaio e conferir os valores após a demonstração. A verificação de reinício do conjunto restaurado é registrada pelo integrador.
 
-> Para concluir, volto ao histórico. A leitura tem identificador, data, hora, grandezas numéricas e estados. A consulta recupera as amostras já gravadas e não faz o equipamento avançar. A migração conserva as vinte e cinco medições recebidas com o trabalho original. No ensaio, uma medição existente no início da exposição é recuperada novamente ao final e seus campos são comparados. Também recuperamos os eventos dos dois operadores por identificador.
+> Para concluir, volto ao histórico. A leitura tem identificador, data, hora, grandezas numéricas e estados. A consulta recupera as amostras já gravadas e não faz o equipamento avançar. O backend cria o banco vazio no primeiro início e recusa bases antigas. No ensaio, uma medição existente no início da exposição é recuperada novamente ao final e seus campos são comparados. Também recuperamos os eventos dos dois operadores por identificador.
 >
 > Isso fecha o percurso desde o equipamento, passando pela aquisição e persistência, até a decisão do operador e a confirmação do comando. O pacote reúne as quatro aplicações, a exportação nativa e o procedimento para repetir a restauração e a demonstração.
 

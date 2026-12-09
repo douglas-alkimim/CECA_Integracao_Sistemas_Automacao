@@ -7,7 +7,7 @@ Perfil do guia Vulcan 1.0 para este trabalho de Douglas. Este documento define o
 | Aplicação | Boundary e contrato fornecido | Domínio e operações | Recurso com dono |
 |---|---|---|---|
 | ServidorModbus | Servidor Modbus TCP, `Apps/ServidorModbus/Contracts/mapa-v2.json` | PlantaNivel mantém o tanque, aplica proteções e aceita leitura/escrita de campo | Estado do equipamento e cálculo de dinâmica |
-| Backend | Rotas FastAPI, `Apps/Backend/Contracts/openapi.json` | Supervisao adquire, consulta e comanda | SQLite, migração, auditoria e ordem das aquisições |
+| Backend | Rotas FastAPI, `Apps/Backend/Contracts/openapi.json` | Supervisao adquire, consulta e comanda | SQLite, criação do esquema, auditoria e ordem das aquisições |
 | IhmStreamlit | Sessão Streamlit e eventos de tela | Operacao solicita aquisições, histórico, comandos e feedback por REST | Estado visual, última leitura/idade, temporizador e reconhecimento por sessão |
 | IhmScadaBR | Telas e controles do runtime ScadaBR, configuração exportável | Fonte HTTP, pontos, publicador, vistas, detectores e reconhecimento nativos | Configuração, eventos e séries próprias dos pontos adquiridos por REST |
 
@@ -29,7 +29,7 @@ Há um domínio funcional por aplicação Python. O grafo de chamadas entre apli
 | Domínio | Casos públicos diretamente em `UseCases/`. Casos privados em subpastas quando necessários. Usam interfaces e valores/DTOs próprios. Delegam lote, iteração e callbacks a ferramentas. |
 | Ferramentas | Interfaces explícitas na raiz de `Tools/`; implementações derivam nominalmente da interface em `Tools/Implementations/`. O codec de campo, o repositório SQLAlchemy e o cliente REST são capacidades distintas sob seus respectivos donos. |
 | Dados | Tipos nativos e DTOs próprios e neutros. Entidade do tanque mantém suas invariantes. ORM, conexões, estados de sessão, entidades e VOs ficam com seus donos. Nenhum DTO público aninha DTO de outro domínio. |
-| Ciclo de vida | Servidor possui o transporte e o lock de estado. Backend inicia migração antes de aceitar tráfego, encerra o pool ao desligar e cria uma sessão por operação; usa um worker. Streamlit guarda projeções e recursos de operador por sessão, jamais na composition compartilhada. |
+| Ciclo de vida | Servidor possui o transporte e o lock de estado. Backend prepara o esquema v2 antes de aceitar tráfego, encerra o pool ao desligar e cria uma sessão por operação; usa um worker. Streamlit guarda projeções e recursos de operador por sessão, jamais na composition compartilhada. |
 | Erros | Traduzir falhas técnicas na ferramenta cliente e na boundary externa; respostas não carregam stack, erro bruto de driver ou detalhes físicos privados. |
 | ScadaBR | Aplicação de terceiro declarativa. Fontes e publicador são adaptadores do runtime, pontos projetam dados, vistas organizam tarefas. Qualquer extensão funcional própria deve ter interface e composição compatíveis com o guia. Verificar tanto o arquivo importável quanto o que o runtime realmente retém. |
 
@@ -40,7 +40,7 @@ O perfil de execução define o endereço e a porta do próprio serviço e endpo
 | Composition concreta | Caso público e capacidade injetada | Início e fim |
 |---|---|---|
 | `ComposicaoPlanta` | `OperarCampo` recebe a interface de imagem do equipamento. A ferramenta concreta mantém estado do tanque e codifica a resposta. | Servidor inicia o listener somente com estado válido e, no encerramento, para a aceitação de pedidos e libera a porta. |
-| `ComposicaoSupervisao` | `AdquirirMedicao`, `ConsultarSupervisao` e `ComandarEquipamento` recebem interfaces de acesso ao campo/armazenamento e de coordenação conforme a capacidade. O driver converte o mapa em DTO próprio; o repositório converte ORM em DTO próprio. | Processo de um worker conclui migração, atende os pedidos e fecha conexões/pool ao encerrar. |
+| `ComposicaoSupervisao` | `AdquirirMedicao`, `ConsultarSupervisao` e `ComandarEquipamento` recebem interfaces de acesso ao campo/armazenamento e de coordenação conforme a capacidade. O driver converte o mapa em DTO próprio; o repositório converte ORM em DTO próprio. | Processo de um worker conclui a preparação do esquema, atende os pedidos e fecha conexões/pool ao encerrar. |
 | `ComposicaoOperacao` | `OperarSupervisao` obtém as interfaces de consulta e comando REST. O transporte converte JSON externo para DTOs locais. | Temporizador e estado do operador pertencem à sessão. Sessão expirada descarta a sua projeção e a cadência de coleta. |
 
 O caminho de execução em cada processo é boundary → caso público → interface de ferramenta. A implementação da interface pode usar entidade, VO e DTO próprios. A composition conhece as concretas apenas para construção. A verificação deve considerar imports de anotações, classes-base, callbacks, assinaturas e tipos aninhados além de diretórios. Rodar os testes de inicialização com somente o pacote de uma aplicação disponível. Confrontar os exemplos REST v2 e Modbus v2 com a saída do driver.
@@ -62,6 +62,6 @@ TQ-100 tem volume útil de 20 m³. Seja `u=Qentrada−Qsaída` em m³/h e `L` o 
 
 ## Evolução e comprovação
 
-A origem de cada arquivo legado e seu destino estão no inventário de caracterização. O banco preservado guarda a hora local e os dados originais. A migração opera em cópia, confere os 25 registros, isola dados internos de compatibilidade e verifica uma base com eventos. A árvore de operação usa as entradas qualificadas pelos ensaios individuais e integrados.
+O backend cria o SQLite vazio no primeiro início e verifica o esquema v2 nas execuções seguintes. Bases de outra versão são recusadas; não há conversão de dados antigos. A árvore de operação usa as entradas qualificadas pelos ensaios individuais e integrados.
 
-A consistência das interfaces é verificada nos vetores em `Tests/Contratos/`. Os ensaios de integração verificaram isolamento, migração, tráfego REST/TCP, os 18 gráficos por IHM e a importação nativa do ScadaBR. A auditoria Vulcan verifica publicação sob contenção e falha e testa violações de dependências deliberadamente introduzidas em memória. [Evidências integradas](aceite/integracao/README.md)
+A consistência das interfaces é verificada nos vetores em `Tests/Contratos/`. Os ensaios de integração verificaram isolamento, persistência, tráfego REST/TCP, os 18 gráficos por IHM e a importação nativa do ScadaBR. A auditoria Vulcan verifica publicação sob contenção e falha e testa violações de dependências deliberadamente introduzidas em memória. [Evidências integradas](aceite/integracao/README.md)

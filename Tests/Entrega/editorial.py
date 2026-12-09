@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 
-IGNORAR = {".git", ".wop", ".venv", ".operacao", "dist", "__pycache__", ".mypy_cache",
+IGNORAR = {".git", ".wop", ".opencode", ".venv", ".operacao", "dist", "__pycache__", ".mypy_cache",
            ".ruff_cache", ".pytest_cache", "node_modules"}
 RAIZ = Path(__file__).resolve().parents[2]
 

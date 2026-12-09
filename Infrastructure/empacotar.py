@@ -11,7 +11,7 @@ NOME = "Integracao_Douglas"
 ZIP = SAIDA / (NOME + ".zip")
 MANIFESTO = SAIDA / "MANIFESTO.sha256"
 SOMA = SAIDA / (ZIP.name + ".sha256")
-PASTAS = ("Apps", "Infrastructure", "Tests", "docs", "Entrega", "api")
+PASTAS = ("Apps", "Infrastructure", "Tests", "docs", "Entrega")
 ARQUIVOS = (
     "0_instalar_bibliotecas.bat", "1_servidor_modbus.bat", "2_api_fastapi.bat",
     "3_ihm_streamlit.bat", "4_scadabr.bat", "README.md", "AGENTS.md",

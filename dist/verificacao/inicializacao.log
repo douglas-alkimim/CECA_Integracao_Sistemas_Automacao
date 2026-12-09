@@ -1,81 +1,49 @@
-Inicialização da extração · janela UTC 2026-12-07T15:20:03Z a 2026-12-07T15:20:46Z
-Registros dos contêineres preservados pelo Docker, por serviço.
-Docker Server 28.3.3
-Docker Compose version v2.39.2-desktop.1
-
-[backend]
-2026-12-07T15:20:19.900582433Z INFO:     127.0.0.1:40010 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:24.191168860Z INFO:     127.0.0.1:57306 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:28.383472550Z INFO:     127.0.0.1:57326 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:32.542425632Z INFO:     127.0.0.1:60992 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:36.747547942Z INFO:     127.0.0.1:32788 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:39.170824454Z INFO:     192.168.16.3:35481 - "GET /planta/medicoes/atual?origem=scadabr HTTP/1.1" 200 OK
-2026-12-07T15:20:39.863502215Z INFO:     192.168.16.3:44869 - "GET /planta/medicoes/atual?origem=scadabr HTTP/1.1" 200 OK
-2026-12-07T15:20:39.902033215Z INFO:     192.168.16.3:58705 - "POST /planta/comandos/scadabr HTTP/1.1" 204 No Content
-2026-12-07T15:20:40.951045805Z INFO:     127.0.0.1:32804 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:44.870664906Z INFO:     192.168.16.3:47721 - "GET /planta/medicoes/atual?origem=scadabr HTTP/1.1" 200 OK
-2026-12-07T15:20:44.904026851Z INFO:     192.168.16.3:41817 - "POST /planta/comandos/scadabr HTTP/1.1" 204 No Content
-2026-12-07T15:20:45.147458675Z INFO:     127.0.0.1:44210 - "GET /saude HTTP/1.1" 200 OK
-2026-12-07T15:20:16.423163763Z INFO:     Started server process [1]
-2026-12-07T15:20:16.423205925Z INFO:     Waiting for application startup.
-2026-12-07T15:20:16.488164627Z INFO:     Application startup complete.
-2026-12-07T15:20:16.488517497Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-
-[campo]
-2026-12-07T15:20:10.264910830Z 2026-12-07 15:20:10,264 root Servidor TQ-100 pronto em 0.0.0.0:1502
-2026-12-07T15:20:39.161184624Z 2026-12-07 15:20:39,160 tq100.campo aquisicao=1
-2026-12-07T15:20:39.853397588Z 2026-12-07 15:20:39,853 tq100.campo aquisicao=2
-2026-12-07T15:20:44.854389334Z 2026-12-07 15:20:44,854 tq100.campo aquisicao=3
-
-[scadabr]
-2026-12-07T15:20:21.034880235Z 07-Dec-2026 12:20:21.033 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/9.0.91
-2026-12-07T15:20:25.073744095Z INFO  2026-12-07 12:20:25,070 (com.serotonin.mango.MangoContextListener.contextInitialized:85) - Mango context starting 
-2026-12-07T15:20:21.035061091Z 07-Dec-2026 12:20:21.034 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Jul 2 2024 12:35:51 UTC
-2026-12-07T15:20:21.035186953Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 9.0.91.0
-2026-12-07T15:20:21.035421487Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Linux
-2026-12-07T15:20:21.035594511Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            6.6.87.2-microsoft-standard-WSL2
-2026-12-07T15:20:21.035606803Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
-2026-12-07T15:20:21.035674094Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             /usr/lib/jvm/java-8-openjdk-amd64/jre
-2026-12-07T15:20:25.080042529Z INFO  2026-12-07 12:20:25,079 (com.serotonin.mango.MangoContextListener.contextInitialized:95) - Max threads: 1000 
-2026-12-07T15:20:28.678489273Z INFO  2026-12-07 12:20:28,677 (com.serotonin.mango.MangoContextListener.contextInitialized:140) - Mango context started 
-2026-12-07T15:20:39.895318662Z ERROR 2026-12-07 12:20:39,891 (com.serotonin.mango.rt.maint.BackgroundProcessing$2.run:73) - Error in work item: AlphanumericValue has no double value. Use hasDoubleRepresentation() to check before calling this method 
-2026-12-07T15:20:21.035818522Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           1.8.0_422-8u422-b05-1~22.04-b05
-2026-12-07T15:20:21.035976342Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Private Build
-2026-12-07T15:20:21.035987878Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         /root/apache-tomcat-9.0.91
-2026-12-07T15:20:21.036010114Z 07-Dec-2026 12:20:21.035 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         /root/apache-tomcat-9.0.91
-2026-12-07T15:20:21.036584955Z 07-Dec-2026 12:20:21.036 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=/root/tomcat/conf/logging.properties
-2026-12-07T15:20:21.036596949Z 07-Dec-2026 12:20:21.036 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
-2026-12-07T15:20:21.036892394Z 07-Dec-2026 12:20:21.036 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djdk.tls.ephemeralDHKeySize=2048
-2026-12-07T15:20:21.036905716Z 07-Dec-2026 12:20:21.036 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.protocol.handler.pkgs=org.apache.catalina.webresources
-2026-12-07T15:20:21.037104254Z 07-Dec-2026 12:20:21.036 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dorg.apache.catalina.security.SecurityListener.UMASK=0027
-2026-12-07T15:20:21.037114796Z 07-Dec-2026 12:20:21.037 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dignore.endorsed.dirs=
-2026-12-07T15:20:21.037413660Z 07-Dec-2026 12:20:21.037 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=/root/tomcat
-2026-12-07T15:20:21.037424780Z 07-Dec-2026 12:20:21.037 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=/root/tomcat
-2026-12-07T15:20:21.037574411Z 07-Dec-2026 12:20:21.037 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=/root/tomcat/temp
-2026-12-07T15:20:21.040085763Z 07-Dec-2026 12:20:21.039 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent The Apache Tomcat Native library which allows using OpenSSL was not found on the java.library.path: [/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib]
-2026-12-07T15:20:21.294566422Z 07-Dec-2026 12:20:21.294 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
-2026-12-07T15:20:21.321761861Z 07-Dec-2026 12:20:21.321 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [455] milliseconds
-2026-12-07T15:20:21.349297980Z 07-Dec-2026 12:20:21.348 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
-2026-12-07T15:20:21.349345887Z 07-Dec-2026 12:20:21.349 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/9.0.91]
-2026-12-07T15:20:21.367091043Z 07-Dec-2026 12:20:21.366 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR Deploying web application archive [/root/apache-tomcat-9.0.91/webapps/ScadaBR.war]
-2026-12-07T15:20:24.774822499Z 07-Dec-2026 12:20:24.773 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
-2026-12-07T15:20:29.470060749Z 07-Dec-2026 12:20:29.469 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR Deployment of web application archive [/root/apache-tomcat-9.0.91/webapps/ScadaBR.war] has finished in [8,101] ms
-2026-12-07T15:20:29.470541242Z 07-Dec-2026 12:20:29.470 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [/root/apache-tomcat-9.0.91/webapps/host-manager]
-2026-12-07T15:20:29.498614100Z 07-Dec-2026 12:20:29.498 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [/root/apache-tomcat-9.0.91/webapps/host-manager] has finished in [28] ms
-2026-12-07T15:20:29.499016852Z 07-Dec-2026 12:20:29.498 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [/root/apache-tomcat-9.0.91/webapps/ROOT]
-2026-12-07T15:20:29.511660722Z 07-Dec-2026 12:20:29.511 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [/root/apache-tomcat-9.0.91/webapps/ROOT] has finished in [13] ms
-2026-12-07T15:20:29.511913216Z 07-Dec-2026 12:20:29.511 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [/root/apache-tomcat-9.0.91/webapps/docs]
-2026-12-07T15:20:29.523430833Z 07-Dec-2026 12:20:29.523 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [/root/apache-tomcat-9.0.91/webapps/docs] has finished in [11] ms
-2026-12-07T15:20:29.523688697Z 07-Dec-2026 12:20:29.523 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [/root/apache-tomcat-9.0.91/webapps/examples]
-2026-12-07T15:20:29.653093333Z 07-Dec-2026 12:20:29.652 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [/root/apache-tomcat-9.0.91/webapps/examples] has finished in [129] ms
-2026-12-07T15:20:29.653376971Z 07-Dec-2026 12:20:29.653 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deploying web application directory [/root/apache-tomcat-9.0.91/webapps/manager]
-2026-12-07T15:20:29.681246096Z 07-Dec-2026 12:20:29.680 INFO [main] org.apache.catalina.startup.HostConfig.deployDirectory Deployment of web application directory [/root/apache-tomcat-9.0.91/webapps/manager] has finished in [28] ms
-2026-12-07T15:20:29.689108940Z 07-Dec-2026 12:20:29.688 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
-2026-12-07T15:20:29.735424856Z 07-Dec-2026 12:20:29.731 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [8409] milliseconds
-
-[streamlit]
-2026-12-07T15:20:21.367654599Z 
-2026-12-07T15:20:21.367691230Z   You can now view your Streamlit app in your browser.
-2026-12-07T15:20:21.367693744Z 
-2026-12-07T15:20:21.367695043Z   URL: http://0.0.0.0:8501
-2026-12-07T15:20:21.367696164Z 
+ Network tq100-entrega-1209_interfaces Creating 
+ Network tq100-entrega-1209_interfaces Creating 
+ Volume tq100-entrega-1209_dados Creating 
+ Volume tq100-entrega-1209_dados Creating 
+ Network tq100-entrega-1209_campo Creating 
+ Volume tq100-entrega-1209_supervisao Creating 
+ Volume tq100-entrega-1209_supervisao Creating 
+ Network tq100-entrega-1209_campo Creating 
+ Volume tq100-entrega-1209_dados Created 
+ Volume tq100-entrega-1209_dados Created 
+ Volume tq100-entrega-1209_supervisao Created 
+ Volume tq100-entrega-1209_supervisao Created 
+ Network tq100-entrega-1209_interfaces Created 
+ Network tq100-entrega-1209_interfaces Created 
+ Network tq100-entrega-1209_campo Created 
+ Network tq100-entrega-1209_campo Created 
+ Container tq100-entrega-1209-campo-1 Creating 
+ Container tq100-entrega-1209-campo-1 Created 
+ Container tq100-entrega-1209-backend-1 Creating 
+ Container tq100-entrega-1209-backend-1 Created 
+ Container tq100-entrega-1209-streamlit-1 Creating 
+ Container tq100-entrega-1209-scadabr-1 Creating 
+ Container tq100-entrega-1209-streamlit-1 Created 
+ Container tq100-entrega-1209-scadabr-1 Created 
+ Container tq100-entrega-1209-campo-1 Starting 
+ Container tq100-entrega-1209-campo-1 Started 
+ Container tq100-entrega-1209-campo-1 Waiting 
+ Container tq100-entrega-1209-campo-1 Healthy 
+ Container tq100-entrega-1209-backend-1 Starting 
+ Container tq100-entrega-1209-backend-1 Started 
+ Container tq100-entrega-1209-backend-1 Waiting 
+ Container tq100-entrega-1209-backend-1 Waiting 
+ Container tq100-entrega-1209-backend-1 Healthy 
+ Container tq100-entrega-1209-streamlit-1 Starting 
+ Container tq100-entrega-1209-backend-1 Healthy 
+ Container tq100-entrega-1209-scadabr-1 Starting 
+ Container tq100-entrega-1209-streamlit-1 Started 
+ Container tq100-entrega-1209-scadabr-1 Started 
+ Container tq100-entrega-1209-backend-1 Waiting 
+ Container tq100-entrega-1209-streamlit-1 Waiting 
+ Container tq100-entrega-1209-scadabr-1 Waiting 
+ Container tq100-entrega-1209-campo-1 Waiting 
+ Container tq100-entrega-1209-backend-1 Healthy 
+ Container tq100-entrega-1209-campo-1 Healthy 
+ Container tq100-entrega-1209-streamlit-1 Healthy 
+ Container tq100-entrega-1209-scadabr-1 Healthy 
+ Container tq100-entrega-1209-importador-run-8b10a6b61c18 Creating 
+ Container tq100-entrega-1209-importador-run-8b10a6b61c18 Created 
+Supervisão instalada e exportada: /entrega/scadabr.json

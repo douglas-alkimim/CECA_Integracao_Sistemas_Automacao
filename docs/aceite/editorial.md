@@ -1,6 +1,6 @@
 # Verificação editorial da entrega
 
-Em 7 de dezembro de 2026, o auditor percorreu a árvore distribuída e encontrou README em **69 de 69 pastas**. Os README identificaram **266 de 266 filhos imediatos**. As **217 de 217 definições** dos 38 módulos Python de produção atenderam à lista abaixo. A saída teve zero divergências.
+Em 9 de dezembro de 2026, o auditor percorreu a árvore distribuída e encontrou README em **64 de 64 pastas**. Os README identificaram **241 de 241 filhos imediatos**. As **215 de 215 definições** dos 38 módulos Python de produção atenderam à lista abaixo. A saída teve zero divergências.
 
 | Verificação | O que foi conferido |
 |---|---|

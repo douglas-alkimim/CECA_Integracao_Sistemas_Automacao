@@ -6,7 +6,7 @@
 | `cadencias.cjs` | Opera fontes reais de coleta em quatro configurações e compara acessos HTTP, passos de campo e linhas SQLite com as telas pausadas ou ativas. Requer Node.js, Playwright e Docker. |
 | `operador.py` | Opera o Chromium nas duas IHMs nos modos `integrado`, `alarmes` e `restauro`. Exige Playwright para Python e Chromium. |
 | `cenarios.py` | Coordena condições privadas de campo, interrupção e retorno dos serviços exclusivamente na bancada `tq100-w003`. |
-| `dados.py` | Modos `isolamento` e `dados` para redes, volumes, equivalência das medições legadas, reinício do backend e troca de equipamento. Usa Python padrão e Docker. |
+| `dados.py` | Modos `isolamento` e `dados` para redes, volumes, persistência, reinício do backend e troca de equipamento. Usa Python padrão e Docker. |
 | `substituto.yaml` | Serviço transitório de teste Modbus, isolado na rede de campo. Sua fonte está em `Tests/Backend/equipamento.py`. |
 
 ## Execução

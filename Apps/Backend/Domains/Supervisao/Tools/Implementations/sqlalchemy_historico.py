@@ -2,6 +2,7 @@
 from dataclasses import asdict
 from datetime import datetime, timezone
 from functools import wraps
+from pathlib import Path
 
 from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from Domains.Supervisao.DTOs.registros import Evento, Medicao
 from Domains.Supervisao.Tools.historico import Historico
 from Domains.Supervisao.Tools.Implementations.persistencia import (
-    EVENTOS, FUSO, MEDICOES, criar_motor, instante_utc, migrar, preparar_arquivo,
+    EVENTOS, FUSO, MEDICOES, criar_motor, instante_utc, preparar_esquema,
 )
 from Exceptions.falhas import FalhaArmazenamento
 
@@ -48,27 +49,25 @@ def traduzir(funcao):
 class HistoricoSQLAlchemy(Historico):
     """Mantém a conexão e a transação no escopo de cada operação."""
 
-    def __init__(self, caminho, legado=None):
+    def __init__(self, caminho):
         """Inicializa as dependências e os dados necessários à instância.
 
         Args:
             caminho: Arquivo SQLite de destino gravável pela supervisão.
-            legado: Caminho opcional da base v0 aberta para leitura.
         """
-        self.caminho = caminho
-        self.legado = legado
-        self.engine = criar_motor(caminho)
+        self.caminho = Path(caminho)
+        self.engine = criar_motor(self.caminho)
         self.sessao = sessionmaker(bind=self.engine)
 
     @traduzir
     def iniciar(self):
-        """Cria ou migra apenas o arquivo de trabalho.
+        """Cria o diretório e prepara o esquema v2 em banco vazio ou v2.
 
         Raises:
             FalhaArmazenamento: O arquivo ou a transação não permitiu concluir a operação.
         """
-        preparar_arquivo(self.caminho, self.legado)
-        migrar(self.engine)
+        self.caminho.parent.mkdir(parents=True, exist_ok=True)
+        preparar_esquema(self.engine)
 
     def encerrar(self):
         """Libera o pool de conexões."""

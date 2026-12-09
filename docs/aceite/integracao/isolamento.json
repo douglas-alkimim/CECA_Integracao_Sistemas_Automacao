@@ -1,26 +1,24 @@
 {
   "servicos": {
     "campo": {
-      "imagem": "sha256:5046a288e0cdca8c169b4e1642b73ee5d40fabec7ce87df9b8b912577031fcac",
+      "imagem": "sha256:1c8855ce831920d23de4a4885da640913a6ae9ad0b1605656ab3c40d9897f896",
       "prontidao": "healthy",
       "redes": {
-        "tq100-w003_campo": "172.28.0.2"
+        "tq100-w003_campo": "172.21.0.2"
       },
       "montagens": [],
-      "portas": {}
+      "portas": {
+        "1502/tcp": null
+      }
     },
     "backend": {
-      "imagem": "sha256:26c0e51d14dc99ee545bfdf8b402e4dd5fff6dd0da4816f2f35684836381880d",
+      "imagem": "sha256:cf182435d212cd03db8c55d3c3d068a3cd0ad19e8d4beffe10c972b641bc8aa7",
       "prontidao": "healthy",
       "redes": {
-        "tq100-w003_campo": "172.28.0.3",
-        "tq100-w003_interfaces": "172.29.0.2"
+        "tq100-w003_campo": "172.21.0.3",
+        "tq100-w003_interfaces": "172.20.0.2"
       },
       "montagens": [
-        {
-          "destino": "/origem/planta_nivel.db",
-          "gravavel": false
-        },
         {
           "destino": "/dados",
           "gravavel": true
@@ -36,10 +34,10 @@
       }
     },
     "streamlit": {
-      "imagem": "sha256:07e85aeaed2b29363f4f04bc69cb42f91bf15c1c9ea2c78cb9e3bff8e0137b60",
+      "imagem": "sha256:c4035b798185c7279f7b0e60b07fc0d10a006092c0ccbebe1631055d31ff6880",
       "prontidao": "healthy",
       "redes": {
-        "tq100-w003_interfaces": "172.29.0.4"
+        "tq100-w003_interfaces": "172.20.0.3"
       },
       "montagens": [],
       "portas": {
@@ -52,10 +50,10 @@
       }
     },
     "scadabr": {
-      "imagem": "sha256:f65f4781d13e3fcced4963556e3bcacb4f79653f1b3879888e9b73bb23e58f59",
+      "imagem": "sha256:040d7e5c964c81b2a8279d721858aff057407f27b21c135ea61755d1657ccb0a",
       "prontidao": "healthy",
       "redes": {
-        "tq100-w003_interfaces": "172.29.0.3"
+        "tq100-w003_interfaces": "172.20.0.4"
       },
       "montagens": [
         {
@@ -76,5 +74,5 @@
   "tcp_backend_para_campo": "0",
   "tcp_streamlit_para_campo": "11",
   "tcp_scadabr_para_campo": "124",
-  "utc": "2026-12-07T15:10:13.801150+00:00"
+  "utc": "2026-12-09T22:53:39.991136+00:00"
 }

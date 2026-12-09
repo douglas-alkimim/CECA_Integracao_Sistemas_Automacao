@@ -9,7 +9,7 @@ class Historico(ABC):
 
     @abstractmethod
     def iniciar(self) -> None:
-        """Prepara o esquema e migra uma base anterior quando necessário.
+        """Prepara o esquema v2 em base vazia ou valida uma base v2 existente.
 
         Raises:
             FalhaArmazenamento: O arquivo ou a transação não permitiu concluir a operação.

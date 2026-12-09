@@ -25,10 +25,8 @@ services:
       TQ_MODBUS_HOST: ${TQ_HOST_EQUIPAMENTO:-campo}
       TQ_MODBUS_PORT: ${TQ_PORTA_EQUIPAMENTO:-1502}
       TQ_DB_PATH: /dados/planta_nivel.db
-      TQ_LEGACY_DB: /origem/planta_nivel.db
     volumes:
       - dados:/dados
-      - ../api/planta_nivel.db:/origem/planta_nivel.db:ro
     ports:
       - "127.0.0.1:${TQ_HTTP_PORT:-8000}:8000"
     healthcheck:

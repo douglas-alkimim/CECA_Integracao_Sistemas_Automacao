@@ -1,11 +1,10 @@
 {
-  "medicoes_legadas": 25,
-  "sha256_origem": "e9ac7fd2b5e27e882ff98c8174bd55265473541c8eee181dbaa54cfc92ca3fac",
+  "medicoes_antes": 6,
   "amostra_preservada": {
-    "nivel": 49.176151275634766,
-    "vazao_entrada": 8.9578275680542,
-    "vazao_saida": 9.218048095703125,
-    "pressao_recalque": 2.7836132049560547,
+    "nivel": 50.36173629760742,
+    "vazao_entrada": 9.217588424682617,
+    "vazao_saida": 10.132862091064453,
+    "pressao_recalque": 2.8434295654296875,
     "setpoint_nivel": 60.0,
     "bomba_1": 1,
     "bomba_2": 0,
@@ -13,24 +12,24 @@
     "modo_automatico": 1,
     "trip_nivel": 0,
     "trip_pressao": 0,
-    "id": 195,
-    "instante": "2026-12-07T14:52:16.166108Z",
-    "data": "2026-12-07",
-    "hora": "11:52:16.166108",
+    "id": 6,
+    "instante": "2026-12-09T22:53:40.181761Z",
+    "data": "2026-12-09",
+    "hora": "19:53:40.181761",
     "qualidade": "boa"
   },
   "sqlite_antes": [
-    195,
+    6,
     1,
-    195
+    6
   ],
   "sqlite_apos": [
-    196,
+    6,
     1,
-    196
+    6
   ],
   "equipamento_alternativo": {
-    "nivel": 51.5,
+    "nivel": 50.5,
     "vazao_entrada": 12.0,
     "vazao_saida": 6.0,
     "pressao_recalque": 2.5,
@@ -41,16 +40,16 @@
     "modo_automatico": 1,
     "trip_nivel": 0,
     "trip_pressao": 0,
-    "id": 201,
-    "instante": "2026-12-07T14:52:29.462348Z",
-    "data": "2026-12-07",
-    "hora": "11:52:29.462348",
+    "id": 7,
+    "instante": "2026-12-09T22:53:49.027084Z",
+    "data": "2026-12-09",
+    "hora": "19:53:49.027084",
     "qualidade": "boa"
   },
   "comando_alternativo": {
-    "id": 9,
-    "intencao": "e78d8b65-0f0c-4d32-b440-e546ad23c20f",
-    "instante": "2026-12-07T14:52:29.476727Z",
+    "id": 1,
+    "intencao": "907a0dd5-3bd7-4f63-8d34-d995401a78ce",
+    "instante": "2026-12-09T22:53:49.057910Z",
     "origem": "operador",
     "alvo": "setpoint_nivel",
     "solicitado": 66.4,
@@ -59,10 +58,10 @@
     "descricao": "Escrita e estado efetivo confirmados no campo."
   },
   "equipamento_restaurado": {
-    "nivel": 45.16397476196289,
-    "vazao_entrada": 9.154731750488281,
-    "vazao_saida": 9.393592834472656,
-    "pressao_recalque": 2.725586414337158,
+    "nivel": 49.82054138183594,
+    "vazao_entrada": 9.342646598815918,
+    "vazao_saida": 10.641517639160156,
+    "pressao_recalque": 2.8643434047698975,
     "setpoint_nivel": 60.0,
     "bomba_1": 1,
     "bomba_2": 0,
@@ -70,11 +69,11 @@
     "modo_automatico": 1,
     "trip_nivel": 0,
     "trip_pressao": 0,
-    "id": 210,
-    "instante": "2026-12-07T14:52:47.387663Z",
-    "data": "2026-12-07",
-    "hora": "11:52:47.387663",
+    "id": 8,
+    "instante": "2026-12-09T22:53:58.775184Z",
+    "data": "2026-12-09",
+    "hora": "19:53:58.775184",
     "qualidade": "boa"
   },
-  "utc": "2026-12-07T14:52:47.401850+00:00"
+  "utc": "2026-12-09T22:53:58.782800+00:00"
 }

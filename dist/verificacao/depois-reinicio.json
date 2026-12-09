@@ -1,15 +1,14 @@
 {
-  "utc": "2026-12-07T15:30:16.229141+00:00",
-  "projeto": "tq100-entrega-1207",
-  "raiz_extraida": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas",
+  "utc": "2026-12-09T23:10:51.123257+00:00",
+  "projeto": "tq100-entrega-1209",
+  "raiz_extraida": "C:\\Users\\Douglas\\AppData\\Local\\Temp\\opencode\\tq100-aceite\\Restauracao TQ100 20261209\\Integracao_Douglas",
   "contagem": {
     "aquisicoes": {
-      "scadabr": 113,
-      "streamlit": 87
+      "scadabr": 25,
+      "streamlit": 8
     },
-    "passos_modbus": 200,
-    "novas_linhas": 200,
-    "medicoes_legadas": 25
+    "passos_modbus": 33,
+    "novas_linhas": 33
   },
   "nativo": {
     "sha256_origem": "2946521771251aa7572ddf17ecad65db1655fa5c4bea5edc63119991a161c057",
@@ -35,7 +34,7 @@
     }
   },
   "preservados_sql_e_rest": {
-    "medicoes": 221,
+    "medicoes": 23,
     "eventos": 4
   },
   "confirmados_por_origem": {

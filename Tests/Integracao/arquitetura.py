@@ -213,7 +213,6 @@ from Compositions.supervisao import ComposicaoSupervisao as C
 with tempfile.TemporaryDirectory() as pasta:
     banco = Path(pasta) / 'aceite.db'
     os.environ.update(TQ_DB_PATH=str(banco), TQ_MODBUS_PORT='valor-invalido')
-    os.environ.pop('TQ_LEGACY_DB', None)
     try:
         C()
     except ValueError:

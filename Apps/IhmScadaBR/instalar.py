@@ -132,19 +132,9 @@ def instalar():
     projeto = configurar(arquivo, os.getenv("BACKEND_URL", "http://backend:8000"), int(os.getenv("SCADABR_PERIODO", "5")))
     cliente = ClienteScadaBR()
     cliente.login()
-    anterior = exportar_instancia(cliente)
-    legada = next((s for s in anterior.get("dataSources", []) if s["xid"] == "DS_PLANTA_MODBUS"), None)
-    if legada and legada["enabled"]:
-        antigos = {p["xid"] for p in anterior.get("dataPoints", []) if p["dataSourceXid"] == legada["xid"]}
-        if legada["type"] != "MODBUS_IP" or antigos - {"CMD_MODO","CMD_P101","CMD_P102","CMD_XV102","CMD_SETPOINT","CMD_REARME"}:
-            raise ValueError("A fonte legada contém pontos alheios ao TQ-100. Conferir sua identificação.")
-        # Uma importação não remove fontes que deixaram de figurar no projeto.
-        importar(cliente, {"dataSources": [{**legada, "enabled": False}]})
     importar(cliente, projeto)
     vistas(cliente, projeto)
     real = exportar_instancia(cliente)
-    if any(s["enabled"] and s["xid"] == "DS_PLANTA_MODBUS" for s in real.get("dataSources", [])):
-        raise RuntimeError("Fonte legada continua ativa.")
     efetivo = {}
     for grupo in GRUPOS_PROJETO:
         previstos = {o["xid"]: o for o in projeto.get(grupo, [])}

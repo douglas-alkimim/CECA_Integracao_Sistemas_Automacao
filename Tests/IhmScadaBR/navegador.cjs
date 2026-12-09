@@ -173,7 +173,7 @@ async function main() {
     qtdEventosInicial = Object.keys((await ler()).eventos).length;
     await esperar(2400);
     const propria = await abrir(b, 19200);
-    const migrada = await operar(propria, true);
+    const principal = await operar(propria, true);
     const outra = await abrir(b, 19201);
     const restaurada = await operar(outra, false);
     await fs.writeFile(
@@ -183,7 +183,7 @@ async function main() {
           utc: new Date().toISOString(),
           versao: b.version(),
           resolucao: "1440x1080",
-          migrada,
+          principal,
           restaurada,
           stub: await ler(),
         },

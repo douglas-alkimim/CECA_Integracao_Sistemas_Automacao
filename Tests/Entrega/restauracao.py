@@ -19,7 +19,6 @@ with sqlite3.connect('file:/dados/planta_nivel.db?mode=ro',uri=True) as db:
     db.execute("BEGIN")
     snapshot={nome:[dict(r) for r in db.execute("select * from "+nome+" order by id")]
               for nome in ("medicoes","eventos")}
-    snapshot["legado"]=db.execute("select count(*) from legado_v0_medicoes").fetchone()[0]
     print(json.dumps(snapshot))
 """
 
@@ -90,10 +89,10 @@ def _medir():
         logs = _compose("logs", "--no-color", "--no-log-prefix", "backend", "campo")
         origens = Counter(re.findall(r'GET /planta/medicoes/atual\?origem=(\w+) HTTP/1\.1" 200', logs))
         passos = len(re.findall(r"tq100\.campo aquisicao=\d+", logs))
-        total = len(banco["medicoes"]) - banco["legado"]
-        if total == sum(origens.values()) == passos and banco["legado"] == 25:
-            return {"aquisicoes": dict(origens), "passos_modbus": passos, "novas_linhas": total,
-                    "medicoes_legadas": banco["legado"]}, banco
+        total = len(banco["medicoes"])
+        if total == sum(origens.values()) == passos:
+            return {"aquisicoes": dict(origens), "passos_modbus": passos,
+                    "novas_linhas": total}, banco
         time.sleep(0.25)
     raise ValueError(f"SQLite {total}, HTTP {origens}, passos de campo {passos}")
 

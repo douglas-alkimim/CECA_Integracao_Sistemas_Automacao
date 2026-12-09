@@ -42,7 +42,7 @@ As IHMs e o campo ocupam redes distintas. O backend é o único serviço ligado 
 
 ## Preservar e restaurar
 
-- O backend copia a origem v0 de `api/planta_nivel.db` para seu volume gravável na primeira execução. Conserva IDs, dados e valores das 25 medições. Para conferir migração, cópia de segurança e reversão, consulte os [ensaios do legado](Tests/Contratos/Legado/README.md).
+- O backend cria o SQLite no volume gravável na primeira execução. Bases antigas são recusadas: um arquivo incompatível deve ser apagado e recriado.
 - Para guardar alterações manuais do supervisório, execute `.\Infrastructure\operar.ps1 exportar`. A saída padrão é `.operacao/exportacoes/scadabr.json`. Antes de alterar um volume usado, preserve a exportação nativa e uma cópia consistente do Derby.
 - Para restaurar em uma bancada separada, use outra pasta extraída, outro `COMPOSE_PROJECT_NAME` e portas disponíveis. `iniciar` lê `Entrega/scadabr.json` quando presente. Para uma nova importação explícita no volume selecionado, use `.\Infrastructure\operar.ps1 importar`. O código do supervisor inclui o fundo e as extensões da mesma revisão. [Exportação nativa e recursos](Entrega/README.md)
 
@@ -56,7 +56,6 @@ A partir da raiz extraída, `python -B Tests/Entrega/editorial.py` verifica a do
 |---|---|
 | `Apps/` | Quatro aplicações com contratos e dependências próprias. |
 | `Infrastructure/` | Construção, rede, volumes, inicialização, exportação e empacotamento. |
-| `api/` | Base original de referência para a migração. |
 | `Tests/` | Verificadores de contratos, aplicações, integração e entrega. |
 | `docs/` | Arquitetura, filosofia das telas, apresentação e evidências. |
 | `Entrega/` | Projeto exportado da instância real do ScadaBR. |

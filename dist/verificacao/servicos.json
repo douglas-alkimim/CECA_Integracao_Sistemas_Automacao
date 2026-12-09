@@ -1,86 +1,90 @@
-[
-  {
-    "servico": "backend",
-    "id_imagem": "sha256:e9cf126e0c0d8ee7b9a7fe4bdfde36ad51fd24cb1470e7aa2d32e84d0863d0ad",
-    "projeto": "tq100-entrega-1207",
-    "pasta": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas\\Infrastructure",
-    "comando": [
-      "python",
-      "main.py"
-    ],
-    "estado": "healthy",
-    "redes": [
-      "tq100-entrega-1207_campo",
-      "tq100-entrega-1207_interfaces"
-    ],
-    "volumes": [
-      {
-        "Type": "volume",
-        "Source": "/var/lib/docker/volumes/tq100-entrega-1207_dados/_data",
-        "Destination": "/dados",
-        "RW": true
+{
+  "utc": "2026-12-09T23:08:51.716827+00:00",
+  "projeto": "tq100-entrega-1209",
+  "extraida": "C:\\Users\\Douglas\\AppData\\Local\\Temp\\opencode\\tq100-aceite\\Restauracao TQ100 20261209\\Integracao_Douglas",
+  "origem": "2946521771251AA7572DDF17ECAD65DB1655FA5C4BEA5EDC63119991A161C057",
+  "servicos": [
+    {
+      "nome": "tq100-entrega-1209-backend-1",
+      "servico": "backend",
+      "imagem": "sha256:76228147eed372c51fd71f58d4b7bc65e741198424a65f89aa9e9b9d17c74f17",
+      "estado": "running",
+      "saude": "healthy",
+      "redes": {
+        "tq100-entrega-1209_campo": "172.21.0.3",
+        "tq100-entrega-1209_interfaces": "172.20.0.2"
       },
-      {
-        "Type": "bind",
-        "Source": "/run/desktop/mnt/host/e/Integracao/.ensaio-entrega/Restauracao TQ100 20261207/Integracao_Douglas/api/planta_nivel.db",
-        "Destination": "/origem/planta_nivel.db",
-        "RW": false
+      "montagens": [
+        {
+          "destino": "/dados",
+          "gravavel": true
+        }
+      ],
+      "portas": {
+        "8000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19400"
+          }
+        ]
       }
-    ]
-  },
-  {
-    "servico": "campo",
-    "id_imagem": "sha256:8a57b22a92e8db9f786b113a1ea0281c770c6cd128b048607d376f66b53c5716",
-    "projeto": "tq100-entrega-1207",
-    "pasta": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas\\Infrastructure",
-    "comando": [
-      "python",
-      "main.py"
-    ],
-    "estado": "healthy",
-    "redes": [
-      "tq100-entrega-1207_campo"
-    ],
-    "volumes": []
-  },
-  {
-    "servico": "scadabr",
-    "id_imagem": "sha256:4cb8f7bfecee64c61b21f716317f7547491a405a0501d7ac3c2436582cde559d",
-    "projeto": "tq100-entrega-1207",
-    "pasta": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas\\Infrastructure",
-    "comando": null,
-    "estado": "healthy",
-    "redes": [
-      "tq100-entrega-1207_interfaces"
-    ],
-    "volumes": [
-      {
-        "Type": "volume",
-        "Source": "/var/lib/docker/volumes/tq100-entrega-1207_supervisao/_data",
-        "Destination": "/root/db",
-        "RW": true
+    },
+    {
+      "nome": "tq100-entrega-1209-campo-1",
+      "servico": "campo",
+      "imagem": "sha256:88c08905324eae7bb5c93977280096d438d699db332c705cc16dd23346869f89",
+      "estado": "running",
+      "saude": "healthy",
+      "redes": {
+        "tq100-entrega-1209_campo": "172.21.0.2"
+      },
+      "montagens": [],
+      "portas": {
+        "1502/tcp": null
       }
-    ]
-  },
-  {
-    "servico": "streamlit",
-    "id_imagem": "sha256:531573ad804abe725bc8afd0ad373ed40dcf846ee34b3f20e3b43f28726eb172",
-    "projeto": "tq100-entrega-1207",
-    "pasta": "E:\\Integracao\\.ensaio-entrega\\Restauracao TQ100 20261207\\Integracao_Douglas\\Infrastructure",
-    "comando": [
-      "python",
-      "-m",
-      "streamlit",
-      "run",
-      "app.py",
-      "--server.address=0.0.0.0",
-      "--server.port=8501",
-      "--server.headless=true"
-    ],
-    "estado": "healthy",
-    "redes": [
-      "tq100-entrega-1207_interfaces"
-    ],
-    "volumes": []
-  }
-]
+    },
+    {
+      "nome": "tq100-entrega-1209-scadabr-1",
+      "servico": "scadabr",
+      "imagem": "sha256:a43e4345d06035bc1370a8f35f645cbb113303eba1324f0486dbc8a44d0de3db",
+      "estado": "running",
+      "saude": "healthy",
+      "redes": {
+        "tq100-entrega-1209_interfaces": "172.20.0.4"
+      },
+      "montagens": [
+        {
+          "destino": "/root/db",
+          "gravavel": true
+        }
+      ],
+      "portas": {
+        "8080/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19402"
+          }
+        ]
+      }
+    },
+    {
+      "nome": "tq100-entrega-1209-streamlit-1",
+      "servico": "streamlit",
+      "imagem": "sha256:84d1f0860390c42eee72cf9d217d73751c50d53433e4616eac763c79f66f7f02",
+      "estado": "running",
+      "saude": "healthy",
+      "redes": {
+        "tq100-entrega-1209_interfaces": "172.20.0.3"
+      },
+      "montagens": [],
+      "portas": {
+        "8501/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19401"
+          }
+        ]
+      }
+    }
+  ]
+}

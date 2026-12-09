@@ -1,8 +1,8 @@
 {
-  "utc": "2026-12-07T14:43:40.333Z",
-  "versao": "158.0.8127.108",
+  "utc": "2026-12-09T22:49:49.861Z",
+  "versao": "158.0.8127.109",
   "resolucao": "1440x1080",
-  "migrada": {
+  "principal": {
     "atuais": [
       {
         "chave": "nivel",
@@ -44,39 +44,39 @@
     "tendencias": [
       {
         "chave": "nivel",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "vazao_entrada",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "vazao_saida",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "pressao_recalque",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "setpoint_nivel",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "bomba_1",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "bomba_2",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "valvula_saida",
-        "pontos": 46
+        "pontos": 27
       },
       {
         "chave": "modo_automatico",
-        "pontos": 46
+        "pontos": 27
       }
     ]
   },
@@ -122,39 +122,39 @@
     "tendencias": [
       {
         "chave": "nivel",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "vazao_entrada",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "vazao_saida",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "pressao_recalque",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "setpoint_nivel",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "bomba_1",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "bomba_2",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "valvula_saida",
-        "pontos": 73
+        "pontos": 50
       },
       {
         "chave": "modo_automatico",
-        "pontos": 73
+        "pontos": 50
       }
     ]
   },
@@ -178,12 +178,12 @@
       "perder": false,
       "corrida_auto": false
     },
-    "amostras": 75,
+    "amostras": 52,
     "eventos": {
-      "fda9862e-c7c0-465b-b025-2279f05b627c": {
+      "d952b98d-1de2-4cac-ba3a-46bc3fcbc892": {
         "id": 1,
-        "intencao": "fda9862e-c7c0-465b-b025-2279f05b627c",
-        "instante": "2026-12-07T14:43:24.938289+00:00",
+        "intencao": "d952b98d-1de2-4cac-ba3a-46bc3fcbc892",
+        "instante": "2026-12-09T22:49:37.116514+00:00",
         "origem": "scadabr",
         "alvo": "bomba_1",
         "solicitado": 0,
@@ -191,10 +191,10 @@
         "resultado": "recusado",
         "descricao": "Equipamento em AUTO."
       },
-      "52a091db-f2c0-4f92-acd4-08e7d3b928a0": {
+      "a8170ded-6483-446c-b3e1-6d5f37e4abde": {
         "id": 2,
-        "intencao": "52a091db-f2c0-4f92-acd4-08e7d3b928a0",
-        "instante": "2026-12-07T14:43:25.882964+00:00",
+        "intencao": "a8170ded-6483-446c-b3e1-6d5f37e4abde",
+        "instante": "2026-12-09T22:49:38.029635+00:00",
         "origem": "scadabr",
         "alvo": "modo_automatico",
         "solicitado": 0,
@@ -202,10 +202,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "3d2c4be8-380d-4f76-b442-ce050b25b319": {
+      "d207af5d-d16d-438d-a287-e4706f81358b": {
         "id": 3,
-        "intencao": "3d2c4be8-380d-4f76-b442-ce050b25b319",
-        "instante": "2026-12-07T14:43:28.108011+00:00",
+        "intencao": "d207af5d-d16d-438d-a287-e4706f81358b",
+        "instante": "2026-12-09T22:49:38.910809+00:00",
         "origem": "scadabr",
         "alvo": "bomba_1",
         "solicitado": 0,
@@ -213,10 +213,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "64420d49-1091-47aa-a98d-14ef1eed44f4": {
+      "c0294e54-a407-4a71-9f1a-0216d92d2fb1": {
         "id": 4,
-        "intencao": "64420d49-1091-47aa-a98d-14ef1eed44f4",
-        "instante": "2026-12-07T14:43:28.979036+00:00",
+        "intencao": "c0294e54-a407-4a71-9f1a-0216d92d2fb1",
+        "instante": "2026-12-09T22:49:39.769709+00:00",
         "origem": "scadabr",
         "alvo": "bomba_2",
         "solicitado": 0,
@@ -224,10 +224,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "ceb9ded6-3e99-48c8-93e2-49ea2765b11e": {
+      "bc59ee3c-153e-495e-95bc-d71472d6bd11": {
         "id": 5,
-        "intencao": "ceb9ded6-3e99-48c8-93e2-49ea2765b11e",
-        "instante": "2026-12-07T14:43:29.842633+00:00",
+        "intencao": "bc59ee3c-153e-495e-95bc-d71472d6bd11",
+        "instante": "2026-12-09T22:49:40.614865+00:00",
         "origem": "scadabr",
         "alvo": "valvula_saida",
         "solicitado": 1,
@@ -235,10 +235,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "8adddd24-7492-4531-9694-2d6e1301534c": {
+      "e7f17f64-43b2-4779-ad6e-4b20021bf6ed": {
         "id": 6,
-        "intencao": "8adddd24-7492-4531-9694-2d6e1301534c",
-        "instante": "2026-12-07T14:43:30.710305+00:00",
+        "intencao": "e7f17f64-43b2-4779-ad6e-4b20021bf6ed",
+        "instante": "2026-12-09T22:49:41.498334+00:00",
         "origem": "scadabr",
         "alvo": "setpoint_nivel",
         "solicitado": 63.5,
@@ -246,10 +246,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b": {
+      "7d1bb6e1-1d10-4f41-b42e-5551c0bf1782": {
         "id": 7,
-        "intencao": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
-        "instante": "2026-12-07T14:43:34.975791+00:00",
+        "intencao": "7d1bb6e1-1d10-4f41-b42e-5551c0bf1782",
+        "instante": "2026-12-09T22:49:45.679909+00:00",
         "origem": "scadabr",
         "alvo": "rearme",
         "solicitado": 1,
@@ -257,10 +257,10 @@
         "resultado": "incerto",
         "descricao": "Autoria do pulso sem confirmação."
       },
-      "9b19b62f-04d8-444b-9338-91c6054d27b0": {
+      "0364fc46-5163-41c2-ac72-c2fd20953e63": {
         "id": 8,
-        "intencao": "9b19b62f-04d8-444b-9338-91c6054d27b0",
-        "instante": "2026-12-07T14:43:35.925642+00:00",
+        "intencao": "0364fc46-5163-41c2-ac72-c2fd20953e63",
+        "instante": "2026-12-09T22:49:46.080047+00:00",
         "origem": "scadabr",
         "alvo": "rearme",
         "solicitado": 1,
@@ -268,10 +268,10 @@
         "resultado": "confirmado",
         "descricao": "Estado confirmado."
       },
-      "19ab83cd-36ce-4a55-88cb-f313266cc40a": {
+      "2712f322-f40f-4739-8320-d93830244423": {
         "id": 9,
-        "intencao": "19ab83cd-36ce-4a55-88cb-f313266cc40a",
-        "instante": "2026-12-07T14:43:39.511178+00:00",
+        "intencao": "2712f322-f40f-4739-8320-d93830244423",
+        "instante": "2026-12-09T22:49:49.031825+00:00",
         "origem": "scadabr",
         "alvo": "modo_automatico",
         "solicitado": 0,
@@ -282,64 +282,64 @@
     },
     "chegadas": [
       {
-        "id": "fda9862e-c7c0-465b-b025-2279f05b627c",
+        "id": "d952b98d-1de2-4cac-ba3a-46bc3fcbc892",
         "alvo": "bomba_1",
         "novo": true,
-        "corpo": "intencao=fda9862e-c7c0-465b-b025-2279f05b627c%7Cbomba_1%7C0"
+        "corpo": "intencao=d952b98d-1de2-4cac-ba3a-46bc3fcbc892%7Cbomba_1%7C0"
       },
       {
-        "id": "52a091db-f2c0-4f92-acd4-08e7d3b928a0",
+        "id": "a8170ded-6483-446c-b3e1-6d5f37e4abde",
         "alvo": "modo_automatico",
         "novo": true,
-        "corpo": "intencao=52a091db-f2c0-4f92-acd4-08e7d3b928a0%7Cmodo_automatico%7C0"
+        "corpo": "intencao=a8170ded-6483-446c-b3e1-6d5f37e4abde%7Cmodo_automatico%7C0"
       },
       {
-        "id": "3d2c4be8-380d-4f76-b442-ce050b25b319",
+        "id": "d207af5d-d16d-438d-a287-e4706f81358b",
         "alvo": "bomba_1",
         "novo": true,
-        "corpo": "intencao=3d2c4be8-380d-4f76-b442-ce050b25b319%7Cbomba_1%7C0"
+        "corpo": "intencao=d207af5d-d16d-438d-a287-e4706f81358b%7Cbomba_1%7C0"
       },
       {
-        "id": "64420d49-1091-47aa-a98d-14ef1eed44f4",
+        "id": "c0294e54-a407-4a71-9f1a-0216d92d2fb1",
         "alvo": "bomba_2",
         "novo": true,
-        "corpo": "intencao=64420d49-1091-47aa-a98d-14ef1eed44f4%7Cbomba_2%7C0"
+        "corpo": "intencao=c0294e54-a407-4a71-9f1a-0216d92d2fb1%7Cbomba_2%7C0"
       },
       {
-        "id": "ceb9ded6-3e99-48c8-93e2-49ea2765b11e",
+        "id": "bc59ee3c-153e-495e-95bc-d71472d6bd11",
         "alvo": "valvula_saida",
         "novo": true,
-        "corpo": "intencao=ceb9ded6-3e99-48c8-93e2-49ea2765b11e%7Cvalvula_saida%7C1"
+        "corpo": "intencao=bc59ee3c-153e-495e-95bc-d71472d6bd11%7Cvalvula_saida%7C1"
       },
       {
-        "id": "8adddd24-7492-4531-9694-2d6e1301534c",
+        "id": "e7f17f64-43b2-4779-ad6e-4b20021bf6ed",
         "alvo": "setpoint_nivel",
         "novo": true,
-        "corpo": "intencao=8adddd24-7492-4531-9694-2d6e1301534c%7Csetpoint_nivel%7C63.5"
+        "corpo": "intencao=e7f17f64-43b2-4779-ad6e-4b20021bf6ed%7Csetpoint_nivel%7C63.5"
       },
       {
-        "id": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
+        "id": "7d1bb6e1-1d10-4f41-b42e-5551c0bf1782",
         "alvo": "rearme",
         "novo": true,
-        "corpo": "intencao=6caf2bd7-de2b-42d8-9f0c-e9e0e272991b%7Crearme%7C1"
+        "corpo": "intencao=7d1bb6e1-1d10-4f41-b42e-5551c0bf1782%7Crearme%7C1"
       },
       {
-        "id": "6caf2bd7-de2b-42d8-9f0c-e9e0e272991b",
+        "id": "7d1bb6e1-1d10-4f41-b42e-5551c0bf1782",
         "alvo": "rearme",
         "novo": false,
-        "corpo": "intencao=6caf2bd7-de2b-42d8-9f0c-e9e0e272991b%7Crearme%7C1"
+        "corpo": "intencao=7d1bb6e1-1d10-4f41-b42e-5551c0bf1782%7Crearme%7C1"
       },
       {
-        "id": "9b19b62f-04d8-444b-9338-91c6054d27b0",
+        "id": "0364fc46-5163-41c2-ac72-c2fd20953e63",
         "alvo": "rearme",
         "novo": true,
-        "corpo": "intencao=9b19b62f-04d8-444b-9338-91c6054d27b0%7Crearme%7C1"
+        "corpo": "intencao=0364fc46-5163-41c2-ac72-c2fd20953e63%7Crearme%7C1"
       },
       {
-        "id": "19ab83cd-36ce-4a55-88cb-f313266cc40a",
+        "id": "2712f322-f40f-4739-8320-d93830244423",
         "alvo": "modo_automatico",
         "novo": true,
-        "corpo": "intencao=19ab83cd-36ce-4a55-88cb-f313266cc40a%7Cmodo_automatico%7C0"
+        "corpo": "intencao=2712f322-f40f-4739-8320-d93830244423%7Cmodo_automatico%7C0"
       }
     ]
   }

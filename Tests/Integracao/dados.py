@@ -1,7 +1,6 @@
 """Qualifica redes, SQLite, reinício e troca de equipamento no Compose de ensaio."""
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -65,7 +64,9 @@ def isolamento():
     assert all(s["prontidao"] == "healthy" for s in servicos.values())
     assert all(not binding for binding in servicos["campo"]["portas"].values())
     for nome in ("streamlit", "scadabr"):
-        assert not any(m["destino"] in ("/dados", "/origem/planta_nivel.db") for m in servicos[nome]["montagens"])
+        assert not any(m["destino"] == "/dados" for m in servicos[nome]["montagens"])
+    assert all(not any(m["destino"].startswith("/origem") for m in s["montagens"])
+               for s in servicos.values())
     # Um único destino conhecido e a porta da própria bancada. A prova por IP
     # complementa a ausência de resolução DNS do nome do equipamento nas IHMs.
     teste = "import socket,sys; s=socket.socket();s.settimeout(2);print(s.connect_ex((sys.argv[1],1502)))"
@@ -86,16 +87,9 @@ def tabela():
 
 
 def dados():
-    """Qualifica migração, reinício e substituição real por configuração."""
-    oraculo = json.loads((RAIZ / "Tests/Contratos/Legado/linhas-v0.json").read_text(encoding="utf8"))
-    antigas = oraculo["medicoes"]
+    """Qualifica persistência, reinício e substituição real por configuração."""
     atuais = http("/planta/medicoes/historico?quantidade=5000")
-    por_id = {linha["id"]: linha for linha in atuais}
-    for antiga in antigas:
-        for k, valor in antiga.items():
-            if k != "hora_simulada":
-                assert valor == por_id[antiga["id"]][k], (antiga["id"], k)
-        assert "hora_simulada" not in por_id[antiga["id"]]
+    assert atuais and all("hora_simulada" not in linha for linha in atuais)
     linha = http("/planta/medicoes/atual?origem=operador")
     antes = tabela()
     executar([*COMPOSE, "restart", "backend"])
@@ -125,11 +119,9 @@ def dados():
         executar([*COMPOSE, "stop", "alternativo"])
     recuperada = http("/planta/medicoes/atual?origem=operador")
     assert recuperada["id"] > alt["id"]
-    fonte = hashlib.sha256((RAIZ / "api/planta_nivel.db").read_bytes()).hexdigest()
-    assert fonte == "e9ac7fd2b5e27e882ff98c8174bd55265473541c8eee181dbaa54cfc92ca3fac"
-    salvar("dados-e-reinicio.json", {"medicoes_legadas":len(antigas),"sha256_origem":fonte,
-        "amostra_preservada":linha,"sqlite_antes":antes,"sqlite_apos":apos,
-        "equipamento_alternativo":alt,"comando_alternativo":retorno,"equipamento_restaurado":recuperada})
+    salvar("dados-e-reinicio.json", {"medicoes_antes":antes[0],"amostra_preservada":linha,
+        "sqlite_antes":antes,"sqlite_apos":apos,"equipamento_alternativo":alt,
+        "comando_alternativo":retorno,"equipamento_restaurado":recuperada})
 
 
 if __name__ == "__main__":

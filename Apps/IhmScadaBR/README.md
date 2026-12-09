@@ -15,14 +15,14 @@ O Dockerfile fornece os targets `supervisor` (Tomcat, porta 8080, banco Derby em
 | `PROJECT_FILE`, `EXPORT_FILE` | Importador | Entrada padrão `/app/projeto.json`. Montar o export nativo em caminho de saída gravável, padrão `/entrega/scadabr.json`. |
 | `SCADABR_TIMEOUT` | Importador | Segundos para o Tomcat responder ao login; padrão 180. |
 
-Antes de migrar uma instalação já usada, parar sua instância e tirar cópia do volume Derby; fazer a atualização com a cópia. O instalador conserva as identidades de leitura, desabilita a fonte obsoleta conhecida, renova o cache das vistas e publica uma exportação obtida do runtime. Ao encontrar pontos inesperados na fonte obsoleta, interrompe a atualização. A restauração usa `PROJECT_FILE` apontado ao JSON exportado, a imagem com os recursos da mesma revisão e um volume novo. O original permite retornar à versão anterior.
+A instalação usa uma base nova ou uma exportação nativa. O instalador importa o projeto, renova o cache das vistas e publica uma exportação obtida do runtime. A restauração usa `PROJECT_FILE` apontado ao JSON exportado, a imagem com os recursos da mesma revisão e um volume novo.
 
 ## Operação
 
 - **Supervisão** mostra a hora da última amostra, o fuso, qualidade, idade, 9 indicadores, a planta, alarmes e controles. O estado lido continua visível durante uma recusa. O modo manual libera os atuadores sujeitos às proteções. O rearme verifica a pressão de até 5 bar. A advertência de pressão começa acima de 4,5 bar.
 - **Tendências** consulta por REST até 120 aquisições persistidas no backend. Grandezas contínuas usam linha com marcadores. Estados e referência usam degrau. Uma distância maior que duas vezes o período local interrompe a linha. O horário é apresentado em America/Sao_Paulo. Uma falha do histórico aparece na própria vista.
 - **Fontes e cadência** abre o cadastro nativo. Na linha **TQ-100 · Aquisição**, o ícone da coluna de estado pausa ou retoma o Retriever. O lápis edita a periodicidade. Renderização, ACK, troca de vista e confirmação de comandos consultam o estado passivamente.
-- O ACK da lista da tela registra a ciência na sessão de operador; alarme reconhecido e ainda ativo permanece indicado. Os detectores persistentes do ScadaBR (nível, pressão e proteções) conservam sua própria auditoria em **Eventos nativos**. O desvio da referência e a qualidade da sessão também aparecem na lista de operação. Uma ocorrência de uma instalação anterior pode continuar no histórico nativo após migrar.
+- O ACK da lista da tela registra a ciência na sessão de operador; alarme reconhecido e ainda ativo permanece indicado. Os detectores persistentes do ScadaBR (nível, pressão e proteções) conservam sua própria auditoria em **Eventos nativos**. O desvio da referência e a qualidade da sessão também aparecem na lista de operação. O histórico nativo pertence ao volume atual do supervisório.
 - O ScadaBR pode retransmitir ou agregar intenções no mesmo POST. O backend valida e deduplica por UUID em armazenamento durável. Após a perda de uma resposta, a tela consulta passivamente o evento correlato antes de apresentar confirmação. Um novo clique começa uma intenção nova.
 
 ## Arquivos
@@ -31,7 +31,7 @@ Antes de migrar uma instalação já usada, parar sua instância e tirar cópia 
 |---|---|
 | `Dockerfile` | Monta o importador e incorpora as extensões, recursos e configuração do banco ao WAR do ScadaBR. |
 | `projeto.json` | Fontes, 13 pontos, detectores de alarme, vistas, publicador e lista de leitura nativos. |
-| `instalar.py` | Migração da fonte antiga em cópia, importação, preferência de login e exportação verificada. |
+| `instalar.py` | Importação do projeto, preferência de login e exportação verificada. |
 | `cliente_nativo.py` | Sessão HTTP e chamadas ao importador/exportador da aplicação. |
 | `tq100.jsp` | Boundary GET autenticada das consultas passivas da vista. |
 | `java/` | Domínio de consulta do lado servidor, montado pela composição Java. |

@@ -1,5 +1,4 @@
-"""Executa os ensaios independentes de I003 com o Python do backend."""
-import hashlib
+"""Executa os ensaios independentes do backend sem fixtures antigas."""
 import json
 import os
 import shutil
@@ -26,10 +25,10 @@ from equipamento import Equipamento
 
 RAIZ = Path(__file__).resolve().parents[2]
 APLICACAO = RAIZ / "Apps/Backend"
-LEGADO = RAIZ / "Tests/Contratos/Legado"
 sys.path.insert(0, str(APLICACAO))
 from Compositions.supervisao import ComposicaoSupervisao
 from Domains.Supervisao.Tools.Implementations.sqlalchemy_historico import HistoricoSQLAlchemy
+from Exceptions.falhas import FalhaArmazenamento
 
 
 def porta_livre():
@@ -39,24 +38,44 @@ def porta_livre():
         return tomada.getsockname()[1]
 
 
-class Migracao(unittest.TestCase):
-    """Exercita a mudança de versão e compara dados por SQLite independente."""
+class Esquema(unittest.TestCase):
+    """Exercita criação, idempotência, rollback e recusa de bases incompatíveis."""
 
-    def test_rollback_e_eventos(self):
-        """Interrompe a 12ª inserção, restaura o esquema v0 e repete duas vezes."""
+    def test_criacao_idempotencia_e_recusa(self):
+        """Cria a base v2 em caminho aninhado, repete e recusa uma base incompatível."""
         with tempfile.TemporaryDirectory() as pasta:
-            base = Path(pasta) / "destino.db"
-            shutil.copyfile(LEGADO / "planta_nivel_v0.db", base)
-            evento = json.loads((LEGADO / "evento-de-ensaio.json").read_text(encoding="utf-8"))
+            base = Path(pasta) / "dados" / "bancada.db"
+            historico = HistoricoSQLAlchemy(base)
+            self.addCleanup(historico.encerrar)
+            historico.iniciar()
+            historico.iniciar()
+            self.assertTrue(base.parent.is_dir())
             with closing(sqlite3.connect(base)) as db:
-                db.execute("INSERT INTO eventos VALUES (:id,:data,:hora,:descricao)", evento)
-                db.execute("UPDATE sqlite_sequence SET seq = 21 WHERE name = 'eventos'")
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (2,))
+                self.assertEqual({r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")},
+                                 {"medicoes", "eventos", "sqlite_sequence"})
+                self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+            historico.encerrar()
+
+            antiga = Path(pasta) / "antiga.db"
+            with closing(sqlite3.connect(antiga)) as db:
+                db.execute("CREATE TABLE medicoes (id INTEGER PRIMARY KEY)")
                 db.commit()
+            anterior = HistoricoSQLAlchemy(antiga)
+            self.addCleanup(anterior.encerrar)
+            with self.assertRaisesRegex(FalhaArmazenamento, "não é suportada"):
+                anterior.iniciar()
+            anterior.encerrar()
+
+    def test_rollback_de_falha_de_esquema(self):
+        """Interrompe a criação de uma tabela e exige rollback completo."""
+        with tempfile.TemporaryDirectory() as pasta:
+            base = Path(pasta) / "bancada.db"
             historico = HistoricoSQLAlchemy(base)
             self.addCleanup(historico.encerrar)
 
             def interromper(conn, cursor, sql, params, contexto, lote):
-                if sql.startswith("INSERT INTO medicoes (") and params[0] == 12:
+                if "CREATE TABLE eventos" in sql:
                     raise RuntimeError("interrupção da bancada")
 
             eventos_sql.listen(historico.engine, "before_cursor_execute", interromper)
@@ -65,29 +84,11 @@ class Migracao(unittest.TestCase):
             eventos_sql.remove(historico.engine, "before_cursor_execute", interromper)
             with closing(sqlite3.connect(base)) as db:
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (0,))
-                self.assertEqual(db.execute("SELECT count(*), max(id) FROM medicoes").fetchone(), (25, 25))
-                self.assertEqual(db.execute("SELECT descricao FROM eventos").fetchone(), (evento["descricao"],))
-                self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE name LIKE 'legado_v0_%'").fetchall(), [])
+                self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [])
             historico.iniciar()
-            historico.iniciar()
-            conteudo = json.loads((LEGADO / "linhas-v0.json").read_text(encoding="utf-8"))
             with closing(sqlite3.connect(base)) as db:
-                db.row_factory = sqlite3.Row
-                anteriores = [dict(l) for l in db.execute("SELECT * FROM legado_v0_medicoes ORDER BY id")]
-                self.assertEqual(anteriores, conteudo["medicoes"])
-                for antigo, novo in zip(anteriores, db.execute("SELECT * FROM medicoes ORDER BY id"), strict=True):
-                    for chave, valor in antigo.items():
-                        if chave != "hora_simulada":
-                            self.assertEqual(novo[chave], valor)
-                    self.assertEqual(novo["instante"], f"{antigo['data']}T23{antigo['hora'][2:]}.000000Z")
-                self.assertEqual(dict(db.execute("SELECT * FROM legado_v0_eventos").fetchone()), evento)
-                self.assertEqual(db.execute("SELECT seq FROM sqlite_sequence WHERE name = 'eventos'").fetchone()[0], 21)
-                self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
-                self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
-            atual = historico.eventos(100)
-            self.assertEqual(len(atual), 1)
-            self.assertEqual((atual[0].id, atual[0].origem, atual[0].descricao), (17, "legado", evento["descricao"]))
-            self.assertIsNone(atual[0].confirmado)
+                self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (2,))
+                self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
             historico.encerrar()
 
     def test_singleton_concorrente(self):
@@ -127,14 +128,11 @@ class FluxosHTTP(unittest.TestCase):
 
     def iniciar(self, porta_campo=None):
         """Inicia somente o código do backend, em diretório sem apps irmãos."""
-        ambiente = {**os.environ, "PYTHONPATH": "", "PYTHONDONTWRITEBYTECODE": "1",
-                    "TQ_MODBUS_HOST": "127.0.0.1", "TQ_MODBUS_PORT": str(porta_campo or self.campo.server_address[1]),
-                    "TQ_DB_PATH": str(self.db), "TQ_MODBUS_TIMEOUT": "0.6",
-                    "TQ_API_PORT": str(self.porta), "TQ_API_HOST": "127.0.0.1"}
-        if self._testMethodName == "test_concorrencia_e_historico":
-            ambiente["TQ_LEGACY_DB"] = str(LEGADO / "planta_nivel_v0.db")
-        else:
-            ambiente.pop("TQ_LEGACY_DB", None)
+        ambiente = {chave: valor for chave, valor in os.environ.items() if not chave.startswith("TQ_")}
+        ambiente.update({"PYTHONPATH": "", "PYTHONDONTWRITEBYTECODE": "1",
+                         "TQ_MODBUS_HOST": "127.0.0.1", "TQ_MODBUS_PORT": str(porta_campo or self.campo.server_address[1]),
+                         "TQ_DB_PATH": str(self.db), "TQ_MODBUS_TIMEOUT": "0.6",
+                         "TQ_API_PORT": str(self.porta), "TQ_API_HOST": "127.0.0.1"})
         self.processo = subprocess.Popen([sys.executable, "-B", "main.py"], cwd=self.app, env=ambiente,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         for _ in range(160):
@@ -183,10 +181,10 @@ class FluxosHTTP(unittest.TestCase):
         """Confere as quatro aquisições simultâneas, persistência e consultas passivas."""
         with ThreadPoolExecutor(max_workers=4) as executor:
             respostas = list(executor.map(lambda o: self.http("/planta/medicoes/atual?origem=" + o), ["streamlit", "scadabr"] * 2))
-        self.assertEqual(sorted(r[1]["id"] for r in respostas), [26, 27, 28, 29])
+        self.assertEqual(sorted(r[1]["id"] for r in respostas), [1, 2, 3, 4])
         self.assertTrue(all(r[0] == 200 and r[2]["Cache-Control"] == "no-store" for r in respostas))
         historico = self.http("/planta/medicoes/historico")[1]
-        self.assertEqual(len(historico), 29)
+        self.assertEqual(len(historico), 4)
         self.assertEqual([l["nivel"] for l in historico[-4:]], [50.5, 51, 51.5, 52])
         self.assertTrue(all("hora_simulada" not in l and len(l) == 16 for l in historico))
         for caminho in ("/saude", "/planta/variaveis", "/planta/eventos", "/planta/medicoes/ultima", "/planta/medicoes/historico"):
@@ -195,8 +193,6 @@ class FluxosHTTP(unittest.TestCase):
         self.parar()
         self.iniciar()
         self.assertEqual(self.http("/planta/medicoes/historico")[1], historico)
-        self.assertEqual(hashlib.sha256((LEGADO / "planta_nivel_v0.db").read_bytes()).hexdigest(),
-                         "e9ac7fd2b5e27e882ff98c8174bd55265473541c8eee181dbaa54cfc92ca3fac")
 
     def test_comandos_e_pulso(self):
         """Exercita comandos, recusa, repetições concorrentes e perda de eco do pulso."""

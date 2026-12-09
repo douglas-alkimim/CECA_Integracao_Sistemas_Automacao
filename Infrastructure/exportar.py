@@ -23,8 +23,7 @@ def main() -> None:
     if "--inicializar" in sys.argv:
         presentes = {(grupo, o["xid"]) for grupo in GRUPOS_PROJETO for o in real.get(grupo, [])}
         previstos = {(grupo, o["xid"]) for grupo in GRUPOS_PROJETO for o in modelo.get(grupo, [])}
-        legado_ativo = any(o["xid"] == "DS_PLANTA_MODBUS" and o["enabled"] for o in real.get("dataSources", []))
-        if previstos <= presentes and not legado_ativo:
+        if previstos <= presentes:
             print("As vistas e os pontos do TQ-100 já estão instalados.")
             return
         from instalar import instalar

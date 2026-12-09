@@ -17,9 +17,9 @@ FC05 recebe exclusivamente FF00/0000 no fio. Guardas são avaliadas na escrita. 
 
 Leitura/escrita que cruza um endereço não publicado retorna 02 e não tem efeito parcial. Quantidade zero retorna 03. Somente as seis funções listadas são suportadas. FC05 atua no espaço CO e FC06 no HR. Os sensores pertencem aos espaços IR/DI, cuja escrita não é oferecida pelo protocolo. Consultas, comandos, erros e falta de tráfego não geram valores. Uma repetição da leitura completa após timeout seria nova aquisição.
 
-## Transição da versão anterior
+## Mapa v2
 
-A versão 1 usava IR8 para o relógio interno e a leitura parcial desde zero avançava a planta. A versão 2 usa IR8 para SP e IR9 para estados. A antiga CO12 deixa de existir. Atualizar o cliente e o mapa em conjunto e manter a versão anterior em uma bancada separada durante a migração. A dinâmica, os cenários de ensaio e o relógio interno são privados do equipamento.
+O mapa v2 usa IR8 para SP e IR9 para estados. A dinâmica, os cenários de ensaio e o relógio interno são privados do equipamento.
 
 ## Exemplo no fio
 
