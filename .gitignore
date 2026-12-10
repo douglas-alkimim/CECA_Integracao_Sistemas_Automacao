@@ -1,0 +1,38 @@
+# Estado local de planejamento e bancada
+.opencode/
+.wop/
+.operacao/
+dist/
+
+# Ambientes e caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node/Playwright
+node_modules/
+playwright-report/
+test-results/
+
+# Logs, temporários e artefatos de apresentação
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*.wav
+cartao-*.html
+falas.json
+apresentacao.json
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

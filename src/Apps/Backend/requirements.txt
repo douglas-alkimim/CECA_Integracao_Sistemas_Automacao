@@ -1,0 +1,14 @@
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+fastapi==0.115.14
+h11==0.16.0
+idna==3.21
+pydantic==2.11.7
+pydantic-core==2.33.2
+pymodbus==3.8.6
+starlette==0.46.2
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2025.2
+uvicorn==0.35.0
