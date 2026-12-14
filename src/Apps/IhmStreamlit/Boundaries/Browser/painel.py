@@ -1,6 +1,7 @@
 """Boundary de operação que traduz interações, mantém a sessão e apresenta dados."""
+
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import escape
 from uuid import uuid4
 
@@ -8,7 +9,7 @@ import streamlit as st
 
 from Boundaries.Browser.coleta import agendar, recolher
 from Boundaries.Browser.estado import Session
-from Boundaries.Browser.graficos import ESTADOS, TAGS, grade, indicador, numero, tendencia
+from Boundaries.Browser.graficos import ESTADOS, FUSO, TAGS, grade, indicador, numero, tendencia
 from Boundaries.Browser.sinotico import svg_sinotico
 from Composition.Composition_Operation import Composition_Operation
 from Domains.Operation.DTOs.DTO_Request import DTO_Request
@@ -27,13 +28,24 @@ ESTILO = """
 .tq-card svg{display:block;width:100%;font:11px sans-serif;fill:#203138}
 .tq-al{padding:7px 9px;border-left:4px solid #8a5c06;background:#fcf6e9;margin-bottom:6px;font-size:.88rem}
 .tq-al.p1{background:#fff0ef;border-color:#9c2330}
+.tq-al.normalizado{background:#f1f4f4;border-color:#708386}
 .tq-fluxo{max-width:800px}
 </style>"""
-RESULTADOS = {"confirmado": "Confirmado", "pendente": "Pedido em andamento", "incerto": "Resultado incerto",
-              "recusado": "Recusado", "indisponivel": "Campo indisponível"}
-ROTULOS_ALVO = {"modo_automatico": "Modo HS-100", "bomba_1": "Bomba P-101", "bomba_2": "Bomba P-102",
-                "valvula_saida": "Válvula XV-102", "setpoint_nivel": "Referência LIC-101.SP",
-                "rearme": "Rearme de pressão"}
+RESULTADOS = {
+    "confirmado": "Confirmado",
+    "pendente": "Pedido em andamento",
+    "incerto": "Resultado incerto",
+    "recusado": "Recusado",
+    "indisponivel": "Campo indisponível",
+}
+ROTULOS_ALVO = {
+    "modo_automatico": "Modo HS-100",
+    "bomba_1": "Bomba P-101",
+    "bomba_2": "Bomba P-102",
+    "valvula_saida": "Válvula XV-102",
+    "setpoint_nivel": "Referência LIC-101.SP",
+    "rearme": "Rearme de pressão",
+}
 
 
 def _svg(conteudo):
@@ -59,12 +71,21 @@ def _cabecalho(estado, agora):
     """
     leitura = estado.ultima
     qualidade = estado.qualidade(agora)
-    instante = leitura.instante.isoformat(sep=" ", timespec="seconds") if leitura else "Sem amostra"
+    instante = f"nº {leitura.id} · {leitura.instante.astimezone(FUSO):%H:%M:%S}" if leitura else "Sem amostra"
     idade = f"há {int(estado.idade(agora))} s" if leitura else "—"
     modo = ESTADOS["modo_automatico"][leitura.modo_automatico] if leitura else "—"
-    itens = (("Qualidade", qualidade), ("Última leitura", instante), ("Idade dos dados", idade),
-             ("Modo lido", modo), ("Aquisição", "Pausada" if estado.pausada else f"A cada {estado.periodo} s"))
-    st.html('<div class="tq-cab">' + "".join(f"<div><small>{rot}</small><strong>{escape(val)}</strong></div>" for rot,val in itens) + "</div>")
+    itens = (
+        ("Qualidade", qualidade),
+        ("Última leitura", instante),
+        ("Idade dos dados", idade),
+        ("Modo lido", modo),
+        ("Aquisição", "Pausada" if estado.pausada else f"A cada {estado.periodo} s"),
+    )
+    st.html(
+        '<div class="tq-cab">'
+        + "".join(f"<div><small>{rot}</small><strong>{escape(val)}</strong></div>" for rot, val in itens)
+        + "</div>"
+    )
 
 
 def _alarmes(estado, operacao):
@@ -75,20 +96,23 @@ def _alarmes(estado, operacao):
         operacao: Caso público da IHM usado para as chamadas da sessão.
     """
     st.subheader("Alarmes")
-    visiveis = [a for a in estado.alarmes.values() if a.ativo and not a.reconhecido]
+    visiveis = list(estado.alarmes.values())
     if not visiveis:
         st.caption("Nenhum alarme pendente.")
         return
-    st.warning(f"{len(visiveis)} alarme(s) pendente(s).")
-    for alarme in sorted(visiveis, key=lambda a: (a.prioridade, a.inicio)):
+    pendentes = sum(not alarme.reconhecido for alarme in visiveis)
+    for alarme in sorted(visiveis, key=lambda a: (not a.ativo, a.prioridade, a.inicio)):
         marca = "P1 · Alta" if alarme.prioridade == 1 else "P2 · Média"
+        classe = f"p{alarme.prioridade}" if alarme.ativo else "normalizado"
+        situacao = "Ativo" if alarme.ativo else "Normalizado"
+        situacao += " · reconhecido" if alarme.reconhecido else " · aguardando reconhecimento"
         st.html(
-            f'<div class="tq-al p{alarme.prioridade}"><strong>{marca} · {escape(alarme.tag)}</strong> — '
-            f'{escape(alarme.condicao)}<br><b>Valor atual:</b> {escape(alarme.valor)} · '
-            f'<b>Limite:</b> {escape(alarme.limite)}<br><b>Entrada:</b> '
-            f'{alarme.inicio:%H:%M:%S %z}<br><b>Ação:</b> {escape(alarme.acao)}</div>'
+            f'<div class="tq-al {classe}"><strong>{marca} · {escape(alarme.tag)}</strong> — '
+            f"{escape(alarme.condicao)} · {situacao}<br><b>Último valor válido:</b> {escape(alarme.valor)} · "
+            f"<b>Limite:</b> {escape(alarme.limite)}<br><b>Entrada:</b> "
+            f"{alarme.inicio.astimezone(FUSO):%H:%M:%S}<br><b>Ação:</b> {escape(alarme.acao)}</div>"
         )
-    if st.button("Reconhecer alarmes", on_click=_interacao):
+    if pendentes and st.button("Reconhecer alarmes", on_click=_interacao):
         estado.alarmes = operacao.reconhecer(estado.alarmes)
         st.rerun()
 
@@ -112,27 +136,41 @@ def _controles(estado, operacao, agora):
         agora: Instante de referência para avaliar a agenda ou a idade dos dados.
     """
     st.subheader("Comandar")
-    opcoes = {"Modo HS-100": "modo_automatico", "Bomba P-101": "bomba_1", "Bomba P-102": "bomba_2",
-              "Válvula XV-102": "valvula_saida", "Referência LIC-101.SP": "setpoint_nivel", "Rearme de pressão": "rearme"}
+    opcoes = {
+        "Modo HS-100": "modo_automatico",
+        "Bomba P-101": "bomba_1",
+        "Bomba P-102": "bomba_2",
+        "Válvula XV-102": "valvula_saida",
+        "Referência LIC-101.SP": "setpoint_nivel",
+        "Rearme de pressão": "rearme",
+    }
     alvo = opcoes[st.selectbox("Equipamento ou ação", list(opcoes), key="alvo", on_change=_interacao)]
     leitura = estado.ultima
     if alvo == "setpoint_nivel":
-        valor = st.number_input("Referência solicitada (%)", 20.0, 90.0, 60.0, step=0.1, format="%.1f", on_change=_interacao)
+        valor = st.number_input(
+            "Referência solicitada (%)", 20.0, 90.0, 60.0, step=0.1, format="%.1f", on_change=_interacao
+        )
     elif alvo == "rearme":
         valor = 1
         st.caption("Rearmar a proteção de pressão retida.")
     else:
         estados = ESTADOS[alvo]
-        escolha = st.radio("Estado solicitado", estados, horizontal=True, key="valor_"+alvo, on_change=_interacao)
+        escolha = st.radio(
+            "Estado solicitado", estados, horizontal=True, key="valor_" + alvo, on_change=_interacao
+        )
         valor = estados.index(escolha)
     motivo = operacao.bloqueio(estado.qualidade(agora), leitura, alvo, valor)
     if motivo:
         st.caption(motivo)
-    ocupada = estado.enviar_pedido or estado.consultar_pedido or estado.tipo_trabalho in ("envio", "conciliacao")
+    ocupada = (
+        estado.enviar_pedido or estado.consultar_pedido or estado.tipo_trabalho in ("envio", "conciliacao")
+    )
     if st.button("Enviar pedido", disabled=bool(motivo) or ocupada, on_click=_interacao, type="primary"):
-        estado.pedido = DTO_Request(str(uuid4()), alvo, valor)
+        estado.pedido = DTO_Request(str(uuid4()), alvo, round(valor, 1))
         estado.aviso_consulta = ""
-        estado.retorno = DTO_Result(estado.pedido.intencao, alvo, valor, "pendente", None, "Aguardando confirmação da supervisão.")
+        estado.retorno = DTO_Result(
+            estado.pedido.intencao, alvo, valor, "pendente", None, "Aguardando confirmação da supervisão."
+        )
         estado.enviar_pedido = True
         agendar(estado, operacao, False, time.monotonic())
     envio_em_curso = estado.enviar_pedido or estado.tipo_trabalho == "envio"
@@ -140,31 +178,54 @@ def _controles(estado, operacao, agora):
         st.info("Pedido em andamento — aguardando resposta da supervisão.")
     retorno = estado.retorno
     if retorno and retorno.resultado in ("incerto", "pendente") and not envio_em_curso:
-        if st.button("Consultar andamento", on_click=_interacao, disabled=estado.consultar_pedido or estado.tipo_trabalho == "conciliacao"):
+        if st.button(
+            "Consultar andamento",
+            on_click=_interacao,
+            disabled=estado.consultar_pedido or estado.tipo_trabalho == "conciliacao",
+        ):
             estado.consultar_pedido = True
             agendar(estado, operacao, False, time.monotonic())
         if estado.aviso_consulta:
             st.warning(estado.aviso_consulta)
     if retorno:
         st.write(f"**{RESULTADOS[retorno.resultado]}** · {ROTULOS_ALVO.get(retorno.alvo, retorno.alvo)}")
-        st.caption(f"Pedido {numero(retorno.solicitado)} · Retorno de campo {numero(retorno.confirmado) if retorno.confirmado is not None else '—'}")
+        pedido = numero(retorno.solicitado)
+        campo = numero(retorno.confirmado) if retorno.confirmado is not None else "—"
+        if retorno.alvo in ESTADOS:
+            pedido = ESTADOS[retorno.alvo][int(retorno.solicitado)]
+            if retorno.confirmado is not None:
+                campo = ESTADOS[retorno.alvo][int(retorno.confirmado)]
+        st.caption(f"Pedido {pedido} · Retorno de campo {campo}")
         st.text(retorno.descricao)
-        st.caption(f"Horário do retorno: {retorno.instante or 'aguardando confirmação'}")
+        horario = (
+            datetime.fromisoformat(retorno.instante).astimezone(FUSO).strftime("%H:%M:%S")
+            if retorno.instante
+            else "—"
+        )
+        st.caption(f"Horário do registro · {horario}")
 
 
 def apresentar():
     """Constrói a tela da sessão e agenda coletas independentes de interações."""
-    st.set_page_config(page_title="TQ-100 · Estação de nível", layout="wide", initial_sidebar_state="collapsed")
-    operacao = Composition_Operation().operacao
+    composicao = Composition_Operation()
+    operacao = composicao.operacao
     nova = "tq" not in st.session_state
     if nova:
-        st.session_state.tq = Session()
+        st.session_state.tq = Session(periodo=operacao.periodo_inicial)
     estado = st.session_state.tq
     st.html(ESTILO)
     st.title("Estação de nível · TQ-100")
     area, cadencia, pausa = st.columns([2, 1, 1])
-    vista = area.radio("Área de operação", ["Supervisão", "Tendências"], horizontal=True, on_change=_interacao)
-    periodo = cadencia.selectbox("Período de aquisição", [1, 2, 5, 10], index=2, format_func=lambda v:f"{v} s", on_change=_interacao)
+    vista = area.radio(
+        "Área de operação", ["Supervisão", "Tendências"], horizontal=True, on_change=_interacao
+    )
+    periodo = cadencia.selectbox(
+        "Período de aquisição",
+        [1, 2, 5, 10],
+        index=[1, 2, 5, 10].index(operacao.periodo_inicial),
+        format_func=lambda v: f"{v} s",
+        on_change=_interacao,
+    )
     pausada = pausa.toggle("Pausar aquisição", on_change=_interacao)
     estado.programar(time.monotonic(), periodo, pausada)
     # O primeiro render após eventos da página só repinta. Vencimentos seguintes
@@ -181,10 +242,17 @@ def apresentar():
         recolher(estado)
         agendar(estado, operacao, disparo, time.monotonic())
         agora = datetime.now(timezone.utc)
-        estado.alarmes = operacao.avaliar_alarmes(estado.alarmes, estado.ultima, estado.qualidade(agora), estado.pausada, agora)
+        estado.alarmes = operacao.avaliar_alarmes(
+            estado.alarmes, estado.ultima, estado.qualidade(agora), estado.pausada, agora
+        )
         _cabecalho(estado, agora)
+        # O aparecimento de um alarme não deve desmontar os seletores em uso.
+        with st.container():
+            _alarmes(estado, operacao)
         if vista == "Tendências":
             st.subheader("Tendências de processo")
+            janelas = {"120 amostras": 0, "1 min": 1, "5 min": 5}
+            escolha = st.radio("Janela até a última amostra", list(janelas), horizontal=True, on_change=_interacao)
             if st.button("Consultar histórico", on_click=_interacao):
                 estado.consultar_historico = estado.tipo_trabalho != "historico"
                 agendar(estado, operacao, False, time.monotonic())
@@ -193,34 +261,51 @@ def apresentar():
             elif not estado.historico:
                 st.info("Sem amostras no intervalo.")
             else:
-                inicio, fim = estado.historico[0].instante, estado.historico[-1].instante
-                st.caption(f"{len(estado.historico)} amostras · {inicio.isoformat(timespec='seconds')} a {fim.isoformat(timespec='seconds')}")
-                _svg(grade((tendencia(t, estado.historico, estado.lacunas) for t in TAGS), historico=True))
+                # A janela termina no dado mais recente, mesmo quando a fonte está pausada.
+                serie = estado.historico
+                fim = serie[-1].instante.astimezone(FUSO)
+                if janelas[escolha]:
+                    limite = fim - timedelta(minutes=janelas[escolha])
+                    serie = tuple(amostra for amostra in serie if amostra.instante >= limite)
+                inicio = serie[0].instante.astimezone(FUSO)
+                st.caption(
+                    f"{len(serie)} amostras · {inicio:%d/%m/%Y %H:%M:%S} a {fim:%d/%m/%Y %H:%M:%S} UTC−03"
+                )
+                _svg(
+                    grade(
+                        (tendencia(t, serie, estado.lacunas, estado.periodo) for t in TAGS),
+                        historico=True,
+                        minutos=janelas[escolha],
+                    )
+                )
             return
+        aviso = st.empty()
         if estado.qualidade(agora) != "Boa":
-            st.warning(f"{estado.qualidade(agora)} · comandos dependentes da leitura estão bloqueados.")
-        _limites()
+            aviso.warning(f"{estado.qualidade(agora)} · comandos dependentes da leitura estão bloqueados.")
+        with st.expander("Referências de alarme"):
+            _limites()
         fluxo, comando = st.columns([2, 1])
         with fluxo:
             st.subheader("Fluxo do processo")
             if estado.ultima:
                 marcas = {}
-                for ident, chave in (("nivel_alto","nivel"),("nivel_baixo","nivel"),("pressao_alta","pressao_recalque")):
+                for ident, chave in (
+                    ("nivel_alto", "nivel"),
+                    ("nivel_baixo", "nivel"),
+                    ("pressao_alta", "pressao_recalque"),
+                ):
                     alarme = estado.alarmes.get(ident)
                     if alarme and alarme.ativo:
                         marcas[chave] = "alta" if alarme.prioridade == 1 else "media"
-                _svg('<div class="tq-fluxo">'+svg_sinotico(estado.ultima, marcas)+'</div>')
+                _svg('<div class="tq-fluxo">' + svg_sinotico(estado.ultima, marcas) + "</div>")
             else:
                 st.info("Sem amostra para apresentar o processo.")
-            _alarmes(estado, operacao)
         with comando:
             _controles(estado, operacao, agora)
-        st.subheader("Indicadores atuais")
+        st.subheader(
+            "Indicadores atuais" if estado.qualidade(agora) == "Boa" else "Últimos indicadores válidos"
+        )
         if estado.ultima:
             _svg(grade(indicador(t, estado.ultima) for t in TAGS))
 
     quadro()
-
-
-if __name__ == "__main__":
-    apresentar()

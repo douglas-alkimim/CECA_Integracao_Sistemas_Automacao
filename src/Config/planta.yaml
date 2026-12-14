@@ -1,0 +1,14 @@
+tanque:
+  capacidade_m3: 20
+  minutos_por_passo: 5
+  nivel: 55
+  nivel_desejado: 60
+  bomba_1: false
+  bomba_2: false
+  valvula: true
+  modo_automatico: true
+  limite_nivel: 95
+  liberar_nivel: 85
+  limite_pressao: 5
+segundos_por_passo: 1
+semente: 42

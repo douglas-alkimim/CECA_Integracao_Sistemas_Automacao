@@ -2,6 +2,6 @@
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `projeto.json` | Fonte declarativa de fontes, pontos, vistas, publicador, alarmes e lista de leitura. |
+| `projeto.json` | Exportação nativa com fontes, pontos, vistas, publicador, alarmes e lista de leitura. |
 
-O importador substitui `__TQ_API_URL__` pela origem pública do backend antes de importar.
+A exportação usa a URL pública padrão `http://127.0.0.1:8000` e período de 5 s. O importador adapta endereços e período à bancada. As vistas dependem dos arquivos do painel incluídos na [imagem ScadaBR](../../../Docker/ScadaBrHmi.Dockerfile).

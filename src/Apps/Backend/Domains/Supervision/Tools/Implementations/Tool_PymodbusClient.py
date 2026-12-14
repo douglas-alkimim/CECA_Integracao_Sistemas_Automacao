@@ -12,48 +12,36 @@ from Domains.Supervision.Tools.InterTool_Field import InterTool_Field
 from Exceptions.Exception_FieldFailure import Exception_FieldFailure
 
 
-BITS = ("bomba_1", "bomba_2", "valvula_saida", "modo_automatico", "trip_nivel", "trip_pressao")
-COILS = {"bomba_1": 0, "bomba_2": 1, "valvula_saida": 2, "modo_automatico": 10, "rearme": 11}
 ERROS_RECUSA = {2, 3, 6}
-
-
-def _float32(palavras: list[int], inicio: int) -> float:
-    """Decodifica um float IEEE 754 de 32 bits a partir de duas palavras.
-
-    Args:
-        palavras: Registradores de 16 bits na ordem de rede.
-        inicio: Índice da palavra alta.
-
-    Returns:
-        Valor float correspondente ao par de palavras.
-    """
-    bruto = (palavras[inicio] << 16) | palavras[inicio + 1]
-    sinal = -1.0 if bruto & 0x80000000 else 1.0
-    expoente = (bruto >> 23) & 0xFF
-    fracao = bruto & 0x7FFFFF
-    if expoente == 0:
-        return sinal * math.ldexp(fracao, -149)
-    if expoente == 0xFF:
-        return math.nan if fracao else sinal * math.inf
-    return sinal * math.ldexp(0x800000 | fracao, expoente - 150)
 
 
 class Tool_PymodbusClient(InterTool_Field):
     """Traduz FC04 e FC05/06 do mapa v2 em dados de engenharia neutros."""
 
-    def __init__(self, host: str, porta: int, timeout: float, catalogo: dict) -> None:
+    def __init__(
+        self, host: str, porta: int, timeout: float, catalogo: dict, mapa: dict, unidade: int
+    ) -> None:
         """Inicializa o cliente com o destino e o catálogo publicado.
 
         Args:
             host: Endereço do servidor Modbus TCP.
             porta: Porta TCP do equipamento.
             timeout: Tempo máximo de espera de uma operação, em segundos.
+            mapa: Contrato público v2 do equipamento.
+            unidade: Identificador da unidade Modbus.
             catalogo: Tags e limites de engenharia publicados pela supervisão.
         """
         self.endereco = host
         self.porta = porta
         self.timeout = timeout
         self.catalogo = catalogo
+        self.unidade = unidade
+        self.aquisicao = mapa["aquisicao"]
+        self.campos = mapa["campos_input"]
+        self.bits = self.campos[-1]["bits"]
+        self.bobinas = {nome: int(endereco) for endereco, nome in mapa["coils"].items()}
+        endereco, self.referencia = next(iter(mapa["holding_registers"].items()))
+        self.endereco_referencia = int(endereco)
 
     def _cliente(self) -> ModbusTcpClient:
         """Cria um cliente sem repetição automática de transação.
@@ -93,12 +81,16 @@ class Tool_PymodbusClient(InterTool_Field):
             Exception_FieldFailure: A resposta não é uma leitura válida.
         """
         try:
-            resposta = cliente.read_input_registers(inicio, count=quantidade, slave=1)
+            resposta = cliente.read_input_registers(inicio, count=quantidade, slave=self.unidade)
         except (ConnectionException, ModbusException, ModbusIOException, OSError, TimeoutError) as erro:
             raise Exception_FieldFailure("indisponivel", "Resposta de leitura não recebida.") from erro
         if isinstance(resposta, ExceptionResponse) or resposta.isError():
             raise Exception_FieldFailure("indisponivel", "Equipamento recusou a leitura passiva.")
-        if not hasattr(resposta, "registers") or len(resposta.registers) != quantidade:
+        if (
+            resposta.function_code != 4
+            or not hasattr(resposta, "registers")
+            or len(resposta.registers) != quantidade
+        ):
             raise Exception_FieldFailure("indisponivel", "Comprimento da fotografia inválido.")
         return list(resposta.registers)
 
@@ -115,11 +107,11 @@ class Tool_PymodbusClient(InterTool_Field):
             Exception_FieldFailure: A confirmação está fora do perfil de campo.
         """
         setpoint, mascara = palavras
-        if mascara >> 6 or not 200 <= setpoint <= 900:
+        if mascara >> len(self.bits) or not self.referencia["min"] <= setpoint <= self.referencia["max"]:
             raise Exception_FieldFailure("indisponivel", "Confirmação fora do perfil de campo.")
         return {
-            "setpoint_nivel": setpoint / 10,
-            **{chave: (mascara >> indice) & 1 for indice, chave in enumerate(BITS)},
+            "setpoint_nivel": setpoint / self.referencia["divisor"],
+            **{chave: (mascara >> indice) & 1 for indice, chave in enumerate(self.bits)},
         }
 
     def adquirir(self) -> DTO_FieldImage:
@@ -134,18 +126,23 @@ class Tool_PymodbusClient(InterTool_Field):
         cliente = self._cliente()
         try:
             self._conectar(cliente)
-            palavras = self._registros(cliente, 0, 10)
+            palavras = self._registros(cliente, self.aquisicao["endereco"], self.aquisicao["quantidade"])
         finally:
             cliente.close()
-        campos = {
-            nome: _float32(palavras, indice * 2)
-            for indice, nome in enumerate(("nivel", "vazao_entrada", "vazao_saida", "pressao_recalque"))
-        }
-        for nome, valor in campos.items():
+        campos = {}
+        for campo in self.campos:
+            if campo["tipo"] != "float32":
+                continue
+            nome = campo["nome"]
+            inicio = campo["endereco"]
+            valor = ModbusTcpClient.convert_from_registers(
+                palavras[inicio : inicio + 2], ModbusTcpClient.DATATYPE.FLOAT32
+            )
+            campos[nome] = valor
             limites = self.catalogo[nome]
             if not math.isfinite(valor) or not limites["min"] <= valor <= limites["max"]:
                 raise Exception_FieldFailure("indisponivel", f"Valor fora da faixa de {nome}.")
-        return DTO_FieldImage(**campos, **self._estados(palavras[8:10]))
+        return DTO_FieldImage(**campos, **self._estados(palavras[self.campos[-2]["endereco"] :]))
 
     def escrever(self, intencao: DTO_Intent) -> None:
         """Emite uma única escrita normalizada e confere a resposta.
@@ -161,9 +158,15 @@ class Tool_PymodbusClient(InterTool_Field):
         try:
             self._conectar(cliente)
             if intencao.alvo == "setpoint_nivel":
-                resposta = cliente.write_register(0, round(intencao.valor * 10), slave=1)
+                funcao = 6
+                endereco = self.endereco_referencia
+                valor = round(intencao.valor * self.referencia["divisor"])
+                resposta = cliente.write_register(endereco, valor, slave=self.unidade)
             else:
-                resposta = cliente.write_coil(COILS[intencao.alvo], bool(intencao.valor), slave=1)
+                funcao = 5
+                endereco = self.bobinas[intencao.alvo]
+                valor = bool(intencao.valor)
+                resposta = cliente.write_coil(endereco, valor, slave=self.unidade)
         except (ConnectionException, ModbusException, ModbusIOException, OSError, TimeoutError) as erro:
             raise Exception_FieldFailure("incerto", "Resposta de escrita não recebida.") from erro
         finally:
@@ -173,6 +176,10 @@ class Tool_PymodbusClient(InterTool_Field):
         if isinstance(resposta, ExceptionResponse) or resposta.isError():
             codigo = getattr(resposta, "exception_code", None)
             self._recusa(intencao, codigo)
+        # Ler um estado já atingido não comprova a recepção de um pulso.
+        eco = resposta.registers if funcao == 6 else resposta.bits
+        if resposta.function_code != funcao or resposta.address != endereco or eco != [valor]:
+            raise Exception_FieldFailure("incerto", "Eco Modbus divergente da escrita enviada.")
 
     def _recusa(self, intencao: DTO_Intent, codigo: int | None) -> None:
         """Traduz uma exceção Modbus em recusa operacional ou incerteza.
@@ -187,17 +194,25 @@ class Tool_PymodbusClient(InterTool_Field):
         if codigo not in ERROS_RECUSA:
             raise Exception_FieldFailure("incerto", "Falha de protocolo sem confirmação de escrita.")
         if intencao.alvo == "rearme":
-            raise Exception_FieldFailure("recusado", "Rearme recusado pelo equipamento. Confira a condição de pressão.")
+            raise Exception_FieldFailure(
+                "recusado", "Rearme recusado pelo equipamento. Confira a condição de pressão."
+            )
         if intencao.alvo in ("bomba_1", "bomba_2", "valvula_saida"):
             try:
                 estados = self.observar_estados()
             except Exception_FieldFailure:
                 raise Exception_FieldFailure("recusado", "Comando recusado pelo equipamento.")
             if estados["modo_automatico"]:
-                raise Exception_FieldFailure("recusado", "Comando recusado. Modo automático observado no equipamento.")
+                raise Exception_FieldFailure(
+                    "recusado", "Comando recusado. Modo automático observado no equipamento."
+                )
             if estados["trip_nivel"] or estados["trip_pressao"]:
-                raise Exception_FieldFailure("recusado", "Comando recusado. Intertravamento ativo no equipamento.")
-        raise Exception_FieldFailure("recusado", "Escrita recusada pelo equipamento. Verifique modo, valor e proteções.")
+                raise Exception_FieldFailure(
+                    "recusado", "Comando recusado. Intertravamento ativo no equipamento."
+                )
+        raise Exception_FieldFailure(
+            "recusado", "Escrita recusada pelo equipamento. Verifique modo, valor e proteções."
+        )
 
     def observar_estados(self) -> dict[str, float | int]:
         """Lê passivamente setpoint e estados efetivos.
@@ -211,7 +226,7 @@ class Tool_PymodbusClient(InterTool_Field):
         cliente = self._cliente()
         try:
             self._conectar(cliente)
-            palavras = self._registros(cliente, 8, 2)
+            palavras = self._registros(cliente, self.campos[-2]["endereco"], 2)
         finally:
             cliente.close()
         return self._estados(palavras)

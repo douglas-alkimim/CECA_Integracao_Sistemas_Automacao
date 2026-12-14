@@ -1,63 +1,82 @@
-# TQ-100 · Supervisão de uma planta de nível
+# TQ-100 · Supervisão de um tanque de 20 m³
 
-Trabalho individual de Douglas para 09/12/2026. Duas estações de operação acompanham o nível de um tanque de 20 m³, as vazões, a pressão, a referência e os estados de duas bombas, da válvula e do seletor de modo. Ambas adquirem pelo FastAPI e permitem controlar o mesmo equipamento. O [enunciado](src/Docs/trabalho.pdf) apresenta o trabalho. Para a demonstração de até 20 minutos, siga o [roteiro da apresentação](src/Docs/Operacao.md).
+Trabalho de Douglas sobre aquisição industrial, controle e supervisão. O [enunciado](src/Docs/trabalho.pdf) pede duas IHMs para o mesmo processo. O [guia introdutório](src/Docs/EntendaOProjeto.md) acompanha uma medição pelo código. O [roteiro de 20 minutos](src/Docs/ComoApresentar.md) organiza a demonstração.
 
-## Iniciar a instalação extraída
+```mermaid
+flowchart LR
+    Streamlit["IHM 1 · Streamlit"] -->|REST| Backend["Backend · FastAPI"]
+    ScadaBR["IHM 2 · ScadaBR"] -->|REST| Backend
+    Backend -->|Modbus TCP| Campo["Equipamento TQ-100"]
+    Backend -->|sqlite3| Historico[("SQLite")]
+    ScadaBR --> Derby[("Derby privado")]
+```
 
-Requisitos da instalação de referência: Docker Desktop com o motor de contêineres **Linux** em execução, Docker Compose v2 e PowerShell. A primeira construção requer acesso às imagens e dependências. A aplicação instalada usa apenas serviços locais. Extraia o ZIP por inteiro e abra o PowerShell na pasta que contém este README.
+## Iniciar o sistema
+
+Abra o terminal **na raiz do projeto**, a pasta que contém este `README.md` e a pasta `src/`. Use Docker com contêineres Linux e Docker Compose v2. Confira se o Docker está em execução com `docker info`.
+
+Na primeira execução, rode os dois comandos do seu ambiente. O primeiro constrói as imagens e o segundo inicia o sistema. Nas próximas vezes, basta executar a linha com `up`.
+
+### PowerShell no Windows
 
 ```powershell
-docker info
-docker compose version
 .\src\Scripts\start.ps1 build
 .\src\Scripts\start.ps1 up
-.\src\Scripts\start.ps1 status
 ```
 
-A primeira inicialização importa `src/Apps/IhmScadaBR/Config/projeto.json` no ScadaBR. Aguarde a conclusão do importador antes de abrir o supervisório.
+### Bash no Linux
 
-| Aplicação | Acesso na própria máquina |
+```bash
+bash ./src/Scripts/start.sh build
+bash ./src/Scripts/start.sh up
+```
+
+### Acesso às IHMs
+
+Após a verificação do importador, os dois scripts abrem as IHMs no navegador padrão. Para iniciar sem abrir o navegador, defina [`TQ_ABRIR_IHMS=0`](src/Scripts/README.md). A bancada usa apenas portas locais.
+
+| Serviço | Acesso |
 |---|---|
-| Streamlit | [Estação web](http://127.0.0.1:8501) |
-| ScadaBR 1.2 | [Supervisório](http://127.0.0.1:8080/ScadaBR/). Uma base nova da bancada usa usuário `admin` e senha `admin`. |
-| Backend | [Prontidão passiva](http://127.0.0.1:8000/saude) e [contrato HTTP interativo](http://127.0.0.1:8000/docs) |
+| IHM 1 | [Streamlit](http://127.0.0.1:8501) |
+| IHM 2 | [ScadaBR 1.2](http://127.0.0.1:8080/ScadaBR/). Em uma base nova de demonstração use `admin` e `admin`. |
+| FastAPI | [Prontidão](http://127.0.0.1:8000/saude) e [API interativa](http://127.0.0.1:8000/docs) |
+| Campo | Modbus TCP, unidade 1, porta interna 1502, [mapa v2](src/Apps/ServidorModbus/Contracts/README.md) |
 
-Para parar e manter os dados, execute `.\src\Scripts\start.ps1 down`. Para voltar, execute `up`. Em caso de conflito de portas, configure `TQ_HTTP_PORT`, `TQ_STREAMLIT_PORT` e `TQ_SCADA_PORT` antes da inicialização. O mapa de redes e volumes está no [guia de Docker](src/Docker/README.md).
+Substitua `up` por `status` para conferir os serviços ou por `down` para parar o sistema. Após editar [configurações](src/Config/README.md) ou código, repita `build` e `up`. Veja [redes, portas e equipamento externo](src/Docker/README.md). A API de demonstração não autentica os operadores. Mantenha a instalação em bancada local.
 
-## Operar o tanque
+## Onde fica o histórico
 
-Em **Supervisão**, localize LT-101 e compare o nível com a referência LIC-101.SP. Confira o modo, a última amostra, a idade e a qualidade. Cada IHM define sua própria cadência. Cada aquisição gera uma fotografia inteira e uma linha de histórico. Em **Tendências**, os nove tags têm uma representação histórica correspondente aos nove indicadores atuais de cada estação.
+A execução nativa e o Docker Compose padrão usam `src/Data/database.db` no computador. O histórico permanece após recriar os contêineres. Use apenas um backend por vez. O Git inclui [as instruções de recuperação](src/Data/README.md) e ignora o banco.
 
-Para comandar uma bomba, selecione **Manual**, aguarde a confirmação e então solicite a partida. Confira a indicação efetiva e o resultado exibido pela IHM. Em **Automático**, as seis regras governam o processo. Proteções têm prioridade nos dois modos. Quando houver perda de confirmação, consulte o andamento do pedido; a leitura passiva permite conferir a situação sem reenviar um pulso. O reconhecimento remove o alarme da lista e o mantém suprimido até normalizar; o rearme é um comando separado de campo. [Filosofia de operação](src/Docs/Operacao.md)
+## Por onde começar no código
 
-## Caminho dos dados
+Abra o [main do backend](src/Apps/Backend/main.py) e siga o registro do [roteador de medições](src/Apps/Backend/Boundaries/Http/medicoes.py). O [servidor Modbus](src/Apps/ServidorModbus/main.py), o [Streamlit](src/Apps/IhmStreamlit/main.py) e o [painel ScadaBR](src/Apps/IhmScadaBR/main.js) também possuem um ponto de entrada na raiz da aplicação.
 
-```text
-Streamlit ─┐
-           ├── HTTP REST ── FastAPI ── Modbus TCP ── TQ-100
-ScadaBR ───┘                   └── sqlite3 ───── SQLite
-```
+## O que observar
 
-As IHMs e o campo ocupam redes distintas. O backend é o único serviço ligado às duas. A imagem Modbus pertence ao equipamento e a dinâmica hidráulica de tempo discreto evolui em laço próprio, sem depender da leitura FC04(0,10). O ScadaBR usa fonte e publicador HTTP. SQLite guarda medições e intenções; o Derby privado do ScadaBR guarda a configuração e seus dados nativos. [Arquitetura, contratos e seis regras](src/Docs/Arquitetura.md)
+As **nove variáveis** são nível, vazão de entrada, vazão de saída, pressão de recalque, referência de nível, duas bombas, válvula de saída e modo. Cada estação oferece nove indicadores em Supervisão e nove gráficos em Tendências. Dois bits adicionais informam as proteções de nível e pressão. O [catálogo REST](src/Apps/Backend/Contracts/catalogo.json) fixa unidades e faixas.
 
-## Preservar e restaurar
+Cada estação determina quando adquirir. Uma aquisição bem-sucedida lê dez registradores por FC04 e grava uma linha completa em `medicoes`, com data, hora e instante UTC. Histórico e última medição usam o backend sem solicitar aquisições. A página de tendências compartilha o histórico, enquanto a qualidade reflete a própria fonte.
 
-- O backend cria o SQLite no volume gravável na primeira execução. Bases antigas são recusadas: um arquivo incompatível deve ser apagado e recriado.
-- Para guardar alterações manuais do supervisório, execute `.\src\Scripts\start.ps1 export`. A saída padrão é `.operacao/exportacoes/scadabr.json`. Antes de alterar um volume usado, preserve a exportação nativa e uma cópia consistente do Derby.
-- Para restaurar em uma bancada separada, use outra pasta extraída, outro `COMPOSE_PROJECT_NAME` e portas disponíveis. `up` lê `src/Apps/IhmScadaBR/Config/projeto.json` quando presente. Para uma nova importação explícita no volume selecionado, use `.\src\Scripts\start.ps1 import`. O código do supervisor inclui o fundo e as extensões da mesma revisão. [Guia de Docker](src/Docker/README.md)
+O equipamento calcula os intervalos completos desde a última atualização quando sua memória é acessada. No perfil padrão, um segundo real representa cinco minutos da planta. Para a vazão líquida `u` em m³/h, `G(s) = 5/s` e `L[k+1] = limitar(L[k] + 5u[k]/12, 0, 100)`. Duas leituras no mesmo período preservam o estado na ausência de comandos.
 
-## Conferir o trabalho
+As **seis regras** ligam e desligam P-101 por histerese, controlam a reserva P-102, controlam XV-102 e protegem contra nível e pressão excessivos. Veja [limiares e equação](src/Docs/Arquitetura.md#planta-e-regras).
 
-A partir da raiz extraída, `python -B src/Tests/Entrega/editorial.py` verifica a documentação e o inventário. Os demais ensaios têm dependências e bancadas próprias, descritas no [índice de testes](src/Tests/README.md). Os resultados de aquisição, comandos, persistência, isolamento, comportamento visual e documentação estão em [Aceite](src/Docs/Aceite.md).
+## Operar e verificar
 
-O ZIP é opcional. Para gerá-lo e conferir os hashes, execute `python src/Scripts/package.py`.
+1. Confira qualidade, idade, LT-101 e LIC-101.SP. Selecione Manual e aguarde a confirmação e uma leitura atualizada.
+2. Ligue P-101. Observe vazão, pressão e histórico na outra estação. Retorne ao Automático e verifique os bloqueios.
+3. Reconheça uma ocorrência e observe que uma condição ainda ativa permanece indicada. O rearme de pressão exige uma operação própria. Consulte a [filosofia de operação](src/Docs/Operacao.md).
+4. Ao iniciar, os [scripts](src/Scripts/README.md) corrigem endereços e períodos desatualizados nos painéis ScadaBR e salvam as vistas anteriores. Para preservar o projeto completo use `.\src\Scripts\start.ps1 export` antes de uma reimportação manual. O comando `import` aplica o JSON configurado à instância escolhida. Preserve também uma cópia consistente do Derby antes de alterar volumes utilizados.
+
+Execute `python -B src/Tests/Entrega/editorial.py` e veja o [índice de testes](src/Tests/README.md) e a [matriz de aceite](src/Docs/Aceite.md). A entrega é feita pelo Git com a [exportação nativa do ScadaBR](src/Apps/IhmScadaBR/Config/projeto.json).
 
 ## Inventário da raiz
 
 | Entrada | Finalidade |
 |---|---|
-| `src/` | Código, documentação, testes, scripts e Docker autorais. |
-| `.gitignore` | Exclusões de estado local, saídas e caches. |
-| `AGENTS.md` e `CLAUDE.md` | Orientações de manutenção e apontamento para o guia canônico. |
+| `src/` | Aplicações, configurações, histórico local, documentação, testes, scripts e Docker. |
+| `AGENTS.md` e `CLAUDE.md` | Guia de manutenção e referência para o agente. |
+| `.gitignore` e `.gitattributes` | Exclusões locais e finais de linha dos scripts shell. |
 
-No ambiente de desenvolvimento, `.opencode/` e `.wop/` guardam ferramentas e planejamento local, `.venv/` os ambientes Python, `.operacao/` as saídas da bancada e `dist/` o ZIP, as somas e o recebimento da restauração. Esses diretórios ficam fora do ZIP distribuído.
+`.venv/`, `.wop/`, `.opencode/`, `.operacao/` e `dist/` guardam ambientes, planejamento, exportações e resultados locais excluídos do Git.

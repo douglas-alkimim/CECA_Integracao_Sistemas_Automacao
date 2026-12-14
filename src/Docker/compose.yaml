@@ -9,30 +9,29 @@ services:
       TQ_MODBUS_HOST: 0.0.0.0
       TQ_MODBUS_PORT: 1502
       TQ_CENARIO: ${TQ_CENARIO:-normal}
-      TQ_SEMENTE: ${TQ_SEMENTE:-42}
-      TQ_SIM_INTERVAL: ${TQ_SIM_INTERVAL:-1.0}
+      TQ_SIM_INTERVAL: ${TQ_SIM_INTERVAL:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',1502),1).close()"]
       interval: 5s
       timeout: 3s
       retries: 12
-    networks: [campo]
+    networks: [backend_campo]
 
   backend:
     build:
       context: ..
       dockerfile: Docker/Backend.Dockerfile
-    depends_on:
-      campo: {condition: service_healthy}
     environment:
-      TQ_API_HOST: 0.0.0.0
-      TQ_API_PORT: 8000
       TQ_MODBUS_HOST: ${TQ_HOST_EQUIPAMENTO:-campo}
-      TQ_MODBUS_PORT: ${TQ_PORTA_EQUIPAMENTO:-1502}
-      TQ_DB_PATH: /dados/planta_nivel.db
+      TQ_MODBUS_PORT: ${TQ_PORTA_EQUIPAMENTO:-}
+      TQ_MODBUS_UNIT: ${TQ_MODBUS_UNIT:-}
+      TQ_DB_PATH: /Data/database.db
       TQ_CORS_ORIGINS: ${TQ_CORS_ORIGINS:-http://127.0.0.1:8080,http://localhost:8080}
     volumes:
-      - dados:/dados
+      # Monte a pasta inteira para manter o arquivo e os diários do SQLite juntos.
+      - type: bind
+        source: ../Data
+        target: /Data
     ports:
       - "127.0.0.1:${TQ_HTTP_PORT:-8000}:8000"
     healthcheck:
@@ -40,7 +39,7 @@ services:
       interval: 4s
       timeout: 3s
       retries: 16
-    networks: [interfaces, campo]
+    networks: [streamlit_backend, scadabr_backend, backend_campo]
 
   streamlit:
     build:
@@ -57,7 +56,7 @@ services:
       interval: 4s
       timeout: 3s
       retries: 16
-    networks: [interfaces]
+    networks: [streamlit_backend]
 
   scadabr:
     build:
@@ -67,7 +66,6 @@ services:
     depends_on:
       backend: {condition: service_healthy}
     environment:
-      BACKEND_URL: http://backend:8000
       TZ: America/Sao_Paulo
     volumes:
       - supervisao:/root/db
@@ -79,7 +77,7 @@ services:
       interval: 5s
       timeout: 4s
       retries: 30
-    networks: [interfaces]
+    networks: [scadabr_backend]
 
   importador:
     build:
@@ -90,22 +88,21 @@ services:
       scadabr: {condition: service_healthy}
     environment:
       SCADABR_URL: http://scadabr:8080/ScadaBR
-      BACKEND_URL: http://backend:8000
-      SCADABR_PERIODO: ${TQ_PERIODO_SCADA:-5}
+      SCADABR_PERIODO: ${TQ_PERIODO_SCADA:-}
       PROJECT_FILE: /projeto/tq100.json
       EXPORT_FILE: /entrega/scadabr.json
       SCADABR_USER: ${SCADABR_USER:-admin}
       SCADABR_PASSWORD: ${SCADABR_PASSWORD:-admin}
-      TQ_API_URL: ${TQ_SCADA_API:-http://127.0.0.1:8000}
+      TQ_API_URL: ${TQ_SCADA_API:-}
     volumes:
       - ${TQ_SCADA_PROJECT:-../Apps/IhmScadaBR/Config/projeto.json}:/projeto/tq100.json:ro
       - ../Scripts/exportar.py:/projeto/exportar.py:ro
       - ${TQ_EXPORT_DIR:-../../.operacao/exportacoes}:/entrega
-    networks: [interfaces]
+    networks: [scadabr_backend]
 
 networks:
-  interfaces: {}
-  campo: {internal: true}
+  streamlit_backend: {}
+  scadabr_backend: {}
+  backend_campo: {internal: true}
 volumes:
-  dados: {}
   supervisao: {}

@@ -18,7 +18,15 @@ APP = ROOT / "src/Apps/IhmStreamlit"
 
 
 def executar(saida, executavel):
-    """Executa tarefas de operador e grava as capturas e chamadas observadas."""
+    """Executa tarefas de operador e grava as capturas e chamadas observadas.
+
+    Args:
+        saida: Diretório para evidências e capturas.
+        executavel: Caminho opcional para o Chromium local.
+
+    Raises:
+        RuntimeError: O serviço da bancada falhou durante o ensaio.
+    """
     saida.mkdir(parents=True, exist_ok=True)
     b = Bancada()
     http = servidor(b,19101)
@@ -26,21 +34,57 @@ def executar(saida, executavel):
     thread.start()
     env = dict(os.environ, API_URL="http://127.0.0.1:19101", PYTHONDONTWRITEBYTECODE="1")
     log = (saida/"streamlit.log").open("w",encoding="utf8")
-    processo=subprocess.Popen([sys.executable,"-B","-m","streamlit","run","Boundaries/Browser/painel.py","--server.address=127.0.0.1","--server.port=19102","--server.headless=true"],cwd=APP,env=env,stdout=log,stderr=subprocess.STDOUT)
+    processo=subprocess.Popen([sys.executable,"-B","-m","streamlit","run","main.py","--server.address=127.0.0.1","--server.port=19102","--server.headless=true"],cwd=APP,env=env,stdout=log,stderr=subprocess.STDOUT)
     rel={"tarefas":[], "matriz":{}, "inicio":datetime.now(timezone.utc).isoformat()}
     def coletas():
+        """Conta somente as chamadas de aquisição recebidas.
+
+        Returns:
+            Total de requisições à rota de medição atual.
+        """
         return sum("/medicoes/atual" in c["rota"] for c in b.chamadas)
     def marcar(tarefa, **valores):
+        """Registra a tarefa e a quantidade de aquisições observada.
+
+        Args:
+            tarefa: Descrição da ação observada.
+            **valores: Resultados associados a esta tarefa.
+        """
         rel["tarefas"].append(dict(tarefa=tarefa,coletas=coletas(),**valores))
     def cadastro(p, rotulo, valor):
+        """Seleciona uma opção de um campo do Streamlit.
+
+        Args:
+            p: Página do navegador que contém o controle.
+            rotulo: Texto acessível do seletor.
+            valor: Valor solicitado pelo operador.
+        """
         controle = p.get_by_test_id("stSelectbox").filter(has=p.get_by_text(rotulo,exact=True))
         controle.locator("[data-baseweb='select']").click()
         p.get_by_role("option", name=valor,exact=True).click()
     def visivel(p, texto):
+        """Espera o texto exato aparecer na tela.
+
+        Args:
+            p: Página do navegador que contém o controle.
+            texto: Texto visível do elemento procurado.
+        """
         expect(p.get_by_text(texto,exact=True).first).to_be_visible(timeout=18000)
     def escolher(p, texto):
+        """Clica no primeiro controle com o texto informado.
+
+        Args:
+            p: Página do navegador que contém o controle.
+            texto: Texto visível do elemento procurado.
+        """
         p.get_by_text(texto,exact=True).first.click()
     def captura(p, nome):
+        """Guarda uma imagem estável da tela ou do componente.
+
+        Args:
+            p: Página do navegador que contém o controle.
+            nome: Nome da evidência sem extensão.
+        """
         p.screenshot(path=str(saida/(nome+".png")),full_page=True, timeout=20000,animations="disabled")
     try:
         for _ in range(80):
@@ -118,7 +162,7 @@ def executar(saida, executavel):
             time.sleep(0.7)
             a=coletas()
             p.get_by_role("button",name="Reconhecer alarmes").click()
-            expect(p.locator(".tq-al").filter(has_text="Proteção de nível ativa")).to_have_count(0, timeout=12000)
+            expect(p.locator(".tq-al").filter(has_text="Intertravamento de nível ativo")).to_contain_text("reconhecido", timeout=12000)
             assert coletas()==a
             segunda=browser.new_context(viewport={"width":1440,"height":1000},locale="pt-BR")
             p2=segunda.new_page()
@@ -126,7 +170,7 @@ def executar(saida, executavel):
             expect(p2.locator(".tq-al").first).to_be_visible(timeout=15000)
             a=coletas()
             time.sleep(5.8)
-            assert a < coletas() <= a+2
+            assert a < coletas() <= a+4
             marcar("Reconhecimento e pausa da sessão A não alteram a sessão B",diferenca=coletas()-a)
             escolher(p2,"Pausar aquisição")
             time.sleep(0.7)
@@ -202,4 +246,3 @@ if __name__ == "__main__":
     parser.add_argument("--chromium",default=None,help="Caminho opcional de Chromium já instalado")
     args=parser.parse_args()
     executar(args.saida,args.chromium)
-

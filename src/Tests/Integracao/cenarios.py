@@ -26,6 +26,7 @@ def aplicar(controle: Path) -> None:
 
     Raises:
         TimeoutError: O cliente de teste não solicitou a etapa no prazo.
+        ValueError: Entrada ou condição da bancada incompatível com o ensaio.
     """
     controle.mkdir(parents=True, exist_ok=True)
     if any(controle.glob("*.ok")):
@@ -54,6 +55,6 @@ def aplicar(controle: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("controle", type=Path)
-    if os.environ.get("COMPOSE_PROJECT_NAME") != "tq100-w003":
-        parser.error("O controle de cenários exige COMPOSE_PROJECT_NAME=tq100-w003.")
+    if not os.environ.get("COMPOSE_PROJECT_NAME", "").startswith(("tq100-w003", "tq100-ensaio-", "tq100-aud")):
+        parser.error("Use um projeto de ensaio com prefixo tq100-ensaio-, tq100-aud ou tq100-w003.")
     aplicar(parser.parse_args().controle)

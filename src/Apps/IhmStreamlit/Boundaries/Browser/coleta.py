@@ -1,10 +1,13 @@
 """Trabalhos REST de uma sessão, sem chamadas Streamlit na thread de rede."""
+
 from concurrent.futures import Future
+from datetime import datetime, timezone
+from Domains.Operation.DTOs.DTO_Result import DTO_Result
 from functools import partial
 from threading import Thread
 from typing import Callable, TypeVar
 
-from Domains.Operation.DTOs.DTO_Unavailable import DTO_Unavailable
+from Exceptions.Exception_Unavailable import Exception_Unavailable, Exception_InvalidMeasurement
 
 T = TypeVar("T")
 
@@ -19,12 +22,14 @@ def iniciar(operacao: Callable[[], T]) -> Future[T]:
         Future da sessão. Somente a thread da interface consome o resultado.
     """
     futuro = Future()
+
     def obter():
         """Completa o Future da sessão com o retorno ou a exceção da chamada REST."""
         try:
             futuro.set_result(operacao())
         except Exception as erro:
             futuro.set_exception(erro)
+
     Thread(target=obter, name="tq100-ihm-rest", daemon=True).start()
     return futuro
 
@@ -50,17 +55,19 @@ def recolher(estado):
                 estado.falha_desde = None
             estado.ultima = valor
             estado.falha_atual = False
+            estado.dado_invalido = False
         elif tipo == "historico":
             estado.historico = valor
             estado.falha_historico = False
         else:
             estado.retorno = valor
             estado.aviso_consulta = ""
-    except DTO_Unavailable as erro:
+    except Exception_Unavailable as erro:
         if tipo == "aquisicao":
             if estado.ultima and estado.falha_desde is None:
                 estado.falha_desde = estado.ultima.instante
             estado.falha_atual = True
+            estado.dado_invalido = isinstance(erro, Exception_InvalidMeasurement)
         elif tipo == "historico":
             estado.falha_historico = True
         elif tipo == "conciliacao":
@@ -87,7 +94,18 @@ def agendar(estado, operacao, disparo, agora):
         return
     if estado.enviar_pedido:
         estado.enviar_pedido = False
-        tipo, chamada = "envio", partial(operacao.comandar, estado.pedido)
+        # A aquisição que ocupava a sessão pode ter falhado ou mudado o modo
+        # entre o clique e a liberação da fila. Valide a fotografia mais recente.
+        pedido = estado.pedido
+        motivo = operacao.bloqueio(
+            estado.qualidade(datetime.now(timezone.utc)), estado.ultima, pedido.alvo, pedido.valor
+        )
+        if motivo:
+            estado.retorno = DTO_Result(
+                pedido.intencao, pedido.alvo, pedido.valor, "recusado", None, "Pedido não enviado. " + motivo
+            )
+            return
+        tipo, chamada = "envio", partial(operacao.comandar, pedido)
     elif estado.consultar_pedido:
         estado.consultar_pedido = False
         tipo, chamada = "conciliacao", partial(operacao.reconciliar, estado.pedido)

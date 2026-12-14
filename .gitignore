@@ -36,3 +36,9 @@ apresentacao.json
 Thumbs.db
 .idea/
 .vscode/
+
+# Estado do SQLite privado
+/src/Data/*
+!/src/Data/README.md
+*.db
+*.db-*

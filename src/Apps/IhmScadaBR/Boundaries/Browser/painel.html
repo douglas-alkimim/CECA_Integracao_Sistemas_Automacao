@@ -28,6 +28,7 @@
             src="fundo-tq100.png"
             alt="Entrada por P-101 e P-102, tanque TQ-100 e saída por XV-102"
           />
+          <p id="balanco"></p>
         </section>
         <section>
           <h2>Alarmes de operação</h2>
@@ -35,31 +36,39 @@
           <a target="_parent" href="../../../events.shtm">Eventos nativos</a>
         </section>
       </div>
-      <section class="limites">
-        <h2>Limites de alarme</h2>
+      <details class="limites">
+        <summary>Limites de alarme</summary>
         <ul>
           <li><strong>Nível:</strong> ≥ 90% (alto) · &lt; 20% (baixo) · proteção ≥ 95% / libera &lt; 85%.</li>
           <li><strong>Pressão:</strong> &gt; 4,5 bar (alto) · rearme bloqueado acima de 5 bar.</li>
           <li><strong>Desvio:</strong> referência LIC-101.SP com diferença &gt; 20 p.p.</li>
         </ul>
-      </section>
+      </details>
       <section>
-        <h2>Valores atuais</h2>
+        <h2 id="titulo-atuais">Valores atuais</h2>
         <div class="grade" id="atuais"></div>
       </section>
       <section>
         <h2>Comandos</h2>
         <div id="controles"></div>
+        <button id="consultar" hidden>Consultar andamento</button>
         <output id="retorno" aria-live="polite">Aguardando solicitação.</output>
       </section>
     </div>
     <div id="tendencias" hidden>
+      <section id="resumo" aria-live="polite"></section>
       <section>
         <h2>Histórico de aquisições</h2>
+        <label for="janela">Janela até a última amostra</label>
+        <select id="janela">
+          <option value="0">120 amostras</option>
+          <option value="1">1 min</option>
+          <option value="5">5 min</option>
+        </select>
         <p id="intervalo">Carregando histórico</p>
         <div class="grade-graficos" id="graficos"></div>
       </section>
     </div>
   </main>
-  <script type="module" src="boundary.js"></script>
+  <script type="module" src="../../main.js"></script>
 </html>

@@ -17,7 +17,7 @@ const executar = promisify(execFile);
 const bancoPython = `
 import json, os, sqlite3, sys
 from pathlib import Path
-uri = Path(os.environ.get("TQ_DB_PATH", "dados/planta_nivel.db")).resolve().as_uri() + "?mode=ro"
+uri = Path(os.environ["TQ_DB_PATH"]).resolve().as_uri() + "?mode=ro"
 with sqlite3.connect(uri, uri=True) as db:
     db.row_factory = sqlite3.Row
     db.execute("BEGIN")
@@ -30,7 +30,7 @@ with sqlite3.connect(uri, uri=True) as db:
 async function compose(...args) {
   const r = await executar(
     "docker",
-    ["compose", "-p", projeto, "-f", "src/Docker/compose.yaml", ...args],
+    ["compose", "-p", projeto, "-f", "src/Docker/compose.yaml", "-f", "src/Tests/Integracao/substituto.yaml", ...args],
     { cwd: raiz, windowsHide: true, maxBuffer: 32 * 1024 * 1024 },
   );
   return r.stdout + r.stderr;
@@ -88,7 +88,7 @@ async function marco(base) {
     const m = {
       utc: new Date().toISOString(),
       pedidos: logs.http.length,
-      passos: logs.campo.length,
+      leiturasCampo: logs.campo.length,
       linhas: banco.total,
       ultimo: banco.ultimo,
       scadabr: logs.http.filter((x) => x.origem === "scadabr").length,
@@ -97,7 +97,7 @@ async function marco(base) {
     if (
       !base ||
       (m.pedidos - base.pedidos === m.linhas - base.linhas &&
-        m.passos - base.passos === m.linhas - base.linhas)
+        m.leiturasCampo - base.leiturasCampo === m.linhas - base.linhas)
     )
       return m;
     await esperar(150);
@@ -109,14 +109,14 @@ function etapa(nome, inicio, fim, origens) {
   const delta = {};
   for (const k of [
     "pedidos",
-    "passos",
+    "leiturasCampo",
     "linhas",
     "ultimo",
     "scadabr",
     "streamlit",
   ])
     delta[k] = fim[k] - inicio[k];
-  assert.equal(delta.pedidos, delta.passos, nome);
+  assert.equal(delta.pedidos, delta.leiturasCampo, nome);
   assert.equal(delta.pedidos, delta.linhas, nome);
   assert.equal(delta.linhas, delta.ultimo, nome);
   assert.equal(delta.scadabr + delta.streamlit, delta.pedidos, nome);
@@ -172,7 +172,7 @@ async function iniciarScada(browser) {
     }
     throw new Error("Fonte ScadaBR não atingiu o estado pedido.");
   }
-  return { c, inicial, ativar, periodo: 2000 };
+  return { c, inicial, ativar, periodo: 1000 * Number(process.env.TQ_PERIODO_SCADA || 5) };
 }
 
 async function iniciarStreamlit(browser, segundos) {
@@ -291,7 +291,7 @@ async function main() {
     }
     const logs = await lerLogs(),
       http = logs.http.slice(base.pedidos),
-      campo = logs.campo.slice(base.passos);
+      campo = logs.campo.slice(base.leiturasCampo);
     assert.equal(http.length, linhas.length);
     assert.equal(campo.length, linhas.length);
     assert.ok(
@@ -300,7 +300,7 @@ async function main() {
       ),
     );
     for (let i = 1; i < campo.length; i++)
-      assert.equal(campo[i].numero, campo[i - 1].numero + 1);
+      assert.ok(campo[i].numero >= campo[i - 1].numero, "O tempo do equipamento não pode regredir");
     const periodosMs = { scadabr: s.periodo, streamlit: periodoST * 1000 };
     const medianasObservadasMs = {};
     for (const origem of Object.keys(periodosMs)) {

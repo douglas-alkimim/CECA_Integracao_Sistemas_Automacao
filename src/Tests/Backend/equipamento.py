@@ -39,9 +39,11 @@ class _Holding(ModbusSequentialDataBlock):
         Raises:
             ModbusException: A leitura foi configurada para falhar.
         """
+        if address == 1 and count == 1:
+            return [0 if self.equipamento.eco_invalido else self.equipamento.sp]
         if address == 1 and count == 10:
             self.equipamento.leituras += 1
-            nivel = float("nan") if self.equipamento.invalido else 50 + self.equipamento.leituras / 2
+            nivel = float("nan") if self.equipamento.invalido else 50 + (self.equipamento.leituras % 50) / 2
             palavras = struct.unpack(">8H", struct.pack(">ffff", nivel, 12, 6, 2.5))
             return [*palavras, self.equipamento.sp, self.equipamento.bits]
         if address == 9 and count == 2:
@@ -90,7 +92,10 @@ class _Coils(ModbusSequentialDataBlock):
         Returns:
             Lista de bits efetivos.
         """
-        return [self.equipamento.bits >> (address - 1 + indice) & 1 for indice in range(count)]
+        if address == 12:
+            return [self.equipamento.ultimo_pulso]
+        inicio = 3 if address == 11 else address - 1
+        return [self.equipamento.bits >> (inicio + indice) & 1 for indice in range(count)]
 
     def setValues(self, address, values):
         """Aplica uma escrita FC05 e registra pulsos e recusas.
@@ -107,6 +112,7 @@ class _Coils(ModbusSequentialDataBlock):
             if zero == 10:
                 bit = 3
             elif zero == 11:
+                self.equipamento.ultimo_pulso = bool(valor)
                 if valor:
                     self.equipamento.pulsos += 1
                     self.equipamento.bits &= ~(1 << 5)
@@ -161,18 +167,25 @@ class _Slave(ModbusSlaveContext):
 class Equipamento:
     """Fonte determinística de medidas e confirmações, sem código do produto."""
 
-    def __init__(self):
-        """Inicia o servidor `pymodbus` em uma porta efêmera de loopback."""
+    def __init__(self, endereco=("127.0.0.1", 0)):
+        """Inicia o servidor `pymodbus` em uma porta efêmera de loopback.
+
+        Args:
+            endereco: Host e porta TCP. Zero escolhe uma porta efêmera.
+        """
+        self.endereco = endereco
         self.guarda = threading.Lock()
         self.leituras = 0
         self.passivas = 0
         self.escritas = 0
         self.pulsos = 0
+        self.ultimo_pulso = False
         self.bits = 8
         self.sp = 600
         self.perder_escrita = False
         self.perder_passiva = False
         self.invalido = False
+        self.eco_invalido = False
         self.server = None
         self.loop = asyncio.new_event_loop()
         self.thread = threading.Thread(target=self._servir, daemon=True)
@@ -187,7 +200,7 @@ class Equipamento:
             """Cria o servidor dentro do laço e o mantém em execução."""
             self.server = ModbusTcpServer(
                 ModbusServerContext(slaves=_Slave(self), single=True),
-                address=("127.0.0.1", 0),
+                address=self.endereco,
             )
             await self.server.serve_forever()
 
@@ -229,3 +242,7 @@ class Equipamento:
     def server_close(self):
         """Alias de compatibilidade para o encerramento do ensaio."""
         self.close()
+
+if __name__ == "__main__":
+    equipamento = Equipamento(("0.0.0.0", 1502))
+    equipamento.thread.join()

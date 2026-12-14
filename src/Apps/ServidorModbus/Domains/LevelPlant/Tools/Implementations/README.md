@@ -1,6 +1,3 @@
-# Implementações de LevelPlant
+# Imagem Modbus
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `Tool_AtomicImage.py` | Codifica o mapa v2, valida leituras e aplica comandos sob lock. |
-| `Tool_ThreadSimulationClock.py` | Executa o passo privado a cada `TQ_SIM_INTERVAL`. |
+`Tool_AtomicImage.py` valida intervalos, recupera períodos completos, converte unidades e devolve uma cópia sob a mesma trava usada para escrever.

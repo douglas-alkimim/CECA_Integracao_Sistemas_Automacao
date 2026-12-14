@@ -35,26 +35,66 @@ const guardar = (chave, valor) =>
   sessionStorage.setItem("tq100-" + chave, JSON.stringify(valor));
 
 async function obter(caminho) {
-  const r = await fetch(API + caminho, {
+  const resposta = await fetch(API + caminho, {
     cache: "no-store",
     signal: AbortSignal.timeout(4500),
   });
-  if (r.status === 204) return null;
-  if (!r.ok) throw new Error(String(r.status));
-  return r.json();
+  if (resposta.status === 204) return null;
+  if (!resposta.ok) throw new Error(String(resposta.status));
+  return resposta.json();
+}
+
+/** Aceita somente fotografias completas do contrato de supervisão. */
+export function medicaoValida(foto) {
+  if (!foto || foto.qualidade !== "boa" || !Number.isInteger(foto.id)) return false;
+  if (typeof foto.instante !== "string" || !/(Z|[+-]\d\d:\d\d)$/.test(foto.instante)
+      || !Number.isFinite(Date.parse(foto.instante))) return false;
+  if (![0, 1].includes(foto.trip_nivel) || ![0, 1].includes(foto.trip_pressao)) return false;
+  return tags.every(([chave, , , , minimo, maximo, estados]) => {
+    const valor = foto[chave];
+    return Number.isFinite(valor) && valor >= minimo && valor <= maximo
+      && (!estados || Number.isInteger(valor));
+  });
+}
+
+/** O DWR nativo informa se o Retriever está habilitado e sua cadência efetiva. */
+function consultarFonte() {
+  return new Promise((resolver, rejeitar) => {
+    const caminho = new URL("dwr", parent.document.baseURI).pathname;
+    // Na assinatura de createExportData o terceiro grupo é dataSources.
+    const selecao = Array.from({length: 15}, (_, indice) => indice === 2);
+    parent.dwr.engine._execute(caminho, "EmportDwr", "createExportData", 2,
+      ...selecao, 0, false, false, {
+        timeout: 3000,
+        errorHandler: rejeitar,
+        callback: (dados) => {
+          try {
+            const fonte = JSON.parse(dados).dataSources.find(item => item.xid === "DS_PLANTA_HTTP");
+            if (!fonte || fonte.updatePeriodType !== "SECONDS" || !(fonte.updatePeriods > 0))
+              throw new Error("Cadência inválida");
+            resolver(fonte);
+          } catch (erro) {
+            rejeitar(erro);
+          }
+        },
+      });
+  });
 }
 
 /** Adaptador REST do painel embarcado na sessão nativa do ScadaBR. */
 export class PainelScada extends Painel {
   constructor() {
     super();
-    this.foto = ler("foto", null);
+    const anterior = ler("foto", null);
+    this.foto = medicaoValida(anterior) ? anterior : null;
     this.alarmes = ler("alarmes", {});
     this.pedido = ler("pedido", null);
     this.area =
       globalThis.location?.hash === "#tendencias" ? "tendencias" : "supervisao";
     this.estado = "Sem amostra";
-    this.periodo = 2000;
+    this.periodo = Number(new URLSearchParams(location.search).get("periodo") || 5) * 1000;
+    this.proximaConsultaFonte = 0;
+    this.fonte = null;
     this.proxima = 0;
     this.ativo = true;
   }
@@ -78,6 +118,7 @@ export class PainelScada extends Painel {
     };
     $("supervisao").hidden = historico;
     $("tendencias").hidden = !historico;
+    $("janela").onchange = () => { this.proxima = 0; };
     $("controles").innerHTML =
       canais
         .map(
@@ -117,6 +158,8 @@ export class PainelScada extends Painel {
       }
     };
     addEventListener("pagehide", () => (this.ativo = false), { once: true });
+    $("consultar").onclick = () => this.feedback();
+    if (this.pedido?.mensagem) $("retorno").textContent = this.pedido.mensagem;
     this.ciclo();
   }
 
@@ -130,49 +173,35 @@ export class PainelScada extends Painel {
     if (this.ativo) setTimeout(() => this.ciclo(), 800);
   }
 
-  async fonteAtiva() {
-    try {
-      const r = await fetch("../../../data_sources.shtm", { cache: "no-store" });
-      if (!r.ok) return true;
-      const documento = new DOMParser().parseFromString(await r.text(), "text/html");
-      const linha = Array.from(
-        documento.querySelectorAll('tr[id^="dataSourceRow"]'),
-      ).find((tr) => tr.textContent.includes("TQ-100 · Aquisição"));
-      const icone = linha?.querySelector('img[onclick^="toggleDataSource("]');
-      return !icone || (icone.getAttribute("src") || "").includes("database_go");
-    } catch {
-      return true;
-    }
-  }
-
+  /** A qualidade pertence ao Retriever, mesmo com outra estação gravando. */
   async atualizar() {
-    let falha = false;
-    let pausada = false;
+    let estado = "Sem amostra";
     try {
-      pausada = !(await this.fonteAtiva());
-      const foto = await obter("/planta/medicoes/ultima");
-      if (foto?.instante) {
-        this.foto = foto;
-        guardar("foto", this.foto);
+      if (Date.now() >= this.proximaConsultaFonte) {
+        this.fonte = await consultarFonte();
+        this.periodo = this.fonte.updatePeriods * 1000;
+        this.proximaConsultaFonte = Date.now() + 2500;
+      }
+      if (!this.fonte.enabled) {
+        estado = "Aquisição pausada";
+      } else {
+        const foto = await obter("/planta/medicoes/ultima?origem=scadabr");
+        if (medicaoValida(foto)) {
+          this.foto = foto;
+          guardar("foto", foto);
+          estado = Date.now() - Date.parse(foto.instante) > 2 * this.periodo ? "Vencida" : "Boa";
+        } else if (foto !== null) {
+          estado = "Dado inválido";
+        }
       }
     } catch {
-      falha = true;
+      estado = "Falha";
     }
-    const idade = this.foto
-      ? Math.max(0, Date.now() - Date.parse(this.foto.instante))
-      : null;
-    this.estado = falha
-      ? "Falha"
-      : pausada
-        ? "Aquisição pausada"
-        : idade === null
-          ? "Sem amostra"
-          : idade > 2 * this.periodo
-            ? "Aquisição pausada"
-            : "Boa";
+    const idade = this.foto ? Math.max(0, Date.now() - Date.parse(this.foto.instante)) : null;
+    this.estado = estado;
     $("qualidade").textContent = "Qualidade — " + this.estado;
     $("ultima").textContent = this.foto
-      ? "Última atualização — " +
+      ? "Última amostra " + this.foto.id + " · " +
         hora(this.foto.instante) +
         " UTC−03 — " +
         Math.floor(idade / 1000) +
@@ -185,41 +214,29 @@ export class PainelScada extends Painel {
     projetar(this.alarmes, this.estado, this.foto);
     guardar("alarmes", this.alarmes);
     $("alarmes").innerHTML = lista(this.alarmes);
+    $("titulo-atuais").textContent = estado === "Boa" ? "Valores atuais" : "Últimos valores válidos";
     $("atuais").innerHTML = indicadores(this.foto);
-    for (const botao of $("controles").querySelectorAll("button")) {
-      const alvo = botao.dataset.alvo,
-        f = this.foto;
-      const manual = ["bomba_1", "bomba_2", "valvula_saida"].includes(alvo);
-      const bomba = ["bomba_1", "bomba_2"].includes(alvo);
-      const bloqueio = !f
-        ? "Sem amostra"
-        : this.estado !== "Boa"
-          ? this.estado
-          : !parent.document.querySelector("[data-tq-point]")
-            ? "Aguardando canal de comando"
-            : manual && f.modo_automatico
-              ? "Atuação manual bloqueada em AUTO"
-              : bomba &&
-                  botao.dataset.v === "1" &&
-                  (f.trip_pressao || f.trip_nivel)
-                ? "Proteção ativa"
-                : alvo === "rearme" && f.pressao_recalque > 5
-                  ? "Rearme bloqueado — pressão > 5 bar"
-                  : "";
-      botao.disabled = Boolean(bloqueio);
-      botao.title = bloqueio;
-      if (alvo === "rearme")
-        botao.parentElement.querySelector("label").textContent =
-          bloqueio ||
-          (f?.trip_pressao
-            ? "Proteção retida — rearme disponível"
-            : "Pressão sem retenção");
-    }
+    $("balanco").textContent = this.foto
+      ? "LT-101 " + this.foto.nivel.toFixed(1) + "% · Referência " + this.foto.setpoint_nivel.toFixed(1)
+        + "% · " + (this.foto.modo_automatico ? "Automático" : "Manual")
+      : "Sem medição válida";
+    $("resumo").textContent = Object.values(this.alarmes)
+      .map(alarme => "P" + alarme.prioridade + " · " + alarme.tag + " · " + alarme.condicao
+        + (alarme.ativa ? " (ativo)" : " (normalizado)") + (alarme.ack ? " · reconhecido" : ""))
+      .join("  |  ");
+    this.atualizarControles();
     if (this.area === "tendencias" && Date.now() >= this.proxima) {
       this.proxima = Date.now() + 2500;
       try {
-        const linhas = (await obter("/planta/medicoes/historico?quantidade=120")) || [];
+        let linhas = (await obter("/planta/medicoes/historico?quantidade=120")) || [];
+        if (!linhas.every(medicaoValida)) throw new Error("Histórico inválido");
+        const minutos = Number($("janela").value);
+        if (minutos && linhas.length) {
+          const limite = Date.parse(linhas.at(-1).instante) - minutos * 60000;
+          linhas = linhas.filter(amostra => Date.parse(amostra.instante) >= limite);
+        }
         $("graficos").innerHTML = tendencias(linhas, this.periodo);
+        $("graficos").dataset.minutos = minutos;
         $("intervalo").textContent = linhas.length
           ? linhas.length +
             " amostras — " +
@@ -235,12 +252,42 @@ export class PainelScada extends Painel {
         $("graficos").replaceChildren();
       }
     }
-    if (this.pedido) await this.feedback();
+    if (this.pedido && !this.pedido.encerrado) await this.feedback();
+  }
+
+  bloqueio(botao) {
+    const foto = this.foto;
+    const alvo = botao.dataset.alvo;
+    if (this.pedido && !this.pedido.encerrado) return "Pedido em andamento";
+    if (!foto || this.estado !== "Boa") return this.estado;
+    if (Date.now() - Date.parse(foto.instante) > 2 * this.periodo) return "Vencida";
+    if (!parent.document.querySelector("[data-tq-point]")) return "Aguardando canal de comando";
+    const bomba = alvo === "bomba_1" || alvo === "bomba_2";
+    if ((bomba || alvo === "valvula_saida") && foto.modo_automatico)
+      return "Atuação manual bloqueada em AUTO";
+    if (bomba && botao.dataset.v === "1" && (foto.trip_pressao || foto.trip_nivel))
+      return "Proteção ativa";
+    if (alvo === "rearme") {
+      if (!foto.trip_pressao) return "Pressão sem retenção";
+      if (foto.pressao_recalque > 5) return "Rearme bloqueado — pressão > 5 bar";
+    }
+    return "";
+  }
+
+  atualizarControles() {
+    for (const botao of $("controles").querySelectorAll("button")) {
+      const motivo = this.bloqueio(botao);
+      botao.disabled = Boolean(motivo);
+      botao.title = motivo;
+      if (botao.dataset.alvo === "rearme")
+        botao.parentElement.querySelector("label").textContent = motivo || "Proteção retida — rearme disponível";
+    }
+    $("consultar").hidden = !this.pedido?.incerto;
   }
 
   solicitar(botao) {
     const alvo = botao.dataset.alvo;
-    if (botao.disabled) return;
+    if (botao.disabled || this.bloqueio(botao)) return;
     const valor = alvo === "setpoint_nivel" ? $("sp").value : botao.dataset.v;
     if (alvo === "setpoint_nivel" && (!valor || !$("sp").reportValidity()))
       return;
@@ -253,6 +300,7 @@ export class PainelScada extends Painel {
     const id = crypto.randomUUID();
     this.pedido = { id, alvo, valor, t: Date.now() };
     guardar("pedido", this.pedido);
+    this.atualizarControles();
     $("retorno").textContent =
       "Pedido em andamento — " + (alvos[alvo] || alvo) + " — " + valor;
     parent.mango.view.setPoint(
@@ -262,29 +310,34 @@ export class PainelScada extends Painel {
     );
   }
 
+  /** Correlaciona o retorno com a intenção original, sem repetir a escrita. */
   async feedback() {
-    const p = this.pedido;
+    const pedido = this.pedido;
     try {
-      const e = await obter("/planta/comandos/intencoes/" + encodeURIComponent(p.id));
-      if (this.pedido.id !== p.id || !e) throw new Error("Intenção ausente");
-      const nome = alvos[e.alvo] || e.alvo;
-      $("retorno").textContent =
-        (rotulos[e.resultado] || "Pedido em andamento") +
-        " — " +
-        nome +
-        " — solicitado " +
-        e.solicitado +
-        (e.confirmado != null ? " — campo " + e.confirmado : "") +
-        " — " +
-        e.descricao;
+      const evento = await obter("/planta/comandos/intencoes/" + encodeURIComponent(pedido.id));
+      if (this.pedido !== pedido) return;
+      if (!evento || evento.intencao !== pedido.id || evento.alvo !== pedido.alvo ||
+          evento.origem !== "scadabr" || evento.solicitado !== Number(pedido.valor) ||
+          !Object.hasOwn(rotulos, evento.resultado))
+        throw new Error("Retorno incompatível");
+      const esperado = evento.alvo === "rearme" ? 0 : evento.solicitado;
+      if (evento.resultado === "confirmado" && evento.confirmado !== esperado)
+        throw new Error("Confirmação divergente");
+      pedido.mensagem = rotulos[evento.resultado] + " — " + alvos[evento.alvo]
+        + " — solicitado " + evento.solicitado
+        + (evento.confirmado != null ? " — campo " + evento.confirmado : "")
+        + " — " + evento.descricao + " · " + hora(evento.instante);
+      pedido.encerrado = evento.resultado !== "pendente";
+      pedido.incerto = evento.resultado === "incerto";
     } catch {
-      if (this.pedido.id !== p.id) return;
-      $("retorno").textContent =
-        (Date.now() - p.t > 3500
-          ? "Resultado incerto — aguardando retorno do campo."
-          : "Pedido em andamento — aguardando confirmação.") +
-        " " +
-        (alvos[p.alvo] || p.alvo);
+      if (this.pedido !== pedido || !pedido.incerto && pedido.encerrado) return;
     }
+    if (!pedido.encerrado && Date.now() - pedido.t > 8000) {
+      pedido.mensagem = "Resultado incerto — consulte o andamento de " + alvos[pedido.alvo];
+      pedido.encerrado = pedido.incerto = true;
+    }
+    if (pedido.mensagem) $("retorno").textContent = pedido.mensagem;
+    guardar("pedido", pedido);
+    this.atualizarControles();
   }
 }

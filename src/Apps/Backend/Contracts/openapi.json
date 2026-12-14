@@ -255,7 +255,21 @@
       "get": {
         "operationId": "ultima",
         "summary": "Última amostra persistida, sem consulta ao campo.",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "origem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scadabr",
+                "streamlit",
+                "operador"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Operação concluída.",
@@ -303,7 +317,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Sem origem, retorna a última medição global persistida. Com origem, informa a última tentativa da estação desde o início do worker. Devolve 204 antes da primeira tentativa e 503 após falha."
       }
     },
     "/planta/medicoes/historico": {

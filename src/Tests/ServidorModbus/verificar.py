@@ -3,6 +3,7 @@
 import json
 import os
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -13,6 +14,7 @@ from pathlib import Path
 from random import Random
 from unittest.mock import patch
 
+import yaml
 from pymodbus.client import ModbusTcpClient
 from pymodbus.pdu import ExceptionResponse
 
@@ -21,11 +23,16 @@ APLICACAO = RAIZ / "src/Apps/ServidorModbus"
 sys.path.insert(0, str(APLICACAO))
 
 from Composition.Composition_Plant import Composition_Plant
-from Domains.LevelPlant.Entities.Entity_Tank import Entity_Tank, integrar
+from Domains.LevelPlant.Entities.Entity_Tank import Entity_Tank
+from Domains.LevelPlant.Tools.Implementations.Tool_AtomicImage import Tool_AtomicImage
 
 
 def porta_livre():
-    """Obtém uma porta efêmera de loopback para o servidor de ensaio."""
+    """Obtém uma porta efêmera de loopback para o servidor de ensaio.
+
+    Returns:
+        Número da porta de loopback reservada temporariamente.
+    """
     with socket.socket() as tomada:
         tomada.bind(("127.0.0.1", 0))
         return tomada.getsockname()[1]
@@ -33,7 +40,18 @@ def porta_livre():
 
 @contextmanager
 def bancada(intervalo="0.20", cenario="normal"):
-    """Inicia o servidor real em subprocesso e entrega a porta efêmera."""
+    """Inicia o servidor real em subprocesso e entrega a porta efêmera.
+
+    Args:
+        intervalo: Segundos reais por período no equipamento de ensaio.
+        cenario: Condição inicial privada do servidor.
+
+    Yields:
+        Porta do servidor pronto para receber requisições.
+
+    Raises:
+        RuntimeError: O serviço da bancada falhou durante o ensaio.
+    """
     porta = porta_livre()
     ambiente = {chave: valor for chave, valor in os.environ.items() if not chave.startswith("TQ_")}
     ambiente.update({
@@ -45,7 +63,7 @@ def bancada(intervalo="0.20", cenario="normal"):
         "PYTHONDONTWRITEBYTECODE": "1",
     })
     processo = subprocess.Popen(
-        [sys.executable, "-B", "-m", "Boundaries.ModbusTcp.server"],
+        [sys.executable, "-B", "main.py"],
         cwd=APLICACAO,
         env=ambiente,
         stdout=subprocess.DEVNULL,
@@ -70,7 +88,14 @@ def bancada(intervalo="0.20", cenario="normal"):
 
 
 def cliente(porta):
-    """Cria um cliente Modbus TCP sem repetição automática."""
+    """Cria um cliente Modbus TCP sem repetição automática.
+
+    Args:
+        porta: Porta TCP local de ensaio.
+
+    Returns:
+        Cliente pymodbus apontado à porta de teste.
+    """
     return ModbusTcpClient("127.0.0.1", port=porta, timeout=1, retries=0)
 
 
@@ -83,7 +108,7 @@ class Equipamento(unittest.TestCase):
         for caso in vetor["casos"]:
             nivel = caso["inicial"]
             for vazao, esperado in zip(caso["vazao_liquida"], caso["esperado"], strict=True):
-                nivel = integrar(nivel, vazao)
+                nivel = Entity_Tank(Random(42)).calcular_proximo_nivel(nivel, vazao, 0)
                 self.assertAlmostEqual(nivel, esperado, delta=vetor["tolerancia_ponto_percentual"])
 
     def test_automacao(self):
@@ -103,20 +128,46 @@ class Equipamento(unittest.TestCase):
                 with self.subTest(atributo=atributo, limiar=limiar, delta=delta):
                     t = Entity_Tank(Random(42), nivel=limiar + delta)
                     setattr(t, atributo, anterior)
-                    t.controle()
+                    t.aplicar_regras_automaticas()
                     self.assertEqual(getattr(t, atributo), esperado)
         for p, esperado in [(4.99, False), (5, False), (5.01, True)]:
             for modo in (True, False):
-                t = Entity_Tank(Random(0), pressao=p, bomba_1=True, bomba_2=True, automatico=modo)
-                t.controle()
+                t = Entity_Tank(Random(0), pressao=p, bomba_1=True, bomba_2=True, modo_automatico=modo)
+                t.aplicar_regras_automaticas()
                 self.assertEqual(t.trip_pressao, esperado)
                 if esperado:
                     self.assertFalse(t.bomba_1 or t.bomba_2)
                     t.pressao = 4
-                    t.controle()
+                    t.aplicar_regras_automaticas()
                     self.assertTrue(t.trip_pressao)
 
-    def test_autonomia_sem_leitura(self):
+    def test_tempo_sob_demanda(self):
+        """Duas estações compartilham o tempo e a escrita não retroage."""
+        instante = 100
+        tanque = Entity_Tank(Random(42), modo_automatico=False, valvula=False)
+        imagem = Tool_AtomicImage(tanque, 1, lambda: instante)
+        instante += 10
+        self.assertEqual(tanque.passos, 0)
+        imagem.write(5, 0, 0xFF00)
+        self.assertEqual((tanque.passos, tanque.nivel), (10, 55))
+        instante += 3
+        with ThreadPoolExecutor(10) as grupo:
+            fotos = list(grupo.map(lambda _: imagem.read(4, 0, 10), range(50)))
+        self.assertEqual(len(set(fotos)), 1)
+        self.assertEqual(tanque.passos, 13)
+        self.assertGreater(tanque.nivel, 55)
+        self.assertEqual(imagem.read(4, 8, 2), fotos[0][8:])
+
+    def test_protecao_e_operacao_manual(self):
+        """Permite parar e fechar a válvula com nível alto, bloqueando partidas."""
+        with bancada("60", "alto") as porta:
+            with cliente(porta) as campo:
+                self.assertFalse(campo.write_coil(10, False, slave=1).isError())
+                self.assertFalse(campo.write_coil(0, False, slave=1).isError())
+                self.assertFalse(campo.write_coil(2, False, slave=1).isError())
+                self.assertEqual(campo.write_coil(0, True, slave=1).exception_code, 6)
+
+    def test_leitura_por_tempo(self):
         """Duas leituras próximas não avançam; após o intervalo a fotografia muda."""
         with bancada("0.25") as porta:
             c = cliente(porta)
@@ -146,15 +197,46 @@ class Equipamento(unittest.TestCase):
                     self.assertFalse(funcao().isError())
                 self.assertEqual(c.read_input_registers(0, count=10, slave=1).registers[8], 600)
                 recusa = c.write_coil(0, True, slave=1)
-                self.assertIsInstance(recusa, ExceptionResponse)
+                self.assertEqual(recusa.exception_code, 6)
+                self.assertEqual(c.read_input_registers(9, count=2, slave=1).exception_code, 2)
+                self.assertEqual(c.write_register(0, 901, slave=1).exception_code, 3)
+                self.assertEqual(c.write_registers(0, [620], slave=1).exception_code, 1)
+                self.assertEqual(c.read_holding_registers(0, count=1, slave=1).registers, [600])
                 self.assertEqual(c.write_coil(10, False, slave=1).isError(), False)
                 self.assertEqual(c.write_coil(0, True, slave=1).isError(), False)
                 self.assertEqual(c.write_coil(0, False, slave=1).isError(), False)
                 self.assertEqual(c.write_register(0, 625, slave=1).isError(), False)
                 self.assertEqual(c.read_holding_registers(0, count=1, slave=1).registers, [625])
-                self.assertEqual(c.write_coil(11, True, slave=1).isError(), False)
+                self.assertTrue(c.write_coil(11, True, slave=1).bits[0])
+                self.assertFalse(c.read_coils(11, count=1, slave=1).bits[0])
             finally:
                 c.close()
+
+    def test_pdu_e_unidade(self):
+        """Compara recusas byte a byte e rejeita unidade fora do mapa."""
+        vetores = json.loads((RAIZ / "src/Tests/Contratos/campo.json").read_text(encoding="utf-8"))
+        casos = [(item["pdu"], item["resposta"]) for item in vetores["consultas"]
+                 if bytes.fromhex(item["resposta"])[0] >= 128]
+        casos.extend([("05 00 0a 00 01", "85 03"), ("04 00 00 00 00", "84 03"),
+                      ("05 00 0b ff 00", "05 00 0b ff 00")])
+        with bancada("60") as porta, socket.create_connection(("127.0.0.1", porta), timeout=2) as canal:
+            with canal.makefile("rb") as leitor:
+                for numero, (pedido, esperado) in enumerate(casos):
+                    canal.sendall(struct.pack(">HHHB", numero, 0, 6, 1) + bytes.fromhex(pedido))
+                    retorno = bytes.fromhex(esperado)
+                    cabecalho = struct.pack(">HHHB", numero, 0, len(retorno) + 1, 1)
+                    self.assertEqual(leitor.read(len(cabecalho + retorno)), cabecalho + retorno)
+                canal.settimeout(0.3)
+                canal.sendall(bytes.fromhex("00 01 00 00 00 06 02 04 00 00 00 0a"))
+                with self.assertRaises(socket.timeout):
+                    canal.recv(1)
+
+    def test_tanque_vazio(self):
+        """Não cria saída de água em tanque vazio com válvula aberta."""
+        tanque = Entity_Tank(Random(42), nivel=0, modo_automatico=False)
+        for _ in range(20):
+            tanque.simular_passo()
+            self.assertEqual((tanque.nivel, tanque.vazao_saida), (0, 0))
 
     def test_rearme_bloqueado_por_pressao(self):
         """Com pressão acima de 5 bar, o rearme é recusado pelo equipamento."""
@@ -168,9 +250,24 @@ class Equipamento(unittest.TestCase):
             finally:
                 c.close()
 
+    def test_configuracao_privada(self):
+        """Impede que o arquivo da planta antecipe o contador de tempo interno."""
+        class Bancada(Composition_Plant):
+            """Instância descartável para o teste de configuração."""
+
+        original = yaml.safe_load((RAIZ / "src/Config/planta.yaml").read_text(encoding="utf-8"))
+        for invalido in (
+            {"tanque": {**original["tanque"], "passos": 100}},
+            {"semente": 0.1},
+            {"segundos_por_passo": True},
+        ):
+            with patch.object(yaml, "safe_load", return_value=original | invalido), self.assertRaises(ValueError):
+                Bancada()
+
     def test_publicacao_da_composicao(self):
         """Falha anterior à montagem permite retry e construção única sob contenção."""
         class ComposicaoEnsaio(Composition_Plant):
+            """Separa a instância da bancada da composição padrão."""
             pass
 
         with patch.object(Composition_Plant, "_instancia", None, create=True):

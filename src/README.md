@@ -3,9 +3,11 @@
 | Pasta | Conteúdo |
 |---|---|
 | `Apps/` | Quatro aplicações com contratos e dependências próprias. |
+| `Config/` | Configurações YAML próprias de cada aplicação. |
+| `Data/` | Histórico SQLite local do backend e instruções de recuperação. |
 | `Docs/` | Arquitetura, operação, aceite, perfil de tradução e ADR. |
 | `Tests/` | Verificadores de contratos, aplicações, integração e entrega. |
-| `Scripts/` | Inicialização, exportação e empacotamento. |
+| `Scripts/` | Inicialização, importação e exportação. |
 | `Docker/` | Compose e Dockerfiles centralizados. |
 | `.dockerignore` | Filtros do contexto de build `src/`. |
 

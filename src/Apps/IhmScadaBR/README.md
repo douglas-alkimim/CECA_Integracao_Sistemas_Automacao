@@ -6,6 +6,7 @@ O ScadaBR 1.2 continua sendo o runtime Java de terceiro. O TQ-100 não possui Ja
 
 | Entrada | Responsabilidade |
 |---|---|
+| `main.js` | Módulo de entrada do painel, chama `iniciar()` na interface do navegador. |
 | `Config/projeto.json` | Fontes, 13 pontos, detectores de alarme, vistas, publicador e lista de leitura nativos. |
 | `Boundaries/Browser/` | Painel HTML/CSS, boundary JavaScript e recursos do sinótico. |
 | `Composition/Composition_Operation.js` | Monta o grafo de apresentação do navegador. |
@@ -24,6 +25,6 @@ O Compose principal usa `src/Docker/ScadaBrHmi.Dockerfile`. O alvo `importador` 
 | `BACKEND_URL` | `http://backend:8000` | Origem interna usada pela fonte e pelo publicador HTTP. |
 | `SCADABR_PERIODO` | `5` | Período da fonte HTTP, em segundos. |
 
-O painel não exibe UUID, IDs de amostra, `alvo`, `origem` ou `intencao`. Os comandos mostram rótulos como “Bomba P-101”; o retorno usa “Pedido em andamento”, “Confirmado”, “Recusado” ou “Resultado incerto”. Os alarmes mostram prioridade, tag, condição, valor atual, limite, horário e ação recomendada. O reconhecimento remove o alarme da lista; a condição fica suprimida até normalizar e uma reincidência posterior volta como pendente.
+O painel não exibe UUID, `alvo`, `origem` ou `intencao`. Os comandos mostram rótulos como “Bomba P-101”; o retorno usa “Pedido em andamento”, “Confirmado”, “Recusado” ou “Resultado incerto”. Os alarmes mostram prioridade, tag, condição, último valor válido, limite, horário e ação recomendada. O reconhecimento mantém um alarme ativo visível. Um alarme normalizado sem reconhecimento permanece pendente. O painel consulta a própria fonte via DWR e lê `/ultima?origem=scadabr`.
 
 A página inicial abre a vista de supervisão. As vistas nativas de fonte e eventos continuam disponíveis para diagnóstico. A instalação usa uma base nova ou uma exportação nativa; a restauração usa `PROJECT_FILE` apontado ao JSON exportado e um volume novo.

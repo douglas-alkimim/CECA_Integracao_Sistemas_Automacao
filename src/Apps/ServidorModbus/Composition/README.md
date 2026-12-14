@@ -1,3 +1,3 @@
-# Construção da planta
+# Construção do equipamento
 
-`Composition_Plant.py` publica `Entity_Tank`, `Tool_AtomicImage`, `UseCase_OperateField`, `UseCase_AdvancePlant` e o relógio autônomo. A falha de configuração não publica instância parcial.
+`Composition_Plant.py` carrega o perfil privado da planta e monta o tanque e a memória sob trava. Publica somente `UseCase_OperateField` após construção válida.

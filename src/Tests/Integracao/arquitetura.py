@@ -6,7 +6,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
@@ -61,6 +60,12 @@ def restricoes(app, caminho, arvore, modulos):
     violacoes = set()
     for nome in dependencias:
         componentes = nome.split(".")
+        if "Boundaries" in partes and componentes[0] == "main":
+            violacoes.add("BND-ENTRADA")
+        if caminho == "main.py" and componentes[0] in {
+            "Composition", "Domains", "Exceptions", "sqlite3", "pymodbus"
+        }:
+            violacoes.add("MAIN-01")
         if componentes[0] in TODOS or (componentes[0] == "Apps" and len(componentes) > 1):
             violacoes.add("APP-01")
         if nome not in modulos[app] and any(nome in modulos[outra] for outra in PYTHON if outra != app):
@@ -97,12 +102,23 @@ def restricoes(app, caminho, arvore, modulos):
 
 
 def verificar_ciclos(grafo):
-    """Obtém ordem topológica dos nós e falha com o ciclo encontrado."""
+    """Obtém ordem topológica dos nós e falha com o ciclo encontrado.
+
+    Args:
+        grafo: Relação entre módulos e suas dependências.
+
+    Returns:
+        Sequência de módulos em ordem topológica.
+    """
     return tuple(TopologicalSorter(grafo).static_order())
 
 
 def implementar_python():
-    """Lê fontes próprios, compila ASTs em memória e forma o grafo de imports."""
+    """Lê fontes próprios, compila ASTs em memória e forma o grafo de imports.
+
+    Returns:
+        Árvores sintáticas e índice de módulos por aplicação.
+    """
     fontes = {}
     modulos = {}
     for app in PYTHON:
@@ -116,6 +132,48 @@ def implementar_python():
 
 class Auditoria(unittest.TestCase):
     """Verificações complementares à inspeção das chamadas e do ciclo de vida."""
+
+    def test_limites_do_equipamento(self):
+        """Impede que consumidores controlem o tempo ou consultem a planta privada."""
+        for app in ("Backend", "IhmStreamlit", "IhmScadaBR"):
+            for arquivo in (APPS / app).rglob("*"):
+                if arquivo.suffix not in {".py", ".js", ".html", ".json"}:
+                    continue
+                with self.subTest(arquivo=arquivo):
+                    fonte = arquivo.read_text(encoding="utf-8")
+                    self.assertNotRegex(fonte, r"TQ_(CENARIO|SIM_INTERVAL|SEMENTE)|planta\.yaml|simular_passo|Entity_Tank")
+                    if app != "Backend":
+                        self.assertNotRegex(fonte, r"pymodbus|sqlite3|map\.v2\.json")
+        fontes, _ = implementar_python()
+        for app, arquivos in fontes.items():
+            for caminho, modulo in arquivos.items():
+                if caminho.name.startswith("Tool_"):
+                    classes = [no.name for no in modulo.body if isinstance(no, ast.ClassDef)]
+                    self.assertEqual(classes, [caminho.stem], (app, caminho))
+                    self.assertFalse(any(isinstance(no, ast.FunctionDef) for no in modulo.body))
+
+    def test_entradas_das_aplicacoes(self):
+        """Confere ativação explícita e importação passiva das interfaces Python."""
+        for app in PYTHON:
+            with self.subTest(app=app):
+                raiz = APPS / app
+                codigo = (raiz / "main.py").read_text(encoding="utf-8")
+                self.assertTrue(any(nome.startswith("Boundaries.") for nome in imports(ast.parse(codigo))))
+                # Uma importação isolada não pode iniciar uma coleta nem abrir o servidor.
+                programa = """
+import importlib
+import sys
+from contextlib import ExitStack
+from pathlib import Path
+from unittest.mock import patch
+with ExitStack() as pilha:
+    for chamada in ("socket.socket.bind", "socket.socket.connect", "sqlite3.connect", "asyncio.run"):
+        pilha.enter_context(patch(chamada, side_effect=AssertionError(chamada)))
+    for arquivo in Path("Boundaries").rglob("*.py"):
+        importlib.import_module(".".join(arquivo.with_suffix("").parts))
+    assert "main" not in sys.modules
+"""
+                subprocess.run([sys.executable, "-B", "-c", programa], cwd=raiz, timeout=25, check=True)
 
     def test_grafo_e_restricoes_python(self):
         """Inclui imports dentro de helpers e vínculos de tipo no grafo."""
@@ -169,6 +227,12 @@ class Auditoria(unittest.TestCase):
                 self.assertRegex(fonte, r"class\s+PainelScada\s+extends\s+Painel\b")
         self.assertTrue(set().union(*grafo_js.values()) <= grafo_js.keys())
         verificar_ciclos(grafo_js)
+        entrada = Path("main.js")
+        interface = Path("Boundaries/Browser/boundary.js")
+        self.assertEqual(grafo_js[entrada], {interface})
+        self.assertFalse(any(entrada in deps for deps in grafo_js.values()))
+        html = (raiz / "Boundaries/Browser/painel.html").read_text(encoding="utf-8")
+        self.assertIn('type="module" src="../../main.js"', html)
         self.assertFalse(list(raiz.rglob("*.java")))
         self.assertFalse(list(raiz.rglob("*.jsp")))
 
@@ -176,6 +240,8 @@ class Auditoria(unittest.TestCase):
         """Rejeita regressões inseridas só em strings, sem tocar no código entregue."""
         _, modulos = implementar_python()
         casos = [
+            ("main.py", "import sqlite3", "MAIN-01"),
+            ("Boundaries/a.py", "from main import app", "BND-ENTRADA"),
             ("UseCases/a.py", "def agir(self) -> list[int]: return [i for i in [1]]", "UC-02"),
             ("UseCases/a.py", "def agir(self) -> list[int]: return list(map(str, [1]))", "UC-02"),
             ("UseCases/a.py", "from Domains.Supervision.Tools.Implementations.Tool_PymodbusClient import Tool_PymodbusClient", "UC-01"),
@@ -235,6 +301,8 @@ with tempfile.TemporaryDirectory() as pasta:
         """Usa a composição real em um contexto ES sem DOM ou comunicação de rede."""
         programa = """
 import {Composition_Operation} from './Composition/Composition_Operation.js';
+import {iniciar} from './Boundaries/Browser/boundary.js';
+if (typeof iniciar !== 'function') throw new Error('Boundary sem entrada pública');
 globalThis.sessionStorage = {getItem: () => '{invalido'};
 globalThis.location = {search: '', hash: ''};
 let falhou = false;
@@ -248,6 +316,39 @@ if (new Set(identidades).size !== 1 || typeof identidades[0].abrir.executar !== 
         subprocess.run([shutil.which("node"), "--input-type=module", "-e", programa],
                        cwd=APPS / "IhmScadaBR", check=True)
 
+    @unittest.skipUnless(shutil.which("node"), "Validação do painel requer Node.js com módulos ES.")
+    def test_projecao_scadabr(self):
+        """Confere qualidade, último valor e ciclo de reconhecimento sem enviar comandos."""
+        programa = """
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {medicaoValida} from './Domains/Operation/Tools/Implementations/PainelScada.js';
+import {projetar, lista} from './Domains/Operation/Tools/Implementations/alarmes.js';
+const foto = JSON.parse(readFileSync('../../Tests/Contratos/rest.json', 'utf8')).aquisicao;
+assert(medicaoValida(foto));
+for (const falha of [{nivel: 101}, {qualidade: 'ruim'}, {modo_automatico: 0.5},
+                     {trip_pressao: 2}, {instante: 'invalido'}, {vazao_entrada: null}]) {
+  assert(!medicaoValida({...foto, ...falha}));
+}
+const alarmes = {};
+const alto = {...foto, nivel: 92};
+projetar(alarmes, 'Boa', alto);
+projetar(alarmes, 'Falha', foto);
+assert(alarmes.nivel_alto.ativa && alarmes.comunicacao.ativa);
+projetar(alarmes, 'Boa', foto);
+assert(!alarmes.nivel_alto.ativa && !alarmes.nivel_alto.ack);
+assert.equal(alarmes.nivel_alto.valor, '50.0%');
+projetar(alarmes, 'Boa', alto);
+alarmes.nivel_alto.ack = true;
+assert.match(lista(alarmes), /Ativo · reconhecido/);
+projetar(alarmes, 'Boa', foto);
+assert(!alarmes.nivel_alto);
+projetar(alarmes, 'Boa', alto);
+assert(alarmes.nivel_alto.ativa && !alarmes.nivel_alto.ack);
+"""
+        subprocess.run([shutil.which("node"), "--input-type=module", "-e", programa],
+                       cwd=APPS / "IhmScadaBR", check=True)
+
     def test_workers_streamlit_por_sessao(self):
         """Observa duas sessões com chamadas pendentes, uma falha isolada e fim das threads."""
         programa = """
@@ -256,7 +357,7 @@ from threading import Event, current_thread
 from types import SimpleNamespace
 from Boundaries.Browser.coleta import agendar, recolher
 from Boundaries.Browser.estado import Session
-from Domains.Operation.DTOs.DTO_Unavailable import DTO_Unavailable
+from Exceptions.Exception_Unavailable import Exception_Unavailable
 class Operacao:
     def __init__(self, id_amostra, falhar):
         self.id = id_amostra
@@ -270,7 +371,7 @@ class Operacao:
         if not self.liberar.wait(3):
             raise AssertionError('O render não liberou a bancada')
         if self.falhar:
-            raise DTO_Unavailable('Tempo de leitura excedido')
+            raise Exception_Unavailable('Tempo de leitura excedido')
         return SimpleNamespace(id=self.id, instante=datetime.now(timezone.utc))
 a, b = Session(), Session()
 op_a, op_b = Operacao(40, True), Operacao(41, False)

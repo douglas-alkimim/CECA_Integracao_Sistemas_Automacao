@@ -1,3 +1,3 @@
-# Boundary Modbus TCP
+# Transporte Modbus TCP
 
-`server.py` inicia `Composition_Plant`, o relógio autônomo e o `ModbusTcpServer`. Os blocos de coils, entradas discretas e registradores consultam `UseCase_OperateField` sem evoluir a planta.
+`server.py` inicia o listener pymodbus. O adaptador `Pedido` conserva a palavra original de FC05, encaminha FC01–06 ao caso público e responde com eco ou exceção do mapa.

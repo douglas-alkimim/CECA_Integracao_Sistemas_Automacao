@@ -1,5 +1,8 @@
 """Indicadores escalares e tendências vetoriais para apresentação de processo."""
 from html import escape
+from zoneinfo import ZoneInfo
+
+FUSO = ZoneInfo("America/Sao_Paulo")
 
 
 TAGS = (
@@ -72,12 +75,13 @@ def indicador(tag, medicao):
     return f'<div class="tq-card" data-indicador="{chave}"><small>{sigla} · {nome}</small><b>{texto}</b><svg viewBox="0 0 196 28" role="img" aria-label="{sigla}, {texto}">{grafico}</svg><small>{escala}</small></div>'
 
 
-def tendencia(tag, serie, lacunas):
+def tendencia(tag, serie, lacunas, periodo=5):
     """Desenha a série pelo tempo real, com patamares, amostras e lacunas.
 
     Args:
         tag: Metadados visuais da grandeza.
         serie: Medições na ordem de aquisição.
+        periodo: Cadência em segundos para detectar intervalos sem dados.
         lacunas: Intervalos de comunicação perdida observados nesta sessão.
 
     Returns:
@@ -95,32 +99,32 @@ def tendencia(tag, serie, lacunas):
         x = 65 + 248 * (amostra.instante - primeira).total_seconds() / duracao
         valor = getattr(amostra, chave)
         y = 85 - 60 * (valor - minimo) / (maximo - minimo)
-        salto = anterior is None or any(anterior < fim and amostra.instante >= fim and anterior <= inicio for inicio, fim in lacunas)
+        salto = anterior is None or (amostra.instante - anterior).total_seconds() > 2 * periodo or any(anterior < fim and amostra.instante >= fim and anterior <= inicio for inicio, fim in lacunas)
         if salto:
             comando += f"M{x:.2f} {y:.2f}"
         else:
             comando += f"H{x:.2f}V{y:.2f}" if patamar else f"L{x:.2f} {y:.2f}"
-        rotulo = escape(f"{amostra.instante.isoformat()} · {legenda(chave, valor, unidade)}")
+        rotulo = escape(f"{amostra.instante.astimezone(FUSO).isoformat()} · {legenda(chave, valor, unidade)}")
         pontos.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="#344f60"><title>{rotulo}</title></circle>')
         anterior = amostra.instante
     ybaixo, yalto = ESTADOS[chave] if discreta else (str(minimo), str(maximo))
     eixo = f'<path d="M65 22v63h250" fill="none" stroke="#a7b4b8"/><text x="58" y="28" text-anchor="end">{yalto}</text><text x="58" y="89" text-anchor="end">{ybaixo}</text>'
-    horas = f'<text x="65" y="108">{primeira:%H:%M:%S}</text><text x="314" y="108" text-anchor="end">{ultima:%H:%M:%S}</text>'
+    horas = f'<text x="65" y="108">{primeira.astimezone(FUSO):%H:%M:%S}</text><text x="314" y="108" text-anchor="end">{ultima.astimezone(FUSO):%H:%M:%S}</text>'
     return (f'<div class="tq-card" data-tendencia="{chave}"><small>{sigla} · {nome}</small><b>{legenda(chave, getattr(serie[-1], chave), unidade)}</b>'
             f'<svg viewBox="0 0 330 115" role="img" aria-label="{sigla}, tendência, {len(serie)} amostras">{eixo}{horas}'
             f'<path d="{comando}" fill="none" stroke="#344f60" stroke-width="2"/>{"".join(pontos)}</svg></div>')
 
 
-def grade(cartoes, historico=False):
+def grade(cartoes, historico=False, minutos=0):
     """Distribui cartões conforme a largura disponível no dispositivo.
 
     Args:
         cartoes: Fragmentos HTML de indicadores ou tendências na ordem da tela.
         historico: Indica que os cartões representam tendências da série.
+        minutos: Janela da tendência ou zero para exibir todas as amostras recebidas.
 
     Returns:
         HTML dos cartões na grade da vista escolhida.
     """
     classe = "tq-grade tq-tendencias" if historico else "tq-grade"
-    return f'<div class="{classe}">' + "".join(cartoes) + "</div>"
-
+    return f'<div class="{classe}" data-minutos="{minutos}">' + "".join(cartoes) + "</div>"

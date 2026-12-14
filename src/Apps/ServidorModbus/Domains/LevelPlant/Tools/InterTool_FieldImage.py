@@ -1,4 +1,4 @@
-"""Interface de leitura, escrita e avanço da imagem de campo."""
+"""Interface de leitura e escrita da imagem de campo."""
 
 from abc import ABC, abstractmethod
 
@@ -8,7 +8,7 @@ class InterTool_FieldImage(ABC):
 
     @abstractmethod
     def read(self, funcao: int, endereco: int, quantidade: int) -> tuple[int, ...]:
-        """Lê bits ou palavras sem alterar o estado físico.
+        """Lê bits ou palavras da fotografia atualizada.
 
         Args:
             funcao: Código da função de leitura Modbus.
@@ -38,19 +38,3 @@ class InterTool_FieldImage(ABC):
             Exception_FieldError: Endereço, valor ou estado incompatível.
             Exception_RejectedRequest: O modo ou uma proteção recusou o comando.
         """
-
-    @abstractmethod
-    def pode_escrever(self, funcao: int, endereco: int) -> bool:
-        """Informa se uma escrita passaria pelas guardas operacionais.
-
-        Args:
-            funcao: Código da função de escrita Modbus.
-            endereco: Endereço relativo a zero.
-
-        Returns:
-            Verdadeiro quando a escrita pode ser tentada.
-        """
-
-    @abstractmethod
-    def advance(self) -> None:
-        """Avança a planta em um intervalo de cinco minutos simulados."""

@@ -11,15 +11,17 @@ from Domains.Operation.Tools.InterTool_Portal import InterTool_Portal
 class UseCase_OperateSupervision:
     """Expõe o ciclo de aquisição, a consulta e a atuação pela supervisão."""
 
-    def __init__(self, portal: InterTool_Portal, alarmes: InterTool_AlarmEvaluation):
+    def __init__(self, portal: InterTool_Portal, alarmes: InterTool_AlarmEvaluation, periodo: int = 5):
         """Injeta as capacidades do grafo sem criar recursos de rede.
 
         Args:
             portal: Interface privada de aquisição, histórico e comando.
+            periodo: Cadência inicial em segundos.
             alarmes: Ferramenta que transforma dados em ocorrências da sessão.
         """
         self._portal = portal
         self._alarmes = alarmes
+        self.periodo_inicial = periodo
 
     def adquirir(self) -> DTO_Measurement:
         """Solicita a fotografia correspondente a um vencimento da agenda.
@@ -28,7 +30,7 @@ class UseCase_OperateSupervision:
             Fotografia persistida e validada.
 
         Raises:
-            DTO_Unavailable: A aquisição falhou ou a resposta era incompleta.
+            Exception_Unavailable: A aquisição falhou ou a resposta era incompleta.
         """
         return self._portal.adquirir()
 
@@ -40,7 +42,7 @@ class UseCase_OperateSupervision:
             consulta bem-sucedida sem registros.
 
         Raises:
-            DTO_Unavailable: A consulta de histórico falhou.
+            Exception_Unavailable: A consulta de histórico falhou.
         """
         return self._portal.historico()
 
@@ -65,7 +67,7 @@ class UseCase_OperateSupervision:
             Última situação auditada para a própria intenção.
 
         Raises:
-            DTO_Unavailable: A intenção ainda não está acessível pela API.
+            Exception_Unavailable: A intenção ainda não está acessível pela API.
         """
         return self._portal.consultar(pedido)
  

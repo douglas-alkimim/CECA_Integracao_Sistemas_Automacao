@@ -1,3 +1,3 @@
-# Interface HTTP
+# Interfaces do backend
 
-`Http/app.py` publica as rotas FastAPI do contrato v2, valida parâmetros, converte o formulário do ScadaBR e encaminha ações aos casos públicos da composition. O ciclo de vida da aplicação inicializa a persistência e libera suas conexões.
+[Http/](Http/README.md) organiza as rotas REST, as entradas JSON e de formulário e as respostas da supervisão. O [inicializador](../main.py) registra os roteadores no FastAPI.

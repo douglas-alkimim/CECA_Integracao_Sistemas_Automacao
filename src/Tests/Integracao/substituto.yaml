@@ -1,7 +1,16 @@
 services:
+  # O Compose substitui a montagem pelo destino. Nenhum ensaio usa o banco de operação.
+  backend:
+    volumes:
+      - type: bind
+        source: ../../.operacao/${COMPOSE_PROJECT_NAME}/Data
+        target: /Data
   alternativo:
-    image: python:3.12.13-slim@sha256:229a2c5bfa27522db7815ea81f9bed70af17ccb9de9fc7ad142b1877b5830d36
+    build:
+      context: ..
+      dockerfile: Docker/ModbusServer.Dockerfile
+      target: dependencias
     command: ["python", "-B", "/ensaio/equipamento.py"]
     volumes:
       - ../Tests/Backend/equipamento.py:/ensaio/equipamento.py:ro
-    networks: [campo]
+    networks: [backend_campo]

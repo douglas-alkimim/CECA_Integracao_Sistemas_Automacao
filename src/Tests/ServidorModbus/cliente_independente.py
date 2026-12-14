@@ -24,7 +24,7 @@ def verificar(host: str, porta: int) -> None:
         assert cliente.read_holding_registers(0, count=1, slave=1).registers == [palavras.registers[8]]
         mascara = palavras.registers[9]
         assert cliente.read_discrete_inputs(0, count=5, slave=1).bits[:5] == [
-            bool(mascara & (1 << i)) for i in (0, 1, 2, 3, 4)
+            bool(mascara & (1 << i)) for i in (0, 1, 2, 4, 5)
         ]
         assert cliente.read_coils(10, count=2, slave=1).bits[:2] == [bool(mascara & 8), False]
         print("FC01/02/03/04 validadas por pymodbus.", "IR =", palavras.registers)

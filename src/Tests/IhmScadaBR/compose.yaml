@@ -7,16 +7,16 @@ services:
     ports: ["127.0.0.1:19202:8000"]
   scadabr:
     build: {context: ../.., dockerfile: Docker/ScadaBrHmi.Dockerfile, target: supervisor}
-    image: tq100-w002/scadabr:1.2
+    image: tq100-ensaio-scada/supervisor:1.2
     environment: {BACKEND_URL: "http://backend:8000"}
     ports: ["127.0.0.1:19200:8080"]
   restaurado:
-    image: tq100-w002/scadabr:1.2
+    image: tq100-ensaio-scada/supervisor:1.2
     environment: {BACKEND_URL: "http://backend:8000"}
     ports: ["127.0.0.1:19201:8080"]
   instalador:
     build: {context: ../.., dockerfile: Docker/ScadaBrHmi.Dockerfile, target: importador}
-    image: tq100-w002/instalador:1
+    image: tq100-ensaio-scada/instalador:1
     profiles: ["ferramentas"]
     environment:
       SCADABR_URL: http://scadabr:8080/ScadaBR
@@ -24,4 +24,4 @@ services:
       BACKEND_URL: http://backend:8000
       TQ_API_URL: http://127.0.0.1:19202
       EXPORT_FILE: /provas/exportacao.json
-    volumes: ["../../../dist/verificacao/aceite/scadabr:/provas"]
+    volumes: ["../../../dist/verificacao/aceite/revisao/scadabr:/provas"]

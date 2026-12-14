@@ -3,9 +3,10 @@
 import argparse
 import json
 import os
+import sqlite3
 import subprocess
 import sys
-import time
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -18,13 +19,30 @@ COMPOSE = ["docker", "compose", "-f", "src/Docker/compose.yaml", "-f", "src/Test
 
 
 def executar(args, ambiente=None):
-    """Executa um subcomando e verifica o código de saída."""
+    """Executa um subcomando e verifica o código de saída.
+
+    Args:
+        args: Comando e argumentos separados.
+        ambiente: Ambiente opcional do processo filho.
+
+    Returns:
+        Saída textual do processo sem espaços externos.
+    """
     return subprocess.run(args, cwd=RAIZ, env=ambiente, text=True, encoding="utf-8",
                           errors="replace", capture_output=True, check=True, timeout=160).stdout.strip()
 
 
 def http(rota, dados=None, chave=None):
-    """Consulta a API ou envia uma única intenção identificada."""
+    """Consulta a API ou envia uma única intenção identificada.
+
+    Args:
+        rota: Caminho da operação REST.
+        dados: Conteúdo serializável em JSON.
+        chave: UUID da intenção ou None para gerar um identificador.
+
+    Returns:
+        Resposta JSON da API ou None para corpo vazio.
+    """
     headers = {"Content-Type": "application/json"}
     if chave:
         headers.update({"X-Intencao": chave, "X-Origem": "operador"})
@@ -35,12 +53,25 @@ def http(rota, dados=None, chave=None):
 
 
 def interno(servico, *args):
-    """Executa um observador de bancada no contêiner indicado."""
+    """Executa um observador de bancada no contêiner indicado.
+
+    Args:
+        servico: Nome do serviço no projeto Compose isolado.
+        *args: Argumentos posicionais recebidos pela operação.
+
+    Returns:
+        Saída do observador dentro do contêiner.
+    """
     return executar([*COMPOSE, "exec", "-T", servico, *args])
 
 
 def salvar(nome, resultado):
-    """Escreve evidência somente depois de todas as asserções da fase."""
+    """Escreve evidência somente depois de todas as asserções da fase.
+
+    Args:
+        nome: Nome da evidência sem extensão.
+        resultado: Dados das verificações aprovadas.
+    """
     OUT.mkdir(parents=True, exist_ok=True)
     resultado["utc"] = datetime.now(timezone.utc).isoformat()
     (OUT / nome).write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -55,16 +86,20 @@ def isolamento():
         servicos[nome] = {
             "imagem": detalhe["Image"], "prontidao": detalhe["State"]["Health"]["Status"],
             "redes": {r: d["IPAddress"] for r, d in detalhe["NetworkSettings"]["Networks"].items()},
-            "montagens": [{"destino": m["Destination"], "gravavel": m["RW"]} for m in detalhe["Mounts"]],
+            "montagens": [{"tipo": m["Type"], "destino": m["Destination"], "gravavel": m["RW"]}
+                          for m in detalhe["Mounts"]],
             "portas": detalhe["NetworkSettings"]["Ports"],
         }
     campo, web, api = (set(servicos[n]["redes"]) for n in ("campo", "streamlit", "backend"))
-    assert not campo & web and api == campo | web and web == set(servicos["scadabr"]["redes"])
+    scada_rede = set(servicos["scadabr"]["redes"])
+    assert not campo & (web | scada_rede) and not web & scada_rede
+    assert api == campo | web | scada_rede and len(api) == 3
     ip = next(iter(servicos["campo"]["redes"].values()))
     assert all(s["prontidao"] == "healthy" for s in servicos.values())
     assert all(not binding for binding in servicos["campo"]["portas"].values())
-    for nome in ("streamlit", "scadabr"):
-        assert not any(m["destino"] == "/dados" for m in servicos[nome]["montagens"])
+    assert {"tipo": "bind", "destino": "/Data", "gravavel": True} in servicos["backend"]["montagens"]
+    for nome in ("streamlit", "scadabr", "campo"):
+        assert not any(m["destino"] == "/Data" for m in servicos[nome]["montagens"])
     assert all(not any(m["destino"].startswith("/origem") for m in s["montagens"])
                for s in servicos.values())
     # Um único destino conhecido e a porta da própria bancada. A prova por IP
@@ -81,25 +116,33 @@ def isolamento():
 
 
 def tabela():
-    """Lê passivamente contagem e fronteiras de ID por SQL independente."""
-    consulta = "import sqlite3,json; c=sqlite3.connect('file:/dados/planta_nivel.db?mode=ro',uri=True);print(json.dumps(c.execute('select count(*),min(id),max(id) from medicoes').fetchone()))"
+    """Lê passivamente contagem e fronteiras de ID por SQL independente.
+
+    Returns:
+        Quantidade de registros e IDs mínimo e máximo.
+    """
+    consulta = "import sqlite3,json; c=sqlite3.connect('file:/Data/database.db?mode=ro',uri=True);print(json.dumps(c.execute('select count(*),min(id),max(id) from medicoes').fetchone()))"
     return json.loads(interno("backend", "python", "-c", consulta))
 
 
 def dados():
-    """Qualifica persistência, reinício e substituição real por configuração."""
+    """Confere o SQLite local, a recriação do backend e a troca de equipamento."""
+    arquivo = RAIZ / ".operacao" / os.environ["COMPOSE_PROJECT_NAME"] / "Data/database.db"
+    assert arquivo.is_file(), "Inicie a bancada de teste pelo script start com seu projeto isolado."
     atuais = http("/planta/medicoes/historico?quantidade=5000")
     assert atuais and all("hora_simulada" not in linha for linha in atuais)
     linha = http("/planta/medicoes/atual?origem=operador")
     antes = tabela()
-    executar([*COMPOSE, "restart", "backend"])
-    for _ in range(60):
-        try:
-            if http("/saude")["estado"] == "pronto":
-                break
-        except OSError:
-            pass
-        time.sleep(0.5)
+    # Ler pelo host com o escritor parado evita disputar bloqueios entre Windows e Linux.
+    executar([*COMPOSE, "stop", "backend"])
+    try:
+        with closing(sqlite3.connect(arquivo.as_uri() + "?mode=ro", uri=True)) as banco:
+            banco.row_factory = sqlite3.Row
+            assert banco.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            local = banco.execute("SELECT * FROM medicoes WHERE id = ?", (linha["id"],)).fetchone()
+            assert local and dict(local) == linha
+    finally:
+        executar([*COMPOSE, "up", "-d", "--no-deps", "--force-recreate", "--wait", "backend"])
     apos = tabela()
     assert apos[0] >= antes[0]
     historico = http("/planta/medicoes/historico?quantidade=5000")
@@ -120,6 +163,7 @@ def dados():
     recuperada = http("/planta/medicoes/atual?origem=operador")
     assert recuperada["id"] > alt["id"]
     salvar("dados-e-reinicio.json", {"medicoes_antes":antes[0],"amostra_preservada":linha,
+        "arquivo_externo": arquivo.relative_to(RAIZ).as_posix(), "integridade": "ok",
         "sqlite_antes":antes,"sqlite_apos":apos,"equipamento_alternativo":alt,
         "comando_alternativo":retorno,"equipamento_restaurado":recuperada})
 
@@ -128,6 +172,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fase", choices=("isolamento","dados"))
     args = parser.parse_args()
-    if os.environ.get("COMPOSE_PROJECT_NAME") != "tq100-w003":
-        sys.exit("Use a bancada isolada COMPOSE_PROJECT_NAME=tq100-w003.")
+    if not os.environ.get("COMPOSE_PROJECT_NAME", "").startswith(("tq100-w003", "tq100-ensaio-", "tq100-aud")):
+        sys.exit("Use um projeto de ensaio com prefixo tq100-ensaio-, tq100-aud ou tq100-w003.")
     (isolamento if args.fase == "isolamento" else dados)()

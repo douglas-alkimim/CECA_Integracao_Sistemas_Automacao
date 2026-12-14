@@ -13,6 +13,7 @@ class Bancada:
     """Estado privado de ensaio, separado dos contratos da aplicação real."""
 
     def __init__(self):
+        """Carrega medições de referência e limpa o registro de chamadas."""
         dados = json.loads(FIXTURES.read_text(encoding="utf-8"))
         self.dados = {r["id"]: r for r in dados["amostras"] + [a["medicao"] for a in dados["alarmes"]]}
         self.atual = 703
@@ -25,7 +26,15 @@ class Bancada:
         self.trava = RLock()
 
     def medicao(self, ident, segundos=0):
-        """Atualiza apenas o relógio dos vetores para testar a idade real."""
+        """Atualiza apenas o relógio dos vetores para testar a idade real.
+
+        Args:
+            ident: Identificador do vetor de referência.
+            segundos: Idade a atribuir à amostra em segundos.
+
+        Returns:
+            Cópia do vetor com data, hora e idade ajustadas.
+        """
         m = self.dados[ident].copy()
         if ident == self.atual:
             m.update(self.ajustes)
@@ -34,18 +43,46 @@ class Bancada:
         return m
 
     def registrar(self, rota, metodo, **meta):
+        """Anexa ao registro uma operação recebida pelo substituto.
+
+        Args:
+            rota: Caminho da operação REST.
+            metodo: Método HTTP recebido.
+            **meta: Informações adicionais para correlação.
+        """
         self.chamadas.append(dict(instante=datetime.now(timezone.utc).isoformat(), rota=rota, metodo=metodo, **meta))
 
 
 def servidor(bancada, porta):
-    """Escuta em loopback com endereços de instrumentação restritos ao ensaio."""
+    """Escuta em loopback com endereços de instrumentação restritos ao ensaio.
+
+    Args:
+        bancada: Estado compartilhado do substituto REST.
+        porta: Porta TCP local de ensaio.
+
+    Returns:
+        Servidor HTTP local, ainda sem iniciar o laço de atendimento.
+    """
     b = bancada
 
     class Handler(BaseHTTPRequestHandler):
+        """Atende as rotas de teste de uma sessão Streamlit."""
         def log_message(self, fmt, *args):
+            """Suprime o log HTTP padrão para preservar a saída do ensaio.
+
+            Args:
+                fmt: Formato de registro fornecido pelo servidor HTTP.
+                *args: Argumentos posicionais recebidos pela operação.
+            """
             pass
 
         def resposta(self, codigo, body):
+            """Envia código e corpo JSON ao cliente HTTP.
+
+            Args:
+                codigo: Código de estado HTTP.
+                body: Objeto a serializar no corpo da resposta.
+            """
             payload = json.dumps(body, ensure_ascii=False).encode()
             self.send_response(codigo)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -54,6 +91,11 @@ def servidor(bancada, porta):
             self.wfile.write(payload)
 
         def do_GET(self):
+            """Responde a uma aquisição, histórico ou consulta de pedido.
+
+            Returns:
+                Resultado do envio da resposta HTTP.
+            """
             rota = urlsplit(self.path).path
             # Atraso só no caminho da aquisição; histórico continua responsivo.
             if rota == "/planta/medicoes/atual" and b.erro == "atual_lenta":
@@ -76,6 +118,11 @@ def servidor(bancada, porta):
                 self.resposta(404, {})
 
         def do_POST(self):
+            """Recebe uma intenção e aplica a falha escolhida na bancada.
+
+            Returns:
+                Resultado do envio da resposta ao publicador.
+            """
             import time
             rota = urlsplit(self.path).path
             corpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
@@ -111,4 +158,3 @@ def servidor(bancada, porta):
                 self.resposta(200,evento)
 
     return ThreadingHTTPServer(("127.0.0.1", porta), Handler)
-

@@ -18,7 +18,7 @@ Para usar Chromium previamente instalado, passar `--chromium CAMINHO_ABSOLUTO_DO
 
 ## Verificações em navegador
 
-O navegador cruza valores, tags, pontos amostrados e tipo de gráfico com as medições 701–703. A primeira sessão pausa as coletas, navega pelas tendências, consulta histórico em falha/vazio e reconhece o alarme de 705 e confirma que ele desaparece da lista. A segunda sessão confirma que o reconhecimento e a pausa têm escopo do operador. O roteiro introduz falha de aquisição, dado antigo, recuperação, resposta lenta e recusa por alteração concorrente do modo. No rearme, o stub recebe o pulso e fecha a conexão. O navegador consulta a mesma intenção sem novo POST. A matriz `ST-A1…ST-A9` e `ST-H1…ST-H9`, o horário de cada chamada e os resultados entram em `navegador.json`.
+O navegador cruza valores, tags, pontos amostrados e tipo de gráfico com as medições 701–703. A primeira sessão pausa as coletas, navega pelas tendências, consulta histórico em falha/vazio e reconhece o alarme de 705. A condição ativa continua identificada como reconhecida. A segunda sessão confirma que o reconhecimento e a pausa têm escopo do operador. O roteiro introduz falha de aquisição, dado antigo, recuperação, resposta lenta e recusa por alteração concorrente do modo. No rearme, o stub recebe o pulso e fecha a conexão. O navegador consulta a mesma intenção sem novo POST. A matriz `ST-A1…ST-A9` e `ST-H1…ST-H9`, o horário de cada chamada e os resultados entram em `navegador.json`.
 
 | Interação na versão testada | Localizador Playwright |
 |---|---|
@@ -28,4 +28,3 @@ O navegador cruza valores, tags, pontos amostrados e tipo de gráfico com as med
 | Sinótico | `get_by_role("img", name="Sinótico do TQ-100")` |
 | Tag e valores dos indicadores e curvas | `[data-indicador]` e `[data-tendencia]`, com a chave REST no atributo |
 | Ocorrências | `.tq-al`, com prioridade, tag, condição, valor, limite, horário e ação visíveis |
-

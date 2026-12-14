@@ -10,6 +10,6 @@ Docker/
 **/.ruff_cache/
 **/.venv/
 **/node_modules/
-**/dados/
+Data/
 **/*.db
 **/*.db-*

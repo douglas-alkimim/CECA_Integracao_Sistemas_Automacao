@@ -4,8 +4,8 @@ O [mapa legível por máquina](Modbus/map.v2.json) pertence ao fornecedor do equ
 
 | Operação | Semântica |
 |---|---|
-| FC04, endereço 0, quantidade **10** | Devolve a fotografia corrente. A leitura não altera a planta; o avanço ocorre no laço autônomo configurado por `TQ_SIM_INTERVAL`. |
-| FC04, qualquer subintervalo próprio de 0–9 | Fotografia passiva da faixa. Em particular, IR8–9 confirmam SP e estados sem avanço. Bits 6–15 de IR9 valem zero. |
+| FC04, endereço 0, quantidade **10** | Devolve a fotografia corrente. Pedido comum de leitura, sem sinal adicional de aquisição. |
+| FC04, qualquer subintervalo próprio de 0–9 | Fotografia passiva da faixa. Em particular, IR8–9 confirmam SP e estados sem escrita. Bits 6–15 de IR9 valem zero. |
 | FC02, DI0–4 | Estados efetivos das duas bombas, válvula, trip de nível e trip de pressão. Uma leitura corresponde a um instante. |
 | FC01, CO0–2, CO10 e CO11 | Leitura dos comandos mantidos, modo e pulso autoextinto. CO11 em repouso vale zero. |
 | FC05, CO0–2 | Em MANUAL solicita 0/1; o modo e as proteções são decididos pelo equipamento no mesmo bloqueio da escrita. Ligar uma bomba com proteção ativa retorna 06. Desligar em MANUAL é permitido. Em AUTO a escrita de atuador é recusada. |
@@ -13,9 +13,9 @@ O [mapa legível por máquina](Modbus/map.v2.json) pertence ao fornecedor do equ
 | FC05, CO11 | Valor ON solicita um pulso. Se pressão >5 bar retorna 06; em condição segura limpa o latch de pressão. Sem latch, confirma condição já segura. OFF não gera pulso. |
 | FC03/06, HR0 | SP em décimos, inteiro entre 200 e 900. A confirmação está em IR8. Valor fora do limite retorna 03. |
 
-FC05 recebe exclusivamente FF00/0000 no fio. Guardas são avaliadas na escrita. O destinatário aplica os comandos aceitos antes do eco de escrita e atualiza os estados passivos. O eco sozinho não comprova um efeito. Um cliente confirma com FC04(8,2). O echo recebido e o trip de pressão limpo confirmam o rearme em condição segura. **Se a resposta à escrita se perder, a leitura passiva não identifica a autoria do pulso**. O resultado continua incerto e o cliente não repete a escrita automaticamente.
+FC05 recebe exclusivamente FF00/0000 no fio. Guardas são avaliadas na escrita. O destinatário aplica os comandos aceitos antes do eco de escrita e atualiza os estados passivos. O eco sozinho não comprova um efeito. Um cliente confirma com FC04(8,2). O eco recebido e o trip de pressão limpo confirmam o rearme em condição segura. **Se a resposta à escrita se perder, a leitura passiva não identifica a autoria do pulso**. O resultado continua incerto e o cliente não repete a escrita automaticamente.
 
-Leitura/escrita que cruza um endereço não publicado retorna 02 e não tem efeito parcial. Quantidade zero retorna 03. Somente as seis funções listadas são suportadas. FC05 atua no espaço CO e FC06 no HR. Os sensores pertencem aos espaços IR/DI, cuja escrita não é oferecida pelo protocolo. Consultas, comandos, erros e falta de tráfego não geram valores nem passos. Repetir a leitura completa dentro do intervalo devolve a mesma fotografia; após o intervalo, a fotografia pode ter mudado pelo laço autônomo.
+Leitura/escrita que cruza um endereço não publicado retorna 02 e não tem efeito parcial. Quantidade zero retorna 03. Somente as seis funções listadas são suportadas. FC05 atua no espaço CO e FC06 no HR. Os sensores pertencem aos espaços IR/DI, cuja escrita não é oferecida pelo protocolo. A fotografia representa o estado do equipamento no instante do acesso. Leituras não comandam atuações. FC05 e FC06 ecoam endereço e valor aceitos. Outras unidades não respondem.
 
 ## Mapa v2
 

@@ -2,7 +2,7 @@
 
 import sqlite3
 from contextlib import closing
-from dataclasses import asdict, fields
+from dataclasses import asdict, fields, replace
 from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
@@ -20,8 +20,15 @@ FUSO = ZoneInfo("America/Sao_Paulo")
 VARIAVEIS = tuple(campo.name for campo in fields(DTO_FieldImage))
 COLUNAS_MEDICAO = ("id", "instante", "data", "hora", "qualidade", *VARIAVEIS)
 COLUNAS_EVENTO = (
-    "id", "intencao", "instante", "origem", "alvo", "solicitado",
-    "confirmado", "resultado", "descricao",
+    "id",
+    "intencao",
+    "instante",
+    "origem",
+    "alvo",
+    "solicitado",
+    "confirmado",
+    "resultado",
+    "descricao",
 )
 ESQUEMA = (
     """
@@ -47,7 +54,7 @@ ESQUEMA = (
     """
     CREATE TABLE eventos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        intencao TEXT UNIQUE,
+        intencao TEXT NOT NULL UNIQUE,
         instante TEXT NOT NULL,
         origem TEXT NOT NULL,
         alvo TEXT NOT NULL,
@@ -60,50 +67,52 @@ ESQUEMA = (
 )
 
 
-def instante_utc(instante: datetime) -> str:
-    """Formata um datetime com fuso em UTC para o contrato REST.
-
-    Args:
-        instante: Instante com informação de fuso.
-
-    Returns:
-        Texto RFC 3339 em UTC com precisão de microssegundos.
-    """
-    return instante.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
-
-
-def _traduzir(funcao):
-    """Converte falhas do driver em uma exceção neutra de armazenamento.
-
-    Args:
-        funcao: Operação pública do repositório.
-
-    Returns:
-        Função que preserva o resultado e normaliza falhas de SQLite.
-    """
-    @wraps(funcao)
-    def protegida(*args, **kwargs):
-        """Executa a operação e traduz erros de infraestrutura.
-
-        Args:
-            *args: Argumentos posicionais da operação.
-            **kwargs: Argumentos nomeados da operação.
-
-        Returns:
-            Resultado da operação original.
-
-        Raises:
-            Exception_StorageFailure: O arquivo ou a transação não permitiu concluir a operação.
-        """
-        try:
-            return funcao(*args, **kwargs)
-        except (sqlite3.Error, OSError, ValueError, KeyError) as erro:
-            raise Exception_StorageFailure("Armazenamento de supervisão indisponível.") from erro
-    return protegida
-
-
 class Tool_SqliteHistory(InterTool_History):
     """Mantém uma conexão e uma transação no escopo de cada operação."""
+
+    @staticmethod
+    def _instante_utc(instante: datetime) -> str:
+        """Formata um datetime com fuso em UTC para o contrato REST.
+
+        Args:
+            instante: Instante com informação de fuso.
+
+        Returns:
+            Texto RFC 3339 em UTC com precisão de microssegundos.
+        """
+        return instante.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+    @staticmethod
+    def _traduzir(funcao):
+        """Converte falhas do driver em uma exceção neutra de armazenamento.
+
+        Args:
+            funcao: Operação pública do repositório.
+
+        Returns:
+            Função que preserva o resultado e normaliza falhas de SQLite.
+        """
+
+        @wraps(funcao)
+        def protegida(*args, **kwargs):
+            """Executa a operação e traduz erros de infraestrutura.
+
+            Args:
+                *args: Argumentos posicionais da operação.
+                **kwargs: Argumentos nomeados da operação.
+
+            Returns:
+                Resultado da operação original.
+
+            Raises:
+                Exception_StorageFailure: O arquivo ou a transação não permitiu concluir a operação.
+            """
+            try:
+                return funcao(*args, **kwargs)
+            except (sqlite3.Error, OSError, ValueError, KeyError) as erro:
+                raise Exception_StorageFailure("Armazenamento de supervisão indisponível.") from erro
+
+        return protegida
 
     def __init__(self, caminho: str | Path) -> None:
         """Inicializa o repositório com o arquivo SQLite de destino.
@@ -151,10 +160,11 @@ class Tool_SqliteHistory(InterTool_History):
                 versao = conexao.execute("PRAGMA user_version").fetchone()[0]
                 integridade = [linha[0] for linha in conexao.execute("PRAGMA quick_check")]
                 if integridade != ["ok"]:
-                    raise Exception_StorageFailure("O arquivo de trabalho não passou na verificação de integridade.")
+                    raise Exception_StorageFailure(
+                        "O arquivo de trabalho não passou na verificação de integridade."
+                    )
                 nomes = {
-                    linha[0]
-                    for linha in conexao.execute("SELECT name FROM sqlite_master WHERE type='table'")
+                    linha[0] for linha in conexao.execute("SELECT name FROM sqlite_master WHERE type='table'")
                 }
                 if versao == 2:
                     self._validar_esquema(conexao, nomes)
@@ -190,6 +200,16 @@ class Tool_SqliteHistory(InterTool_History):
             if atuais != colunas:
                 raise Exception_StorageFailure("Versão 2 com esquema incompatível.")
 
+        # A chave precisa ser única por si só. Um índice parcial ou composto
+        # permitiria que o mesmo UUID acionasse duas escritas no equipamento.
+        indices = conexao.execute("PRAGMA index_list(eventos)")
+        for indice in indices:
+            if indice["unique"] and not indice["partial"]:
+                campos = conexao.execute("SELECT name FROM pragma_index_info(?)", (indice["name"],))
+                if [campo[0] for campo in campos] == ["intencao"]:
+                    return
+        raise Exception_StorageFailure("Falta a restrição UNIQUE de eventos.intencao.")
+
     def encerrar(self) -> None:
         """Libera recursos persistentes; cada operação usa conexão própria."""
 
@@ -220,7 +240,7 @@ class Tool_SqliteHistory(InterTool_History):
         local = agora.astimezone(FUSO)
         dados = {
             **asdict(fotografia),
-            "instante": instante_utc(agora),
+            "instante": self._instante_utc(agora),
             "data": local.date().isoformat(),
             "hora": local.time().isoformat(timespec="microseconds"),
             "qualidade": "boa",
@@ -342,9 +362,10 @@ class Tool_SqliteHistory(InterTool_History):
         Raises:
             Exception_StorageFailure: O arquivo ou a transação não permitiu concluir a operação.
         """
+        # A reserva deve sobreviver a uma queda entre a escrita e sua confirmação.
         dados = {
             "intencao": pedido.chave,
-            "instante": instante_utc(datetime.now(timezone.utc)),
+            "instante": self._instante_utc(datetime.now(timezone.utc)),
             "origem": pedido.origem,
             "alvo": pedido.alvo,
             "solicitado": pedido.valor,
@@ -380,12 +401,13 @@ class Tool_SqliteHistory(InterTool_History):
         Raises:
             Exception_StorageFailure: O arquivo ou a transação não permitiu concluir a operação.
         """
+        evento = replace(evento, instante=self._instante_utc(datetime.now(timezone.utc)))
         with closing(self._conexao()) as conexao:
             try:
                 conexao.execute("BEGIN IMMEDIATE")
                 cursor = conexao.execute(
-                    "UPDATE eventos SET resultado = ?, confirmado = ?, descricao = ? WHERE id = ?",
-                    (evento.resultado, evento.confirmado, evento.descricao, evento.id),
+                    "UPDATE eventos SET resultado = ?, confirmado = ?, descricao = ?, instante = ? WHERE id = ?",
+                    (evento.resultado, evento.confirmado, evento.descricao, evento.instante, evento.id),
                 )
                 if cursor.rowcount != 1:
                     raise Exception_StorageFailure("Reserva da intenção não encontrada.")

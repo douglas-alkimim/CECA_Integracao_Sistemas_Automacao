@@ -90,6 +90,7 @@ function atualizar(itens, chave, dados, ativa, instante, foto) {
     anterior.acao = dados.acao;
   } else if (!ativa && anterior) {
     anterior.ativa = false;
+    anterior.valor = foto ? dados.valor(foto) : "—";
     if (anterior.ack) delete itens[chave];
   }
 }
@@ -107,7 +108,7 @@ export function projetar(itens, estado, foto) {
       acao: "Verificar a API e a rede de interfaces.",
       valor: () => estado,
     },
-    estado === "Falha",
+    ["Falha", "Vencida", "Dado inválido"].includes(estado),
     Date.now(),
     foto,
   );
@@ -125,26 +126,27 @@ export function projetar(itens, estado, foto) {
 
 export function lista(itens) {
   const visiveis = Object.values(itens)
-    .filter((a) => !a.ack)
-    .sort((a, b) => a.prioridade - b.prioridade || b.instante - a.instante);
+    .filter((a) => a.ativa || !a.ack)
+    .sort((a, b) => Number(b.ativa) - Number(a.ativa) || a.prioridade - b.prioridade || b.instante - a.instante);
   if (!visiveis.length) return "<li>Sem alarmes pendentes.</li>";
-  const resumo = `<li class="resumo-alarmes"><strong>${visiveis.length}</strong> alarme(s) pendente(s)</li>`;
+  const resumo = `<li class="resumo-alarmes"><strong>${visiveis.length}</strong> ocorrência(s)</li>`;
   return (
     resumo +
     visiveis
       .map(
         (a) =>
           '<li class="alarme p' +
-          a.prioridade +
+          a.prioridade + (a.ativa ? "" : " normalizado") +
           '"><div class="alarme-topo"><span class="p' +
-          a.prioridade +
+          a.prioridade + (a.ativa ? "" : " normalizado") +
           '">' +
           (a.prioridade === 1 ? "P1 — Alta" : "P2 — Média") +
           "</span><strong>" +
           a.tag +
           " — " +
-          a.condicao +
-          '</strong></div><dl><dt>Valor atual</dt><dd>' +
+          a.condicao + (a.ativa ? " · Ativo" : " · Normalizado") +
+          (a.ack ? " · reconhecido" : " · aguardando reconhecimento") +
+          '</strong></div><dl><dt>Último valor válido</dt><dd>' +
           a.valor +
           "</dd><dt>Limite</dt><dd>" +
           a.limite +
@@ -154,9 +156,8 @@ export function lista(itens) {
           new Date(a.instante).toLocaleTimeString("pt-BR", {
             timeZone: "America/Sao_Paulo",
           }) +
-          '</dd></dl><button data-ack="' +
-          a.chave +
-          '">Reconhecer</button></li>',
+          '</dd></dl>' +
+          (a.ack ? "" : '<button data-ack="' + a.chave + '">Reconhecer</button>') + '</li>',
       )
       .join("")
   );

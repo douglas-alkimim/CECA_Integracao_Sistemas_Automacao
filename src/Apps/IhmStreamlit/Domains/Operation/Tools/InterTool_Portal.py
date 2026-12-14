@@ -16,7 +16,7 @@ class InterTool_Portal(ABC):
             Fotografia industrial válida da aquisição solicitada.
 
         Raises:
-            DTO_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
+            Exception_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
         """
 
     @abstractmethod
@@ -27,7 +27,7 @@ class InterTool_Portal(ABC):
             Últimas medições ordenadas por aquisição, da mais antiga à recente.
 
         Raises:
-            DTO_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
+            Exception_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
         """
 
     @abstractmethod
@@ -52,6 +52,5 @@ class InterTool_Portal(ABC):
             Estado auditado da intenção específica.
 
         Raises:
-            DTO_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
+            Exception_Unavailable: A resposta REST está ausente, incompleta ou fora do contrato.
         """
-

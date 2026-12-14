@@ -1,11 +1,11 @@
 # Ensaio do equipamento
 
-Execute `uv run --with pymodbus==3.8.6 python -B src/Tests/ServidorModbus/verificar.py` na raiz. O verificador inicia o servidor real em subprocesso com `TQ_SIM_INTERVAL` curto e confere, por `pymodbus`:
+Execute `uv run --with pymodbus==3.8.6 --with PyYAML==6.0.4 python -B src/Tests/ServidorModbus/verificar.py` na raiz. O verificador inicia o servidor real em subprocesso com `TQ_SIM_INTERVAL` curto e confere, por `pymodbus`:
 
 - duas leituras próximas não avançam a planta;
-- após o intervalo, a fotografia muda sem leitura externa;
+- na próxima operação, todos os intervalos completos são recuperados uma única vez;
 - FC01/02/03/04/05/06, recusas, modo manual, setpoint e rearme;
-- ausência de `socketserver`, `struct` e MBAP manual na boundary.
+- eco e códigos de exceção conferidos no transporte TCP.
 
 Com um equipamento isolado já em execução:
 

@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { setTimeout: esperar } = require("node:timers/promises");
-const saida = path.resolve(__dirname, "../../../dist/verificacao/aceite/scadabr");
+const saida = path.resolve(__dirname, "../../../dist/verificacao/aceite/revisao/scadabr");
 const controle = "http://127.0.0.1:19202/controle";
 const alterar = async (objeto) =>
   (
@@ -40,6 +40,12 @@ async function operar(p, detalhado) {
     p.screenshot({ path: path.join(saida, nome + ".png") });
   const esperarBoa = () => contem(tela.locator("#qualidade"), "Boa");
   await esperarBoa();
+  // Uma única entrada por documento deve ativar a interface desta vista.
+  const entradas = await tela.locator('script[type="module"]').evaluateAll(
+    scripts => scripts.map(script => new URL(script.src).pathname),
+  );
+  assert.equal(entradas.length, 1);
+  assert.ok(entradas[0].endsWith("/uploads/main.js"));
   const reg = await tela
     .locator("[data-atual]")
     .evaluateAll((ns) =>
@@ -91,8 +97,8 @@ async function operar(p, detalhado) {
       .locator("#alarmes li")
       .filter({ hasText: "Nível ≥ 90%" });
     await alarme.getByRole("button", { name: "Reconhecer" }).click();
-    await alarme.waitFor({ state: "detached", timeout: 15000 });
-    assert.equal(await tela.locator("#alarmes li").filter({ hasText: "Nível ≥ 90%" }).count(), 0);
+    await contem(alarme, "reconhecido");
+    assert.equal(await tela.locator("#alarmes li").filter({ hasText: "Nível ≥ 90%" }).count(), 1);
     await captura("alarme-reconhecido");
     await alterar({ foto: { nivel: 57.5 }, flags: { falha: true } });
     await contem(tela.locator("#qualidade"), /Falha|Vencida/);
@@ -127,6 +133,13 @@ async function operar(p, detalhado) {
     await comando("rearme").click();
     await evento("Resultado incerto");
     await captura("rearme-incerto");
+    await contem(tela.locator("label"), "Pressão sem retenção");
+    assert.ok(await comando("rearme").isDisabled());
+    await tela.locator("#consultar").click();
+    await evento("Resultado incerto");
+    // Só uma nova retenção autoriza um segundo pulso, com outro UUID.
+    await alterar({ foto: { trip_pressao: 1, pressao_recalque: 4.8 } });
+    await contem(tela.locator("label"), "Proteção retida — rearme disponível");
     await comando("rearme").click();
     await evento(/Confirmado.*Rearme de pressão/);
     const fim = await ler(),

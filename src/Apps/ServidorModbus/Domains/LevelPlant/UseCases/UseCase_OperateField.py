@@ -15,7 +15,7 @@ class UseCase_OperateField:
         self._imagem = imagem
 
     def read(self, funcao: int, endereco: int, quantidade: int) -> tuple[int, ...]:
-        """Atende uma leitura passiva do equipamento.
+        """Atende uma leitura do equipamento.
 
         Args:
             funcao: Código da função de leitura.
@@ -26,18 +26,6 @@ class UseCase_OperateField:
             Tupla imutável do intervalo solicitado.
         """
         return self._imagem.read(funcao, endereco, quantidade)
-
-    def pode_escrever(self, funcao: int, endereco: int) -> bool:
-        """Informa se uma escrita passaria pelas guardas operacionais.
-
-        Args:
-            funcao: Código da função de escrita.
-            endereco: Endereço relativo a zero.
-
-        Returns:
-            Verdadeiro quando a escrita pode ser tentada.
-        """
-        return self._imagem.pode_escrever(funcao, endereco)
 
     def write(self, funcao: int, endereco: int, valor: int) -> tuple[int, int]:
         """Atende uma escrita de campo.

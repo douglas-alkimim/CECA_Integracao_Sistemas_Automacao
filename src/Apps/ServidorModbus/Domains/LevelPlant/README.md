@@ -1,3 +1,3 @@
-# LevelPlant
+# Planta de nível
 
-`Entities/` contém `Entity_Tank`; `Tools/` define a imagem e o relógio; `UseCases/` expõe a operação pública e o passo privado de simulação.
+`Entities/` contém o tanque. `Tools/` define o acesso sincronizado à imagem. `UseCases/` publica leitura e escrita para o servidor.

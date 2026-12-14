@@ -7,36 +7,28 @@ from random import Random
 from Exceptions.Exception_RejectedRequest import Exception_RejectedRequest
 
 
-def integrar(nivel: float, vazao_liquida: float) -> float:
-    """Calcula um intervalo com vazão constante, em pontos percentuais.
-
-    Args:
-        nivel: Nível no início do intervalo, em %.
-        vazao_liquida: Vazão de entrada menos saída, em m³/h.
-
-    Returns:
-        Nível após cinco minutos, limitado ao volume útil de 20 m³.
-    """
-    return max(0.0, min(100.0, nivel + 5.0 * vazao_liquida / 12.0))
-
-
 @dataclass
 class Entity_Tank:
     """Estado do TQ-100. A instância tem um único dono, a imagem de campo."""
 
     aleatorio: Random
     nivel: float = 55.0
-    entrada: float = 0.0
-    saida: float = 0.0
+    vazao_entrada: float = 0.0
+    vazao_saida: float = 0.0
     pressao: float = 0.2
-    referencia: int = 600
+    nivel_desejado: float = 60
+    capacidade_m3: float = 20
+    minutos_por_passo: float = 5
+    limite_nivel: float = 95
+    liberar_nivel: float = 85
+    limite_pressao: float = 5
     bomba_1: bool = False
     bomba_2: bool = False
     valvula: bool = True
-    automatico: bool = True
+    modo_automatico: bool = True
     trip_nivel: bool = False
     trip_pressao: bool = False
-    minuto: int = 360
+    demanda: float = 1.0
     passos: int = 0
     pressao_de_ensaio_por: int | None = 0
     vazao_fixa: float | None = None
@@ -53,11 +45,16 @@ class Entity_Tank:
         """
         if equipamento not in ("bomba_1", "bomba_2", "valvula"):
             raise Exception_RejectedRequest("Atuador desconhecido.")
-        if self.automatico:
+        if self.modo_automatico:
             raise Exception_RejectedRequest("Controle automático selecionado.")
         if equipamento != "valvula" and ligado and (self.trip_nivel or self.trip_pressao):
             raise Exception_RejectedRequest("Partida impedida por proteção ativa.")
-        setattr(self, equipamento, ligado)
+        if equipamento == "bomba_1":
+            self.bomba_1 = ligado
+        elif equipamento == "bomba_2":
+            self.bomba_2 = ligado
+        else:
+            self.valvula = ligado
 
     def rearmar(self) -> None:
         """Libera a retenção de pressão quando sua condição já normalizou.
@@ -65,70 +62,85 @@ class Entity_Tank:
         Raises:
             Exception_RejectedRequest: Pressão ainda acima do limite seguro para rearme.
         """
-        if self.pressao > 5:
+        if self.pressao > self.limite_pressao:
             raise Exception_RejectedRequest("Pressão acima do limite de rearme.")
         self.trip_pressao = False
 
-    def protecoes(self) -> None:
+    def verificar_protecoes(self) -> None:
         """Atualiza os dois intertravamentos e retira energia das bombas."""
-        if self.nivel >= 95:
+        if self.nivel >= self.limite_nivel:
             self.trip_nivel = True
-        elif self.nivel < 85:
+        elif self.nivel < self.liberar_nivel:
             self.trip_nivel = False
-        if self.pressao > 5:
+        if self.pressao > self.limite_pressao:
             self.trip_pressao = True
         if self.trip_nivel or self.trip_pressao:
             self.bomba_1 = self.bomba_2 = False
 
-    def controle(self) -> None:
+    def aplicar_regras_automaticas(self) -> None:
         """Decide atuações automáticas e aplica proteção em ambos os modos."""
-        sp = self.referencia / 10
-        if self.automatico:
-            if self.nivel < sp - 8:
+        # A histerese preserva o estado anterior dentro de cada banda.
+        if self.modo_automatico:
+            if self.nivel < self.nivel_desejado - 8:
                 self.bomba_1 = True
-            elif self.nivel > sp + 4:
+            elif self.nivel > self.nivel_desejado + 4:
                 self.bomba_1 = False
-            if self.nivel < sp - 20:
+            if self.nivel < self.nivel_desejado - 20:
                 self.bomba_2 = True
-            elif self.nivel >= sp:
+            elif self.nivel >= self.nivel_desejado:
                 self.bomba_2 = False
             if self.nivel < 10:
                 self.valvula = False
             elif self.nivel > 20:
                 self.valvula = True
-        self.protecoes()
+        self.verificar_protecoes()
 
-    def _vazoes(self) -> tuple[float, float]:
-        """Calcula as vazões de engenharia a partir da posição e da demanda.
+    def calcular_proximo_nivel(self, nivel_atual: float, vazao_entrada: float, vazao_saida: float) -> float:
+        """Integra o balanço de volume por retenção de ordem zero.
+
+        Para u = vazao_entrada - vazao_saida e capacidade V = 20 m³,
+        dL/dt = 100 u/V = 5u. Para desvios com condição inicial nula,
+        G(s) = L(s)/U(s) = 5/s. A entrada fica constante durante T.
+        T = 5/60 h = 1/12 h. Logo, antes da saturação física,
+        L[k+1] - L[k] = integral de 0 a T de 5u[k] dt = 5u[k]/12.
+        G(z) = (5/12)/(z - 1). Para outros V e T, o ganho é 100T/V.
+
+        Args:
+            nivel_atual: Nível inicial em porcentagem da capacidade.
+            vazao_entrada: Vazão fornecida pelas bombas em m³/h.
+            vazao_saida: Vazão consumida em m³/h.
 
         Returns:
-            Vazões de entrada e saída do tanque, em metros cúbicos por hora.
+            Nível ao final do período, limitado a 0–100%.
         """
-        if self.vazao_fixa is not None:
-            return max(0.0, self.vazao_fixa), max(0.0, -self.vazao_fixa)
-        bombas = int(self.bomba_1) + int(self.bomba_2)
-        entrada = bombas * 10 * (1 - 0.15 * self.nivel / 100)
-        if bombas:
-            entrada += self.aleatorio.gauss(0, 0.2)
-        hora = self.minuto / 60
-        pico = 0.6 * math.exp(-((hora - 7) / 1.5) ** 2)
-        pico += 0.75 * math.exp(-((hora - 19) / 2) ** 2)
-        demanda = max(0.1, 0.35 + pico + self.aleatorio.gauss(0, 0.04))
-        saida = 0.0
-        if self.valvula:
-            saida = 16 * math.sqrt(self.nivel / 100) * demanda + self.aleatorio.gauss(0, 0.15)
-        return min(25.0, max(0.0, entrada)), min(25.0, max(0.0, saida))
+        periodo_horas = self.minutos_por_passo / 60
+        volume_liquido = (vazao_entrada - vazao_saida) * periodo_horas
+        nivel = nivel_atual + 100 * volume_liquido / self.capacidade_m3
+        return max(0.0, min(100.0, nivel))
 
-    def advance(self) -> None:
-        """Evolui a planta uma vez e publica proteções do próprio intervalo."""
-        self.controle()
-        self.minuto = (self.minuto + 5) % 1440
-        self.entrada, self.saida = self._vazoes()
-        self.nivel = integrar(self.nivel, self.entrada - self.saida)
+    def atualizar_indicacoes(self) -> None:
+        """Publica vazões instantâneas e pressão após cada mudança de estado."""
         bombas = int(self.bomba_1) + int(self.bomba_2)
-        pressao = 1.6 * bombas + 0.025 * self.nivel if bombas else 0.2
-        self.pressao = min(8.0, max(0.0, pressao + self.aleatorio.gauss(0, 0.05)))
+        fracao = self.nivel / 100
+        self.vazao_entrada = bombas * 10 * (1 - 0.15 * fracao)
+        self.vazao_saida = 8 * math.sqrt(fracao) * self.demanda if self.valvula else 0
+        if self.vazao_fixa is not None:
+            self.vazao_entrada = max(0, self.vazao_fixa)
+            self.vazao_saida = max(0, -self.vazao_fixa) if self.nivel else 0
+        self.pressao = 1.6 * bombas + 0.025 * self.nivel if bombas else 0.2
+        if self.pressao_de_ensaio_por is None or self.passos < self.pressao_de_ensaio_por:
+            self.pressao = 6
+        self.verificar_protecoes()
+        if self.trip_nivel or self.trip_pressao:
+            self.vazao_entrada = 0
+
+    def simular_passo(self) -> None:
+        """Integra um intervalo. A demanda só varia uma vez por período físico."""
+        self.aplicar_regras_automaticas()
+        # A demanda é uma perturbação física. Leituras extras não sorteiam ruído.
+        self.demanda = self.aleatorio.uniform(0.9, 1.1)
+        self.atualizar_indicacoes()
+        self.nivel = self.calcular_proximo_nivel(self.nivel, self.vazao_entrada, self.vazao_saida)
         self.passos += 1
-        if self.pressao_de_ensaio_por is None or self.passos <= self.pressao_de_ensaio_por:
-            self.pressao = 6.0
-        self.protecoes()
+        self.verificar_protecoes()
+        self.atualizar_indicacoes()

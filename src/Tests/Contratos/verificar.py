@@ -49,7 +49,7 @@ def esquema(*partes):
     """Resolve um esquema sem rede, inclusive referências internas do OpenAPI.
 
     Args:
-        partes: Chaves que formam um ponteiro JSON para o esquema.
+        *partes: Chaves que formam um ponteiro JSON para o esquema.
 
     Returns:
         Validador JSON Schema 2020-12 com verificação de formatos.

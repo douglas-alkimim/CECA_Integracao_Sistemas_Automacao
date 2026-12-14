@@ -3,8 +3,7 @@
 Este é o guia canônico de arquitetura do trabalho. A primeira parte reproduz o
 guia Vulcan 1.0 adotado pelo projeto; a segunda registra a arquitetura concreta
 do TQ-100, as autoridades, o mapa Modbus, o contrato REST, o modelo do tanque e
-a implantação. O perfil local e o ADR registram a única exceção de layout: a
-árvore `src/Apps`.
+a implantação. O perfil local e o ADR registram as decisões de layout e inicialização do projeto.
 
 - [Perfil de tradução e exceção `src/Apps`](PERFIL_TRANSLATION.md)
 - [ADR 0001 — layout `src`](adr/0001-src-layout.md)
@@ -2217,6 +2216,17 @@ Cada projeto precisa demonstrar suas garantias concretas com implementação e e
 
 Perfil do guia Vulcan 1.0 para este trabalho de Douglas. Este documento define o desenho para implementação. As evidências brutas dos testes ficam em `dist/verificacao/aceite/`; o resumo está em [Aceite.md](Aceite.md).
 
+### Pontos de entrada
+
+O [mapa das quatro aplicações](../Apps/README.md) indica como iniciar cada uma. O inicializador prepara o framework e ativa as interfaces. As chamadas de operação entram pelas boundaries e usam a composição de cada aplicação.
+
+| Entrada | Ativação |
+|---|---|
+| [Backend/main.py](../Apps/Backend/main.py) | Cria a API, registra o ciclo de vida, o middleware e os tratadores. Inclui cinco [roteadores](../Apps/Backend/Boundaries/Http/README.md) com 13 operações. |
+| [ServidorModbus/main.py](../Apps/ServidorModbus/main.py) | Configura o log e chama `servir()` no laço assíncrono. |
+| [IhmStreamlit/main.py](../Apps/IhmStreamlit/main.py) | Configura a página e chama `apresentar()` a cada execução do Streamlit. O estado pertence à sessão. |
+| [IhmScadaBR/main.js](../Apps/IhmScadaBR/main.js) | Carregado pela vista HTML, chama `iniciar()` da boundary do navegador. O Tomcat hospeda o ScadaBR. |
+
 ### Aplicações e autoridades
 
 | Aplicação | Boundary e contrato fornecido | Domínio e operações | Recurso com dono |
@@ -2248,9 +2258,22 @@ Há um domínio funcional por aplicação Python. O grafo de chamadas entre apli
 | Erros | Traduzir falhas técnicas na ferramenta cliente e na boundary externa; respostas não carregam stack, erro bruto de driver ou detalhes físicos privados. |
 | ScadaBR | Aplicação de terceiro declarativa. Fontes e publicador são adaptadores do runtime, pontos projetam dados, vistas organizam tarefas. Qualquer extensão funcional própria deve ter interface e composição compatíveis com o guia. Verificar tanto o arquivo importável quanto o que o runtime realmente retém. |
 
-O servidor Modbus usa `pymodbus`, mantém o mapa v2 e evolui a planta em laço próprio, orientado por `TQ_SIM_INTERVAL` (padrão de 1 s real por passo de 5 min simulados). FC01, FC02, FC03 e FC04 são passivos: devolvem a fotografia corrente e não avançam o tanque. O cliente do backend também usa `pymodbus` e funciona igual contra o simulador e contra um dispositivo Modbus TCP real; o teste de substituição usa um servidor `pymodbus` alternativo.
+### Tempo e memória do equipamento
 
-O perfil de execução define o endereço e a porta do próprio serviço e endpoint do seu único fornecedor, caminho SQLite exclusivo do backend, URL base da API para cada IHM. Recursos da bancada têm nomes próprios. Backend serializa aquisição, leitura da fotografia e commit em ordem. O campo evolui a planta no laço autônomo e copia a fotografia sob o mesmo bloqueio; a leitura não provoca transição. Comando e confirmação usam o contrato passivo. As duas transações (SQLite e equipamento) são distintas. UUID durável, registro anterior à escrita e consulta passiva cobrem perda de resposta sem repetir atuação.
+O servidor atende FC01–06 com `pymodbus`. Ele mede o tempo com `monotonic` desde a criação da imagem. A cada acesso válido, calcula `alvo = piso((agora − início) / segundos_por_passo)` e executa `alvo − passos_concluídos` intervalos completos. Não há thread de cálculo. O relógio continua correndo sem tráfego. A origem fixa preserva frações de período. A trava inclui recuperação, guardas e cópia ou alteração da memória. Uma escrita afeta somente o estado atual e os intervalos posteriores. O healthcheck TCP abre e fecha a conexão sem ler registradores.
+
+| Instante no perfil padrão | Acesso | Intervalos calculados | Total |
+|---|---|---:|---:|
+| 1 s | Leitura da primeira estação | 1 | 1 |
+| 1,2 s | Outra estação | 0 | 1 |
+| 3 s | Nova leitura | 2 | 3 |
+| 5 s | Sem requisição | 0 | 3 |
+| 10 s | Escrita após a pausa | 7 antes da ordem | 10 |
+| 10,1 s | Confirmação | 0 | 10 |
+
+As IHMs determinam a periodicidade das aquisições. A passagem de tempo dentro do equipamento é privada. No fio há somente uma leitura FC04(0,10), escritas FC05/06 e confirmação FC04(8,2) pelo backend. O mesmo cliente funciona com outro equipamento compatível. Um acesso ao campo não implica criação de uma linha. Somente a aquisição REST bem-sucedida persiste a amostra. O backend serializa campo e gravação em um worker, reserva o UUID antes do envio e conserva incerteza se perder o eco. O estado mais recente de cada origem fica em memória até o reinício. O histórico global sobrevive no SQLite. O arquivo [src/Data/database.db](../Data/README.md) é compartilhado entre as modalidades nativa e Docker usadas alternadamente. Somente o backend monta a pasta. A remoção dos contêineres preserva o histórico.
+
+Cada IHM possui uma rede com o backend e o campo ocupa uma terceira rede interna. Veja [topologia e volumes](../Docker/README.md). Os YAML privados entram na composição de cada aplicação e são copiados separadamente para as imagens.
 
 ### Grafo interno e perfil de execução
 
@@ -2266,7 +2289,9 @@ O perfil adota Python 3.12, tipos explícitos nas assinaturas públicas, DTOs da
 
 ### Planta e regras
 
-TQ-100 tem volume útil de 20 m³. Seja `u=Qentrada−Qsaída` em m³/h e `L` o nível percentual. O balanço fornece `dL/dt=5u`, com tempo em horas. Para desvios em torno de uma condição inicial, `G(s)=5/s`. Com retenção de ordem zero e amostragem interna de cinco minutos, `L[k+1]=limitar(L[k]+5u[k]/12,0,100)`. No ensaio determinístico, nível inicial 50% e +6 m³/h produzem 52,5%, 55,0% e 57,5%. As vazões dependem de bombas, válvula e demanda; pressão, perturbações e ruído ficam fora do integrador ideal do ensaio.
+TQ-100 tem volume útil de 20 m³. Seja `u=Qentrada−Qsaída` em m³/h e `L` o nível percentual. O balanço fornece `dL/dt=5u`, com tempo em horas. Para desvios em torno de uma condição inicial, `G(s)=5/s`. Com retenção de ordem zero e amostragem interna de cinco minutos, `L[k+1]=limitar(L[k]+5u[k]/12,0,100)`. No ensaio determinístico, nível inicial 50% e +6 m³/h produzem 52,5%, 55,0% e 57,5%. A integração exata com entrada constante fornece `ΔL = (100/V) × (T/60) × u` com T em minutos. Assim `G(z) = (5/12)/(z−1)` antes de saturar. A dedução fica também em `Entity_Tank.calcular_proximo_nivel`.
+
+Para fração cheia f e n bombas, a entrada vale `10n(1−0,15f)` m³/h. Com válvula aberta a saída é `8√f × demanda` m³/h. A demanda uniforme de 0,9 a 1,1 é sorteada uma vez por intervalo. Com válvula fechada ou tanque vazio a saída é zero. A pressão em bar vale `1,6n + 0,025L` com bombas ativas e 0,2 em repouso. As indicações são recalculadas após a atuação. Essas relações simplificadas, a saturação e as regras abaixo ficam fora do canal linear ideal.
 
 | Regra | Decisão |
 |---|---|

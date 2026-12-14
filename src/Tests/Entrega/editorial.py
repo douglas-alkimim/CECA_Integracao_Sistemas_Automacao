@@ -13,8 +13,23 @@ RAIZ = Path(__file__).resolve().parents[3]
 
 
 def blocos(funcao):
-    """Percorre instruções de uma função sem atribuir-lhe o retorno de funções aninhadas."""
+    """Percorre instruções de uma função sem atribuir-lhe o retorno de funções aninhadas.
+
+    Args:
+        funcao: Nó da função Python a analisar.
+
+    Yields:
+        Instruções que pertencem diretamente à função.
+    """
     def percorrer(no):
+        """Percorre instruções sem entrar em novas funções ou classes.
+
+        Args:
+            no: Nó da árvore sintática em análise.
+
+        Yields:
+            Nó atual e seus descendentes no escopo.
+        """
         yield no
         for filho in ast.iter_child_nodes(no):
             if not isinstance(filho, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
@@ -25,7 +40,14 @@ def blocos(funcao):
 
 
 def parametros(funcao):
-    """Retorna os nomes dos parâmetros públicos de uma assinatura."""
+    """Retorna os nomes dos parâmetros públicos de uma assinatura.
+
+    Args:
+        funcao: Nó da função Python a analisar.
+
+    Returns:
+        Nomes que precisam aparecer na seção Args da docstring.
+    """
     args = funcao.args
     nomes = [a.arg for a in [*args.posonlyargs, *args.args, *args.kwonlyargs]]
     if args.vararg:
@@ -36,7 +58,14 @@ def parametros(funcao):
 
 
 def resultados(funcao):
-    """Identifica fluxo gerador e retorno de valor, inclusive em interfaces abstratas."""
+    """Identifica fluxo gerador e retorno de valor, inclusive em interfaces abstratas.
+
+    Args:
+        funcao: Nó da função Python a analisar.
+
+    Returns:
+        Nome da seção exigida ou None para funções sem resultado.
+    """
     nos = list(blocos(funcao))
     gera = any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in nos)
     devolve = any(isinstance(n, ast.Return) and n.value is not None and ast.unparse(n.value) != "None" for n in nos)
@@ -46,9 +75,22 @@ def resultados(funcao):
 
 
 def erros_explicitos(funcao):
-    """Encontra exceções nomeadas que podem escapar de blocos try/except locais."""
+    """Encontra exceções nomeadas que podem escapar de blocos try/except locais.
+
+    Args:
+        funcao: Nó da função Python a analisar.
+
+    Returns:
+        Conjunto de nomes das exceções não capturadas.
+    """
     erros = set()
     def visitar(no, capturados):
+        """Acumula as exceções que escapam dos blocos examinados.
+
+        Args:
+            no: Nó da árvore sintática em análise.
+            capturados: Exceções já tratadas pelo bloco envolvente.
+        """
         if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
             return
         if isinstance(no, ast.Try):
@@ -79,11 +121,21 @@ def erros_explicitos(funcao):
 
 
 def inventario(raiz):
-    """Compara filhos imediatos da árvore distribuída com os nomes documentados."""
+    """Compara filhos imediatos da árvore distribuída com os nomes documentados.
+
+    Args:
+        raiz: Diretório raiz da cópia do projeto.
+
+    Returns:
+        Quantidade de pastas, entradas e lista de divergências.
+    """
     pastas = arquivos = 0
     falhas = []
     for atual, destinos, nomes in os.walk(raiz):
         pasta = Path(atual)
+        # O README é versionado. O SQLite e seus diários são gerados em operação.
+        if pasta == raiz / "src/Data":
+            nomes = [n for n in nomes if n != "database.db" and not n.startswith("database.db-")]
         destinos[:] = sorted(d for d in destinos if d not in IGNORAR)
         filhos = sorted([*destinos, *(n for n in nomes if Path(n).suffix not in {".pyc", ".pyo"} and n != "README.md")])
         relativo = pasta.relative_to(raiz)
@@ -103,10 +155,17 @@ def inventario(raiz):
 
 
 def auditar(raiz):
-    """Avalia os inventários e os fontes Python de produção na árvore informada."""
+    """Avalia os inventários e os fontes Python autorais na árvore informada.
+
+    Args:
+        raiz: Diretório raiz da cópia do projeto.
+
+    Returns:
+        Contagens e divergências do inventário e da documentação Python.
+    """
     pastas, entradas, falhas = inventario(raiz)
     definicoes = modulos = 0
-    for pasta in ("src/Apps",):
+    for pasta in ("src/Apps", "src/Scripts", "src/Tests"):
         for arquivo in sorted((raiz / pasta).rglob("*.py")):
             if IGNORAR.intersection(arquivo.relative_to(raiz).parts):
                 continue

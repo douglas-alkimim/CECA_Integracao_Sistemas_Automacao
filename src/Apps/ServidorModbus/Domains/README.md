@@ -1,3 +1,3 @@
-# Domínios do equipamento
+# Domínio de campo
 
-`LevelPlant/` contém o tanque, a imagem atômica, os casos de operação e o relógio de simulação.
+`LevelPlant/` contém o balanço de volume, as seis regras e o acesso atômico à memória.

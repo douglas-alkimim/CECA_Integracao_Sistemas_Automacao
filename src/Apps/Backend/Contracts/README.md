@@ -8,6 +8,8 @@ Somente `GET /planta/medicoes/atual?origem=streamlit` (ou `scadabr`) adquire uma
 
 `id` ordena as aquisições aceitas sob o lock do único worker. `instante` é RFC 3339 com offset, obtido no backend. `data` e `hora` usam America/Sao_Paulo com precisão de microssegundos. O histórico busca os últimos N IDs e os devolve em ordem crescente. Uma amostra íntegra traz `qualidade="boa"`. A IHM calcula idade e avalia a falha de comunicação atual independentemente da qualidade registrada na última amostra. `/saude`, catálogo, última amostra, histórico, feedback e auditoria são passivos. Coleções sem registros devolvem []; busca da última sem registro retorna 204.
 
+`GET /planta/medicoes/ultima?origem=scadabr` acompanha a tentativa mais recente do Retriever no worker em execução. Responde 204 antes da primeira tentativa, 503 depois de falha e 200 após sucesso. As demais origens têm a mesma semântica. Sem o parâmetro, a consulta devolve a última linha global do SQLite. A aquisição usa GET por compatibilidade com o Retriever nativo e persiste uma amostra por requisição bem-sucedida.
+
 ## Intenções e confirmação
 
 Ação deliberada gera UUID novo. Para JSON enviar `X-Intencao` e `X-Origem: streamlit` (ou `operador`). Exemplos de corpos:

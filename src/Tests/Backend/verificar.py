@@ -7,7 +7,6 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -31,10 +30,60 @@ from Exceptions.Exception_StorageFailure import Exception_StorageFailure
 
 
 def porta_livre():
-    """Obtém uma porta efêmera de loopback para o processo HTTP."""
+    """Obtém uma porta efêmera de loopback para o processo HTTP.
+
+    Returns:
+        Número da porta de loopback reservada temporariamente.
+    """
     with socket.socket() as tomada:
         tomada.bind(("127.0.0.1", 0))
         return tomada.getsockname()[1]
+
+
+class EntradaHTTP(unittest.TestCase):
+    """Verifica os roteadores instalados, independentemente do OpenAPI estático."""
+
+    def test_rotas_efetivas(self):
+        """Compara método e caminho e detecta registros ausentes ou duplicados."""
+        from fastapi.routing import APIRoute
+        from main import app, criar_app
+
+        contrato = json.loads((APLICACAO / "Contracts/openapi.json").read_text(encoding="utf-8"))
+        esperadas = {(metodo.upper(), caminho) for caminho, item in contrato["paths"].items()
+                     for metodo in item if metodo in {"get", "post", "put", "patch", "delete", "head", "options", "trace"}}
+        for instancia in (app, criar_app()):
+            rotas = [rota for rota in instancia.routes if isinstance(rota, APIRoute)]
+            registradas = [(metodo, rota.path) for rota in rotas for metodo in rota.methods]
+            self.assertEqual(len(registradas), len(set(registradas)))
+            self.assertEqual(set(registradas), esperadas)
+            self.assertEqual(instancia.openapi(), contrato)
+
+    def test_caminho_padrao(self):
+        """Inicia uma cópia sem TQ_DB_PATH e verifica o SQLite ao lado de Config."""
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            shutil.copytree(APLICACAO, raiz / "app", ignore=shutil.ignore_patterns("__pycache__"))
+            config = raiz / "Config"
+            config.mkdir()
+            shutil.copy(RAIZ / "src/Config/backend.yaml", config)
+            shutil.copy(RAIZ / "src/Apps/ServidorModbus/Contracts/Modbus/map.v2.json", config)
+            ambiente = {k: v for k, v in os.environ.items() if not k.startswith("TQ_")}
+            ambiente["PYTHONPATH"] = str(raiz / "app")
+            # Partir de outro diretório impede que o cwd mascare um caminho relativo errado.
+            programa = """
+import asyncio
+from pathlib import Path
+from main import app
+banco = Path("Data/database.db")
+assert not banco.exists()
+async def verificar():
+    async with app.router.lifespan_context(app):
+        assert banco.is_file()
+asyncio.run(verificar())
+"""
+            subprocess.run([sys.executable, "-B", "-c", programa], cwd=raiz, env=ambiente, check=True)
+            with closing(sqlite3.connect((raiz / "Data/database.db").as_uri() + "?mode=ro", uri=True)) as banco:
+                self.assertEqual(banco.execute("PRAGMA user_version").fetchone()[0], 2)
 
 
 class Esquema(unittest.TestCase):
@@ -66,6 +115,19 @@ class Esquema(unittest.TestCase):
                 anterior.iniciar()
             anterior.encerrar()
 
+    def test_unicidade_obrigatoria(self):
+        """Recusa uma base com colunas corretas, mas sem deduplicação."""
+        with tempfile.TemporaryDirectory() as pasta:
+            base = Path(pasta) / "teste.db"
+            historico = Tool_SqliteHistory(base)
+            historico.iniciar()
+            with closing(sqlite3.connect(base)) as banco:
+                banco.execute("ALTER TABLE eventos RENAME TO antiga")
+                banco.execute("CREATE TABLE eventos AS SELECT * FROM antiga")
+                banco.commit()
+            with self.assertRaisesRegex(Exception_StorageFailure, "UNIQUE"):
+                historico.iniciar()
+
     def test_rollback_de_falha_de_esquema(self):
         """Interrompe a criação de uma tabela e exige rollback completo."""
         with tempfile.TemporaryDirectory() as pasta:
@@ -76,6 +138,19 @@ class Esquema(unittest.TestCase):
             real = historico._executar
 
             def interromper(conexao, sql, parametros=()):
+                """Injeta uma falha na segunda criação de tabela.
+
+                Args:
+                    conexao: Conexão SQLite com a transação em teste.
+                    sql: Instrução de criação a interceptar.
+                    parametros: Parâmetros associados à instrução.
+
+                Returns:
+                    Cursor da instrução não interceptada.
+
+                Raises:
+                    RuntimeError: O serviço da bancada falhou durante o ensaio.
+                """
                 if "CREATE TABLE eventos" in sql:
                     raise RuntimeError("interrupção da bancada")
                 return real(conexao, sql, parametros)
@@ -105,15 +180,22 @@ class FluxosHTTP(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        """Prepara os recursos compartilhados da classe de testes."""
         cls.pasta_app = tempfile.TemporaryDirectory()
         cls.app = Path(cls.pasta_app.name) / "app"
+        config = cls.app.parent / "Config"
+        config.mkdir()
+        shutil.copy(RAIZ / "src/Config/backend.yaml", config)
+        shutil.copy(RAIZ / "src/Apps/ServidorModbus/Contracts/Modbus/map.v2.json", config)
         shutil.copytree(APLICACAO, cls.app, ignore=shutil.ignore_patterns("__pycache__", "dados"))
 
     @classmethod
     def tearDownClass(cls):
+        """Libera os recursos da classe após o último ensaio."""
         cls.pasta_app.cleanup()
 
     def setUp(self):
+        """Isola a bancada e registra a limpeza do teste."""
         self.pasta = tempfile.TemporaryDirectory()
         self.addCleanup(self.pasta.cleanup)
         self.db = Path(self.pasta.name) / "bancada.db"
@@ -125,13 +207,16 @@ class FluxosHTTP(unittest.TestCase):
         self.iniciar()
 
     def iniciar(self, porta_campo=None):
-        """Inicia somente o código do backend, em diretório sem apps irmãos."""
+        """Inicia somente o código do backend, em diretório sem apps irmãos.
+
+        Args:
+            porta_campo: Porta do equipamento alternativo ou a porta padrão do ensaio.
+        """
         ambiente = {chave: valor for chave, valor in os.environ.items() if not chave.startswith("TQ_")}
         ambiente.update({"PYTHONPATH": "", "PYTHONDONTWRITEBYTECODE": "1",
                          "TQ_MODBUS_HOST": "127.0.0.1", "TQ_MODBUS_PORT": str(porta_campo or self.campo.port),
-                         "TQ_DB_PATH": str(self.db), "TQ_MODBUS_TIMEOUT": "0.6",
-                         "TQ_API_PORT": str(self.porta), "TQ_API_HOST": "127.0.0.1"})
-        self.processo = subprocess.Popen([sys.executable, "-B", "-m", "uvicorn", "Boundaries.Http.app:app", "--host", "127.0.0.1", "--port", str(self.porta)], cwd=self.app, env=ambiente,
+                         "TQ_DB_PATH": str(self.db), "TQ_MODBUS_TIMEOUT": "0.6"})
+        self.processo = subprocess.Popen([sys.executable, "-B", "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(self.porta)], cwd=self.app, env=ambiente,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         for _ in range(160):
             if self.processo.poll() is not None:
@@ -152,7 +237,18 @@ class FluxosHTTP(unittest.TestCase):
             self.processo = None
 
     def http(self, caminho, corpo=None, chave=None, form=False, origem="streamlit"):
-        """Emite uma requisição HTTP real e preserva status, corpo e cabeçalhos."""
+        """Emite uma requisição HTTP real e preserva status, corpo e cabeçalhos.
+
+        Args:
+            caminho: Rota REST relativa, incluindo os parâmetros de consulta.
+            corpo: Dados a enviar ou None para leitura.
+            chave: UUID da intenção ou None para gerar um identificador.
+            form: Indica codificação de formulário do HTTP Sender.
+            origem: Estação identificada no cabeçalho da ordem.
+
+        Returns:
+            Código HTTP, corpo decodificado e cabeçalhos.
+        """
         headers = {}
         dados = None
         if corpo is not None:
@@ -172,8 +268,33 @@ class FluxosHTTP(unittest.TestCase):
             return resposta.status, json.loads(conteudo) if conteudo else None, resposta.headers
 
     def cmd(self, alvo, corpo, chave=None):
-        """Encaminha um comando JSON para seu endpoint público."""
+        """Encaminha um comando JSON para seu endpoint público.
+
+        Args:
+            alvo: Identificador da ação ou variável comandada.
+            corpo: Dados a enviar ou None para leitura.
+            chave: UUID da intenção ou None para gerar um identificador.
+
+        Returns:
+            Código de estado e corpo do retorno de comando.
+        """
         return self.http("/planta/comandos/" + alvo, corpo, chave)[:2]
+
+    def test_origem_independente(self):
+        """Uma boa leitura do Streamlit não encobre a falha do Retriever."""
+        atual = "/planta/medicoes/atual?origem="
+        ultima = "/planta/medicoes/ultima?origem=scadabr"
+        self.assertEqual(self.http(ultima)[0], 204)
+        foto = self.http(atual + "scadabr")[1]
+        self.http(atual + "streamlit")
+        self.assertEqual(self.http(ultima)[1], foto)
+        self.campo.invalido = True
+        self.assertEqual(self.http(atual + "scadabr")[0], 503)
+        self.campo.invalido = False
+        self.assertEqual(self.http(atual + "streamlit")[0], 200)
+        self.assertEqual(self.http(ultima)[0], 503)
+        self.assertEqual(self.http(atual + "scadabr")[0], 200)
+        self.assertEqual(self.http(ultima)[0], 200)
 
     def test_concorrencia_e_historico(self):
         """Confere as quatro aquisições simultâneas, persistência e consultas passivas."""
@@ -234,6 +355,14 @@ class FluxosHTTP(unittest.TestCase):
         with urlopen(req, timeout=3) as resposta:
             self.assertEqual(resposta.status, 200)
         self.assertEqual(self.campo.pulsos, 3)
+
+    def test_eco_e_precisao(self):
+        """Uma leitura posterior não encobre o eco incorreto de FC06."""
+        status, evento = self.cmd("setpoint", {"valor": 60.300000000000004})
+        self.assertEqual((status, evento["confirmado"]), (200, 60.3))
+        self.campo.eco_invalido = True
+        status, evento = self.cmd("setpoint", {"valor": 61.5})
+        self.assertEqual((status, evento["resultado"]), (202, "incerto"))
 
     def test_lote_scadabr(self):
         """Valida o lote antes da primeira escrita, incluindo sentinela e UUID repetido."""

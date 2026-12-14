@@ -2,7 +2,6 @@
 import ast
 import os
 import sys
-import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -18,14 +17,17 @@ sys.path.insert(0, str(APP))
 from Boundaries.Browser.estado import Session
 from Boundaries.Browser.coleta import agendar, recolher
 from Composition.Composition_Operation import Composition_Operation
-from Domains.Operation.DTOs.DTO_Unavailable import DTO_Unavailable
+from Exceptions.Exception_Unavailable import Exception_Unavailable
 from Domains.Operation.DTOs.DTO_Request import DTO_Request
 from Domains.Operation.Tools.Implementations.Tool_RestClient import Tool_RestClient
 
 
 class TesteOperacao(unittest.TestCase):
+    """Verifica efeitos observáveis de uma sessão de operação."""
+
     @classmethod
     def setUpClass(cls):
+        """Prepara os recursos compartilhados da classe de testes."""
         cls.b = Bancada()
         cls.http = servidor(cls.b, 19103)
         cls.worker = Thread(target=cls.http.serve_forever, daemon=True)
@@ -34,28 +36,32 @@ class TesteOperacao(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Libera os recursos da classe após o último ensaio."""
         cls.http.shutdown()
         cls.http.server_close()
         cls.worker.join()
 
     def setUp(self):
+        """Isola a bancada e registra a limpeza do teste."""
         self.b.erro = None
         self.b.historico = self.b.comando = "ok"
         self.b.ajustes.clear()
 
     def test_coleta_e_historico_independentes(self):
+        """Verifica a recuperação da leitura e a consulta independente de séries."""
         m = self.api.adquirir()
         self.assertEqual((m.nivel, m.vazao_entrada, m.pressao_recalque), (57.5,14.25,3.75))
         self.b.historico = "falha"
-        with self.assertRaises(DTO_Unavailable):
+        with self.assertRaises(Exception_Unavailable):
             self.api.historico()
         self.assertEqual(self.api.adquirir().id, 703)
         self.b.historico, self.b.erro = "ok", "atual"
         self.assertEqual([m.id for m in self.api.historico()], [701,702,703])
-        with self.assertRaises(DTO_Unavailable):
+        with self.assertRaises(Exception_Unavailable):
             self.api.adquirir()
 
     def test_pedidos(self):
+        """Confere confirmação, recusa e perda de resposta sem reenvio."""
         for alvo, valor in (("modo_automatico",0),("bomba_1",1),("bomba_2",0),("valvula_saida",1),("setpoint_nivel",62.5),("rearme",1)):
             with self.subTest(alvo=alvo):
                 p = DTO_Request(str(uuid4()),alvo,valor)
@@ -70,8 +76,10 @@ class TesteOperacao(unittest.TestCase):
         self.assertEqual(self.api.enviar(DTO_Request(str(uuid4()),"bomba_1",1)).resultado,"recusado")
 
     def test_falha_de_inicializacao_nao_publica_singleton_parcial(self):
+        """Exige nova tentativa segura após configuração inválida."""
         from unittest.mock import patch
         class OutraComposicao(Composition_Operation):
+            """Isola a construção concorrente em uma subclasse de teste."""
             pass
         with patch.dict(os.environ, API_URL="invalido"):
             with self.assertRaises(ValueError):
@@ -82,6 +90,7 @@ class TesteOperacao(unittest.TestCase):
         self.assertIsNot(instancias[0],Composition_Operation())
 
     def test_agenda_isolada_e_ciclo_dos_alarmes(self):
+        """Compara sessões, pausa, idade, reconhecimento e normalização."""
         uc = Composition_Operation().operacao
         s, outro = Session(), Session()
         self.assertTrue(s.venceu(10))
@@ -89,6 +98,8 @@ class TesteOperacao(unittest.TestCase):
         self.assertTrue(outro.venceu(13))
         s.programar(14, 5, True)
         self.assertFalse(s.venceu(100))
+        self.assertEqual(s.qualidade(datetime.now(timezone.utc)), "Aquisição pausada")
+        s.programar(101, 5, False)
         s.ultima = Tool_RestClient._medicao(self.b.medicao(705))
         agora = s.ultima.instante
         s.alarmes = uc.avaliar_alarmes(s.alarmes, s.ultima, s.qualidade(agora), s.pausada, agora)
@@ -111,6 +122,7 @@ class TesteOperacao(unittest.TestCase):
         self.assertEqual(s.qualidade(s.ultima.instante+timedelta(seconds=11)), "Vencida")
 
     def test_isolamento_do_dominio(self):
+        """Impede dependências externas ao contrato REST e laços em casos de uso."""
         arquivos = list((APP/"Domains/Operation/UseCases").glob("*.py"))
         for arquivo in arquivos:
             arvore=ast.parse(arquivo.read_text(encoding="utf8"))
@@ -121,6 +133,21 @@ class TesteOperacao(unittest.TestCase):
                     nome=n.module if isinstance(n,ast.ImportFrom) else n.names[0].name
                     self.assertNotIn(nome.split(".")[0], {"sqlalchemy","sqlite3","pyModbusTCP","Apps","Backend","servidor"})
 
+    def test_falha_antes_do_envio(self):
+        """Impede envio do pedido enfileirado depois de perder a aquisição."""
+        from concurrent.futures import Future
+        from unittest.mock import Mock
+
+        operacao = Composition_Operation().operacao
+        estado = Session(trabalho=Future(), tipo_trabalho="aquisicao", enviar_pedido=True)
+        estado.pedido = DTO_Request(str(uuid4()), "modo_automatico", 0)
+        estado.trabalho.set_exception(Exception_Unavailable("Aquisição indisponível."))
+        recolher(estado)
+        espiao = Mock(wraps=operacao)
+        agendar(estado, espiao, False, 11)
+        espiao.comandar.assert_not_called()
+        self.assertEqual(estado.retorno.resultado, "recusado")
+
     def test_um_trabalho_por_sessao_mesmo_em_timeout_e_pausa(self):
         """Um worker lento não cria outro pedido nem inicia coleta após pausa."""
         from unittest.mock import Mock
@@ -128,6 +155,11 @@ class TesteOperacao(unittest.TestCase):
         entrou = Event()
         foto = Tool_RestClient._medicao(self.b.medicao(703))
         def lenta():
+            """Retém a aquisição até a liberação pelo teste.
+
+            Returns:
+                Fotografia preparada pelo teste.
+            """
             entrou.set()
             self.assertTrue(liberar.wait(3))
             return foto
@@ -156,4 +188,3 @@ class TesteOperacao(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-

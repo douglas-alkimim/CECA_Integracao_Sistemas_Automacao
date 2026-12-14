@@ -20,7 +20,12 @@ class Bancada(BaseHTTPRequestHandler):
     flags = {"falha": False, "falha_hist": False, "perder": False, "corrida_auto": False}
 
     def json(self, conteudo, codigo=200):
-        """Devolve a situação HTTP e o JSON compatíveis com o contrato do backend."""
+        """Devolve a situação HTTP e o JSON compatíveis com o contrato do backend.
+
+        Args:
+            conteudo: Resposta JSON a devolver à IHM.
+            codigo: Código de estado HTTP.
+        """
         dados = json.dumps(conteudo, ensure_ascii=False).encode()
         self.send_response(codigo)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -40,7 +45,11 @@ class Bancada(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        """Diferencia aquisição, consulta ao histórico e confirmação correlacionada."""
+        """Diferencia aquisição, consulta ao histórico e confirmação correlacionada.
+
+        Returns:
+            Resultado do envio da resposta HTTP.
+        """
         caminho = urlsplit(self.path).path
         if caminho == "/planta/medicoes/atual":
             if self.flags["falha"]:
@@ -70,7 +79,11 @@ class Bancada(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        """Controla o substituto e recebe formulários publicados pelo ScadaBR real."""
+        """Controla o substituto e recebe formulários publicados pelo ScadaBR real.
+
+        Returns:
+            Resultado do envio da resposta ao publicador.
+        """
         corpo = self.rfile.read(int(self.headers["Content-Length"])).decode()
         if self.path == "/controle":
             mudancas = json.loads(corpo)

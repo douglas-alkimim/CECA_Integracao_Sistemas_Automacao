@@ -19,9 +19,9 @@
       "xid": "DS_TQ100_INTENCOES",
       "type": "VIRTUAL",
       "updatePeriodType": "HOURS",
-      "updatePeriods": 24,
       "enabled": true,
-      "name": "TQ-100 · Solicitações"
+      "name": "TQ-100 · Solicitações",
+      "updatePeriods": 24
     }
   ],
   "dataPoints": [
@@ -44,19 +44,19 @@
           "xid": "PED_TQ_NIVEL_ALTO",
           "type": "HIGH_LIMIT",
           "alarmLevel": "CRITICAL",
-          "alias": "◆ P1 · LT-101 · Nível ≥ 90%",
+          "limit": 89.9999999,
           "durationType": "SECONDS",
           "duration": 0,
-          "limit": 89.9999999
+          "alias": "◆ P1 · LT-101 · Nível ≥ 90%"
         },
         {
           "xid": "PED_TQ_NIVEL_BAIXO",
           "type": "LOW_LIMIT",
           "alarmLevel": "URGENT",
-          "alias": "▲ P2 · LT-101 · Nível baixo",
+          "limit": 20.0,
           "durationType": "SECONDS",
           "duration": 0,
-          "limit": 20
+          "alias": "▲ P2 · LT-101 · Nível baixo"
         }
       ],
       "engineeringUnits": "",
@@ -165,10 +165,10 @@
           "xid": "PED_TQ_PRESSAO_ALTA",
           "type": "HIGH_LIMIT",
           "alarmLevel": "URGENT",
-          "alias": "▲ P2 · PT-101 · Pressão alta",
+          "limit": 4.5,
           "durationType": "SECONDS",
           "duration": 0,
-          "limit": 4.5
+          "alias": "▲ P2 · PT-101 · Pressão alta"
         }
       ],
       "engineeringUnits": "",
@@ -379,10 +379,10 @@
           "xid": "PED_TQ_TRIP_N",
           "type": "MULTISTATE_STATE",
           "alarmLevel": "CRITICAL",
-          "alias": "◆ P1 · LT-101 · Proteção de nível",
+          "state": 1,
           "durationType": "SECONDS",
           "duration": 0,
-          "state": 1
+          "alias": "◆ P1 · LT-101 · Proteção de nível"
         }
       ],
       "engineeringUnits": "",
@@ -423,10 +423,10 @@
           "xid": "PED_TQ_TRIP_P",
           "type": "MULTISTATE_STATE",
           "alarmLevel": "CRITICAL",
-          "alias": "◆ P1 · PT-101 · Proteção de pressão",
+          "state": 1,
           "durationType": "SECONDS",
           "duration": 0,
-          "state": 1
+          "alias": "◆ P1 · PT-101 · Proteção de pressão"
         }
       ],
       "engineeringUnits": "",
@@ -456,11 +456,11 @@
       "purgeType": "YEARS",
       "pointLocator": {
         "dataType": "ALPHANUMERIC",
-        "valueRegex": "(?s)^\\s*(\\{.*\\})\\s*$",
         "ignoreIfMissing": false,
-        "valueFormat": "",
         "timeFormat": "",
-        "timeRegex": ""
+        "timeRegex": "",
+        "valueFormat": "",
+        "valueRegex": "(?s)^\\s*(\\{.*\\})\\s*$"
       },
       "eventDetectors": [],
       "engineeringUnits": "",
@@ -490,11 +490,11 @@
       "purgeType": "YEARS",
       "pointLocator": {
         "dataType": "ALPHANUMERIC",
-        "settable": true,
         "changeType": {
           "type": "NO_CHANGE",
           "startValue": ""
-        }
+        },
+        "settable": true
       },
       "eventDetectors": [],
       "engineeringUnits": "",
@@ -524,65 +524,68 @@
       "points": [
         {
           "dataPointId": "DP_INTENCAO_TQ100",
-          "parameterName": "intencao",
-          "includeTimestamp": false
+          "includeTimestamp": false,
+          "parameterName": "intencao"
         }
       ],
       "snapshotSendPeriodType": "MINUTES",
-      "name": "TQ-100 · Comandos REST",
-      "enabled": true,
-      "changesOnly": false,
+      "dateFormat": "DATE_FORMAT_BASIC",
       "cacheWarningSize": 100,
+      "changesOnly": false,
+      "enabled": true,
+      "name": "TQ-100 · Comandos REST",
+      "raiseResultWarning": true,
       "sendSnapshot": false,
       "snapshotSendPeriods": 5,
-      "url": "http://backend:8000/planta/comandos/scadabr",
-      "usePost": true,
       "staticHeaders": [],
       "staticParameters": [],
-      "raiseResultWarning": true,
-      "dateFormat": "DATE_FORMAT_BASIC"
+      "url": "http://backend:8000/planta/comandos/scadabr",
+      "usePost": true
     }
   ],
   "graphicalViews": [
     {
       "user": "admin",
       "anonymousAccess": "NONE",
-      "sharingUsers": [],
-      "name": "TQ-100 · Supervisão",
-      "xid": "GV_PLANTA_SUP",
       "viewComponents": [
         {
           "type": "HTML",
+          "content": "<iframe title=\"TQ-100\" src=\"uploads/Boundaries/Browser/painel.html?api=http://127.0.0.1:8000&periodo=5#supervisao\" style=\"border:0;display:block;width:min(1180px,94vw);height:920px;background:#f0f1ef\"></iframe>",
           "x": 0,
-          "y": 0,
-          "content": "<iframe title=\"TQ-100\" src=\"uploads/Boundaries/Browser/painel.html?api=__TQ_API_URL__#supervisao\" style=\"border:0;display:block;width:min(1180px,94vw);height:920px;background:#f0f1ef\"></iframe>"
+          "y": 0
         },
         {
           "type": "SCRIPT",
-          "x": 0,
-          "y": 0,
           "dataPointXid": "DP_INTENCAO_TQ100",
+          "bkgdColorOverride": null,
           "displayControls": false,
+          "nameOverride": null,
+          "script": "return '<i hidden data-tq-point=\"' + point.getId() + '\" data-tq-component=\"' + pointComponent.getId() + '\"></i>';",
           "settableOverride": true,
-          "script": "return '<i hidden data-tq-point=\"' + point.getId() + '\" data-tq-component=\"' + pointComponent.getId() + '\"></i>';"
+          "x": 0,
+          "y": 0
         }
       ],
-      "backgroundFilename": "uploads/Boundaries/Browser/fundo-tq100.png"
+      "sharingUsers": [],
+      "backgroundFilename": "uploads/Boundaries/Browser/fundo-tq100.png",
+      "name": "TQ-100 · Supervisão",
+      "xid": "GV_PLANTA_SUP"
     },
     {
       "user": "admin",
       "anonymousAccess": "NONE",
-      "sharingUsers": [],
-      "name": "TQ-100 · Tendências",
-      "xid": "GV_PLANTA_HIST",
       "viewComponents": [
         {
           "type": "HTML",
+          "content": "<iframe title=\"TQ-100\" src=\"uploads/Boundaries/Browser/painel.html?api=http://127.0.0.1:8000&periodo=5#tendencias\" style=\"border:0;display:block;width:min(1180px,94vw);height:920px;background:#f0f1ef\"></iframe>",
           "x": 0,
-          "y": 0,
-          "content": "<iframe title=\"TQ-100\" src=\"uploads/Boundaries/Browser/painel.html?api=__TQ_API_URL__#tendencias\" style=\"border:0;display:block;width:min(1180px,94vw);height:920px;background:#f0f1ef\"></iframe>"
+          "y": 0
         }
-      ]
+      ],
+      "sharingUsers": [],
+      "backgroundFilename": null,
+      "name": "TQ-100 · Tendências",
+      "xid": "GV_PLANTA_HIST"
     }
   ],
   "watchLists": [

@@ -1,3 +1,7 @@
 import { Composition_Operation } from "../../Composition/Composition_Operation.js";
 
-Composition_Operation.instancia().abrir.executar();
+/** Abre a interface de operação neste contexto do navegador. */
+export function iniciar() {
+  const operacao = Composition_Operation.instancia();
+  operacao.abrir.executar();
+}

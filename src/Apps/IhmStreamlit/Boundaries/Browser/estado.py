@@ -21,6 +21,7 @@ class Session:
     ultima: DTO_Measurement | None = None
     historico: tuple[DTO_Measurement, ...] = ()
     falha_atual: bool = False
+    dado_invalido: bool = False
     falha_historico: bool = False
     periodo: int = 5
     pausada: bool = False
@@ -83,6 +84,10 @@ class Session:
         Returns:
             Rótulo da disponibilidade da leitura que será mostrado na IHM.
         """
+        if self.pausada:
+            return "Aquisição pausada"
+        if self.dado_invalido:
+            return "Dado inválido"
         if self.falha_atual:
             return "Falha de aquisição"
         idade = self.idade(agora)

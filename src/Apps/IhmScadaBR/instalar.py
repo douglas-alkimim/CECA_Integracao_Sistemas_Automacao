@@ -1,11 +1,50 @@
 """Importa um projeto do TQ-100, conserva históricos e verifica a exportação nativa."""
 
 import json
+import re
+import yaml
+from urllib.parse import urlsplit
 import os
 from pathlib import Path
 import time
 
 from cliente_nativo import BASE_URL, GRUPOS_PROJETO, ClienteScadaBR, exportar_instancia, tem_flag
+
+
+def parametros():
+    """Carrega as opções privadas do importador.
+
+    Returns:
+        Endereços para o navegador e o Retriever e período em segundos.
+
+    Raises:
+        ValueError: Configuração incompleta ou inválida.
+    """
+    raiz = Path(__file__).resolve().parent
+    pasta = raiz.parent / "Config" if raiz.name == "app" else raiz.parents[1] / "Config"
+    try:
+        config = yaml.safe_load((pasta / "scadabr.yaml").read_text(encoding="utf-8"))
+        if type(config["periodo"]) is not int or not 1 <= config["periodo"] <= 3600:
+            raise ValueError("Período inválido.")
+        for chave in ("api_interna", "api_navegador"):
+            if not isinstance(config[chave], str) or not urlsplit(config[chave]).hostname:
+                raise ValueError("URL inválida.")
+        return config
+    except (KeyError, TypeError, ValueError, yaml.YAMLError) as erro:
+        raise ValueError("Confira a configuração de scadabr.yaml.") from erro
+
+
+def projeto_configurado():
+    """Prepara o mesmo projeto para verificação ou importação.
+
+    Returns:
+        Objetos nativos com endereços e períodos desta instalação.
+    """
+    config = parametros()
+    arquivo = Path(os.getenv("PROJECT_FILE", Path(__file__).parent / "Config/projeto.json"))
+    backend = os.getenv("BACKEND_URL", config["api_interna"])
+    periodo = int(os.getenv("SCADABR_PERIODO") or config["periodo"])
+    return configurar(arquivo, backend, periodo)
 
 
 def configurar(arquivo, backend, periodo):
@@ -22,9 +61,27 @@ def configurar(arquivo, backend, periodo):
     Raises:
         ValueError: O período solicitado está fora da faixa de 1 a 3600 segundos.
     """
-    api_publica = os.getenv("TQ_API_URL", "http://127.0.0.1:8000").rstrip("/")
-    texto = arquivo.read_text(encoding="utf-8-sig").replace("__TQ_API_URL__", api_publica)
-    projeto = json.loads(texto)
+    api_publica = (os.getenv("TQ_API_URL") or parametros()["api_navegador"]).rstrip("/")
+    for url in (api_publica, backend):
+        partes = urlsplit(url)
+        if (
+            partes.scheme not in ("http", "https")
+            or not partes.hostname
+            or partes.query
+            or partes.fragment
+            or re.search(r'[\s"<>]', url)
+        ):
+            raise ValueError("Confira os endereços HTTP de scadabr.yaml.")
+    projeto = json.loads(arquivo.read_text(encoding="utf-8-sig"))
+    # A exportação nativa já contém a URL da instalação anterior.
+    for vista in projeto["graphicalViews"]:
+        for componente in vista["viewComponents"]:
+            if componente["type"] == "HTML":
+                componente["content"] = re.sub(
+                    r'painel\.html\?[^#"]+#',
+                    f"painel.html?api={api_publica}&periodo={periodo}#",
+                    componente["content"],
+                )
     if not 1 <= periodo <= 3600:
         raise ValueError("O período deve estar entre 1 e 3600 segundos.")
     for fonte in projeto["dataSources"]:
@@ -74,6 +131,7 @@ def vistas(cliente, projeto):
 
     class Opcoes(HTMLParser):
         """Lê identificadores e rótulos do seletor de vistas do editor nativo."""
+
         def __init__(self):
             """Inicializa as dependências e os dados necessários à instância."""
             super().__init__()
@@ -129,9 +187,8 @@ def instalar():
         RuntimeError: A instância nativa não confirmou a operação ou a integridade da configuração.
         ValueError: A configuração ou um valor obrigatório está fora do perfil esperado.
     """
-    arquivo = Path(os.getenv("PROJECT_FILE", Path(__file__).parent / "Config/projeto.json"))
     destino = Path(os.getenv("EXPORT_FILE", "/entrega/scadabr.json"))
-    projeto = configurar(arquivo, os.getenv("BACKEND_URL", "http://backend:8000"), int(os.getenv("SCADABR_PERIODO", "5")))
+    projeto = projeto_configurado()
     cliente = ClienteScadaBR()
     cliente.login()
     importar(cliente, projeto)
@@ -144,7 +201,18 @@ def instalar():
         if set(previstos) != {o["xid"] for o in efetivo[grupo]}:
             raise RuntimeError("Objetos ausentes no grupo " + grupo)
         for item in efetivo[grupo]:
-            for chave in ("url", "enabled", "dataSourceXid", "points", "viewComponents", "backgroundFilename", "changesOnly", "sendSnapshot", "eventDetectors"):
+            for chave in (
+                "url",
+                "updatePeriods",
+                "enabled",
+                "dataSourceXid",
+                "points",
+                "viewComponents",
+                "backgroundFilename",
+                "changesOnly",
+                "sendSnapshot",
+                "eventDetectors",
+            ):
                 original = previstos[item["xid"]]
                 if chave in original and chave in ("viewComponents", "eventDetectors"):
                     recebidos = item.get(chave, [])

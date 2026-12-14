@@ -14,7 +14,7 @@ from urllib.request import urlopen
 
 RAIZ = Path(__file__).resolve().parents[3]
 DB = """import json,sqlite3
-with sqlite3.connect('file:/dados/planta_nivel.db?mode=ro',uri=True) as db:
+with sqlite3.connect('file:/Data/database.db?mode=ro',uri=True) as db:
     db.row_factory=sqlite3.Row
     db.execute("BEGIN")
     snapshot={nome:[dict(r) for r in db.execute("select * from "+nome+" order by id")]
@@ -24,7 +24,14 @@ with sqlite3.connect('file:/dados/planta_nivel.db?mode=ro',uri=True) as db:
 
 
 def _compose(*args):
-    """Executa Docker Compose no projeto de ensaio selecionado explicitamente."""
+    """Executa Docker Compose no projeto de ensaio selecionado explicitamente.
+
+    Args:
+        *args: Argumentos posicionais recebidos pela operação.
+
+    Returns:
+        Saída textual do comando Compose.
+    """
     return subprocess.run(
         ["docker", "compose", "-f", str(RAIZ / "src/Docker/compose.yaml"), *args],
         cwd=RAIZ, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -33,22 +40,34 @@ def _compose(*args):
 
 
 def _ler(path):
-    """Decodifica uma evidência JSON em UTF-8, inclusive com BOM."""
+    """Decodifica uma evidência JSON em UTF-8, inclusive com BOM.
+
+    Args:
+        path: Caminho do arquivo JSON de evidência.
+
+    Returns:
+        Conteúdo JSON decodificado.
+    """
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def _gravar(path, dados):
-    """Grava uma evidência externa à árvore de fontes."""
+    """Grava uma evidência externa à árvore de fontes.
+
+    Args:
+        path: Caminho do arquivo JSON de evidência.
+        dados: Conteúdo serializável em JSON.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _parametrizar(valor, api_publica):
-    """Substitui o marcador de API em todos os textos do projeto nativo.
+    """Ajusta a URL e o período padrão das vistas à instalação de ensaio.
 
     Args:
         valor: Estrutura JSON lida de `Config/projeto.json`.
-        api_publica: URL que o instalador grava no lugar de `__TQ_API_URL__`.
+        api_publica: URL que o instalador grava nas vistas deste ambiente.
 
     Returns:
         Cópia da estrutura com os textos substituídos.
@@ -58,7 +77,7 @@ def _parametrizar(valor, api_publica):
     if isinstance(valor, list):
         return [_parametrizar(item, api_publica) for item in valor]
     if isinstance(valor, str):
-        return valor.replace("__TQ_API_URL__", api_publica)
+        return valor.replace("http://127.0.0.1:8000&periodo=5", api_publica + "&periodo=" + os.getenv("TQ_PERIODO_SCADA", "5"))
     return valor
 
 
@@ -119,14 +138,14 @@ def _medir():
         banco = json.loads(_compose("exec", "-T", "backend", "python", "-c", DB))
         logs = _compose("logs", "--no-color", "--no-log-prefix", "backend", "campo")
         origens = Counter(re.findall(r'GET /planta/medicoes/atual\?origem=(\w+) HTTP/1\.1" 200', logs))
-        passos = len(re.findall(r"tq100\.campo leitura=\d+", logs))
+        leituras = len(re.findall(r"tq100\.campo leitura=\d+", logs))
         total = len(banco["medicoes"])
         # Leitura passiva de confirmação de comando também usa FC04 e não cria linha.
-        if total == sum(origens.values()) and passos >= total:
-            return {"aquisicoes": dict(origens), "passos_modbus": passos,
+        if total == sum(origens.values()) and leituras >= total:
+            return {"aquisicoes": dict(origens), "leituras_modbus": leituras,
                     "novas_linhas": total}, banco
         time.sleep(0.25)
-    raise ValueError(f"SQLite {total}, HTTP {origens}, passos de campo {passos}")
+    raise ValueError(f"SQLite {total}, HTTP {origens}, leituras de campo {leituras}")
 
 
 def _validar_persistencia(antes, depois, base_api):
@@ -164,7 +183,11 @@ def _validar_persistencia(antes, depois, base_api):
 
 
 def main():
-    """Executa uma fase, conservando as provas do ensaio no diretório solicitado."""
+    """Executa uma fase, conservando as provas do ensaio no diretório solicitado.
+
+    Raises:
+        ValueError: Entrada ou condição da bancada incompatível com o ensaio.
+    """
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("fase", choices=["inicio", "antes-reinicio", "depois-reinicio"])
     p.add_argument("--saida", type=Path, required=True)
@@ -174,7 +197,7 @@ def main():
         p.error("Informe COMPOSE_PROJECT_NAME e TQ_TEST_API da instalação de teste.")
     contagem, banco = _medir()
     recibo = {"utc": datetime.now(timezone.utc).isoformat(), "projeto": os.environ["COMPOSE_PROJECT_NAME"],
-              "raiz_extraida": str(RAIZ), "contagem": contagem, "nativo": _exportacao(args.exportacao)}
+              "raiz": str(RAIZ), "contagem": contagem, "nativo": _exportacao(args.exportacao)}
     snapshot = args.saida / "sqlite-antes-reinicio.json"
     if args.fase == "antes-reinicio":
         if not all(contagem["aquisicoes"].get(origem, 0) for origem in ("streamlit", "scadabr")):

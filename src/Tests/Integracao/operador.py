@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from playwright.sync_api import Error as ErroNavegador
 from playwright.sync_api import TimeoutError as TempoDeInteracao
 from playwright.sync_api import expect, sync_playwright
 
@@ -21,12 +22,24 @@ ALVOS_ST = {"modo_automatico":"Modo HS-100", "bomba_1":"Bomba P-101", "bomba_2":
 
 
 def agora():
-    """Obtém instante de observação com offset do ensaio."""
+    """Obtém instante de observação com offset do ensaio.
+
+    Returns:
+        Data e hora locais no formato ISO 8601.
+    """
     return datetime.now(LOCAL).isoformat(timespec="milliseconds")
 
 
 def valor_exibido(texto, chave):
-    """Interpreta o número, a unidade ou o estado exibido ao operador."""
+    """Interpreta o número, a unidade ou o estado exibido ao operador.
+
+    Args:
+        texto: Valor com unidade ou legenda da tela.
+        chave: Chave da variável lida.
+
+    Returns:
+        Número de engenharia ou estado discreto correspondente.
+    """
     texto = texto.strip()
     if chave in ESTADOS and texto in ESTADOS[chave]:
         return ESTADOS[chave].index(texto)
@@ -34,16 +47,37 @@ def valor_exibido(texto, chave):
 
 
 def selecionar(pagina, rotulo, opcao):
-    """Utiliza o seletor acessível da entrada Streamlit."""
+    """Utiliza o seletor acessível da entrada Streamlit.
+
+    Args:
+        pagina: Página Streamlit da sessão de ensaio.
+        rotulo: Texto acessível do seletor.
+        opcao: Opção exata a selecionar.
+    """
     controle = pagina.get_by_test_id("stSelectbox").filter(has=pagina.get_by_text(rotulo,exact=True))
-    controle.locator("[data-baseweb='select']").click()
-    pagina.get_by_role("option", name=opcao, exact=True).click()
+    # O fragmento pode ser redesenhado com a lista aberta. Reabrir a lista é
+    # uma interação local. O envio do pedido continua sendo um clique único.
+    for tentativa in range(3):
+        try:
+            controle.locator("[data-baseweb='select']").click(timeout=6000)
+            pagina.get_by_role("option", name=opcao, exact=True).click(timeout=3000)
+            return
+        except TempoDeInteracao:
+            if tentativa == 2:
+                raise
+            pagina.keyboard.press("Escape")
 
 
 class Ensaio:
     """Coordena observações passivas e cliques reais no perfil acadêmico local."""
 
     def __init__(self, cfg, browser):
+        """Abre duas páginas e prepara a matriz de comparação.
+
+        Args:
+            cfg: Endereços, modo e diretórios da rodada.
+            browser: Navegador Playwright iniciado pela bancada.
+        """
         self.cfg = cfg
         self.out = cfg.saida
         self.out.mkdir(parents=True,exist_ok=True)
@@ -59,7 +93,17 @@ class Ensaio:
         assert len(self.catalogo)==9
 
     def get(self, caminho):
-        """Obtém evidência de API em operação passiva para não criar amostras."""
+        """Obtém evidência de API em operação passiva para não criar amostras.
+
+        Args:
+            caminho: Rota REST relativa, incluindo os parâmetros de consulta.
+
+        Returns:
+            Resposta JSON da consulta de verificação.
+
+        Raises:
+            ValueError: Entrada ou condição da bancada incompatível com o ensaio.
+        """
         permitidos = ("/planta/variaveis","/planta/medicoes/historico","/planta/eventos","/planta/comandos/intencoes/")
         if not caminho.startswith(permitidos):
             raise ValueError(caminho)
@@ -67,6 +111,12 @@ class Ensaio:
             return json.load(r)
 
     def anotar(self, tarefa, **dados):
+        """Registra uma observação com horário local.
+
+        Args:
+            tarefa: Descrição da ação observada.
+            **dados: Campos observados durante a tarefa.
+        """
         self.reg["tarefas"].append({"tarefa":tarefa,"instante":agora(),**dados})
 
     def abrir(self):
@@ -82,16 +132,38 @@ class Ensaio:
         self.anotar("Sessões abertas com as duas supervisões exibindo qualidade Boa")
 
     def boa(self):
+        """Espera qualidade boa nas duas estações."""
         expect(self.tela.locator("#qualidade")).to_contain_text("Boa",timeout=45000)
         expect(self.st.locator(".tq-cab strong").first).to_have_text("Boa",timeout=45000)
 
     def captura(self, objeto, nome):
+        """Guarda uma imagem estável da tela ou do componente.
+
+        Args:
+            objeto: Página ou componente a capturar.
+            nome: Nome da evidência sem extensão.
+
+        Returns:
+            Nome do arquivo gerado.
+        """
         arquivo = self.cfg.modo+"-"+nome+".png"
-        objeto.screenshot(path=str(self.out/arquivo), timeout=20000,animations="disabled")
+        # O fragmento Streamlit pode substituir o nó enquanto o Chromium
+        # posiciona a câmera. Repita apenas a captura, nunca o comando.
+        for tentativa in range(3):
+            try:
+                objeto.screenshot(path=str(self.out/arquivo), timeout=20000,animations="disabled")
+                break
+            except ErroNavegador as erro:
+                if tentativa == 2 or "not attached" not in str(erro):
+                    raise
         return arquivo
 
     def atuais(self, nome):
-        """Correlaciona os nove valores lidos e o ID obtidos no mesmo instante do DOM."""
+        """Correlaciona os nove valores lidos e o ID obtidos no mesmo instante do DOM.
+
+        Args:
+            nome: Estação avaliada, Streamlit ou ScadaBR.
+        """
         if nome=="Streamlit":
             raiz = self.st.locator("body")
             expect(raiz.locator("[data-indicador]")).to_have_count(9,timeout=30000)
@@ -106,6 +178,8 @@ class Ensaio:
             foto=self.captura(self.tela.locator("#atuais"),"sc-atuais")
         registros=self.get("/planta/medicoes/historico?quantidade=5000")
         amostra=next(l for l in registros if l["id"]==int(ident))
+        if self.cfg.modo == "substituto":
+            assert (amostra["vazao_entrada"], amostra["vazao_saida"], amostra["pressao_recalque"]) == (12, 6, 2.5)
         assert {linha[0] for linha in linhas}==set(self.catalogo)
         for k,tag,valor in linhas:
             assert self.catalogo[k]["tag"] in tag,(k,tag)
@@ -115,11 +189,18 @@ class Ensaio:
         self.anotar("Comparação de nove indicadores atuais",ihm=nome,id=amostra["id"])
 
     def tendencias(self, nome):
-        """Compara cada ponto histórico visível com IDs e valores do histórico REST."""
+        """Compara cada ponto histórico visível com IDs e valores do histórico REST.
+
+        Args:
+            nome: Estação avaliada, Streamlit ou ScadaBR.
+        """
         if nome=="Streamlit":
             self.st.get_by_text("Tendências",exact=True).first.click()
             raiz=self.st.locator(".tq-tendencias")
             expect(raiz.locator("[data-tendencia]")).to_have_count(9,timeout=25000)
+            if self.cfg.modo == "integrado":
+                self.st.get_by_text("1 min", exact=True).first.click()
+                expect(raiz).to_have_attribute("data-minutos", "1", timeout=12000)
             linhas=raiz.evaluate("""e=>[...e.querySelectorAll('[data-tendencia]')].map(n=>[
                 n.dataset.tendencia,[...n.querySelectorAll('circle title')].map(t=>t.textContent)])""")
             foto=self.captura(raiz,"st-tendencias")
@@ -136,12 +217,18 @@ class Ensaio:
                     validos=[a for a in candidatos if (not ids or a["id"]>ids[-1]) and abs(a[k]-valor_exibido(valor,k))<=0.0051]
                     assert validos,(k,data,valor,candidatos)
                     ids.append(validos[0]["id"])
+                if self.cfg.modo == "integrado":
+                    inicio, fim = (datetime.fromisoformat(p.split(" · ", 1)[0]) for p in (pontos[0], pontos[-1]))
+                    assert (fim - inicio).total_seconds() <= 60
                 self._curva(nome,k,ids,foto,"Instante e valor de cada marcador")
             self.st.get_by_text("Supervisão",exact=True).first.click()
         else:
             self.tela.get_by_role("button",name="Tendências",exact=True).click()
             raiz=self.tela.locator("#graficos")
             expect(raiz.locator("[data-tendencia]")).to_have_count(9,timeout=35000)
+            if self.cfg.modo == "integrado":
+                self.tela.locator("#janela").select_option("1")
+                expect(raiz).to_have_attribute("data-minutos", "1", timeout=12000)
             linhas=raiz.evaluate("""e=>[...e.querySelectorAll('[data-tendencia]')].map(n=>[n.dataset.tendencia,
                      [...n.querySelectorAll('circle')].map(c=>Number(c.getAttribute('cy'))),
                      [...n.querySelectorAll('svg text')].slice(-2).map(t=>t.textContent)])""")
@@ -150,12 +237,28 @@ class Ensaio:
             qtd=len(linhas[0][1])
             assert qtd>0
             def hora(a):
+                """Formata o instante local para comparação com o eixo horizontal.
+
+                Args:
+                    a: Medição identificada pelo instante UTC.
+
+                Returns:
+                    Hora local no formato HH:MM:SS.
+                """
                 return datetime.fromisoformat(a["instante"]).astimezone(LOCAL).strftime("%H:%M:%S")
             # Os círculos do ScadaBR não expõem IDs no DOM. Identificar o recorte
             # pelo par de horários e por todas as ordenadas dos nove sinais.
             janelas=[hist[i:i+qtd] for i in range(max(0,len(hist)-qtd-25),len(hist)-qtd+1)
                 if [hora(hist[i]),hora(hist[i+qtd-1])]==linhas[0][2]]
             def coincide(janela):
+                """Verifica horários e ordenadas da janela nas nove séries.
+
+                Args:
+                    janela: Recorte temporal candidato do histórico REST.
+
+                Returns:
+                    Verdadeiro quando todos os pontos correspondem.
+                """
                 for k,ys,_ in linhas:
                     f=self.catalogo[k]
                     if len(ys)!=len(janela): return False
@@ -165,6 +268,9 @@ class Ensaio:
                 return True
             encontradas=[janela for janela in janelas if coincide(janela)]
             assert len(encontradas)==1,(len(encontradas),qtd,linhas[0][2],len(hist))
+            if self.cfg.modo == "integrado":
+                inicio, fim = (datetime.fromisoformat(a["instante"]) for a in (encontradas[0][0], encontradas[0][-1]))
+                assert (fim - inicio).total_seconds() <= 60
             ids=[a["id"] for a in encontradas[0]]
             for k,_,_ in linhas:
                 self._curva(nome,k,ids,foto,"Horários da janela e coordenadas dos marcadores na escala nativa")
@@ -172,11 +278,32 @@ class Ensaio:
         self.anotar("Nove tendências comparadas e retorno à supervisão",ihm=nome)
 
     def _curva(self,nome,k,ids,foto,metodo):
+        """Grava a comparação dos pontos da variável com o histórico.
+
+        Args:
+            nome: Estação avaliada, Streamlit ou ScadaBR.
+            k: Chave da variável no catálogo.
+            ids: Identificadores das amostras comparadas.
+            foto: Arquivo da captura associada à curva.
+            metodo: Critério de correspondência aplicado à série.
+        """
         self.reg["matriz"][f"{nome}/histórico/{k}"]={"tag":self.catalogo[k]["tag"],"primeiro_id":ids[0],"ultimo_id":ids[-1],
             "quantidade":len(ids),"ids_conferidos":ids,"comparacao":metodo,"captura":foto}
 
     def comandar(self,nome,alvo,valor):
-        """Emite um clique, exige retorno em tela e concilia com auditoria passiva."""
+        """Emite um clique, exige retorno em tela e concilia com auditoria passiva.
+
+        Args:
+            nome: Estação avaliada, Streamlit ou ScadaBR.
+            alvo: Identificador da ação ou variável comandada.
+            valor: Valor solicitado pelo operador.
+
+        Returns:
+            Evento de confirmação correlacionado ao comando.
+
+        Raises:
+            AssertionError: A operação observada divergiu do resultado esperado.
+        """
         existentes={e["id"] for e in self.get("/planta/eventos?quantidade=50")}
         if nome=="Streamlit":
             selecionar(self.st,"Equipamento ou ação",ALVOS_ST[alvo])
@@ -241,10 +368,8 @@ class Ensaio:
         selecionar(self.st,"Equipamento ou ação",ALVOS_ST["bomba_1"])
         enviar=self.st.get_by_role("button",name="Enviar pedido")
         expect(enviar).to_be_enabled(timeout=20000)
-        self.st.get_by_text("Pausar aquisição",exact=True).click()
         try:
-            # A coleta voluntariamente pausada retém um curto intervalo de
-            # validade. O outro operador muda o modo antes da próxima leitura.
+            # A segunda estação troca o modo dentro de um período de 10 s.
             self.comandar("ScadaBR","modo_automatico",1)
             expect(enviar).to_be_enabled(timeout=3000)
             anteriores={e["id"] for e in self.get("/planta/eventos?quantidade=25")}
@@ -257,7 +382,6 @@ class Ensaio:
             self.anotar("Atuação recusada após outra IHM selecionar AUTO",evento=recusas[0]["id"],
                          motivo=recusas[0]["descricao"],captura=self.captura(self.st,"recusa-auto"))
         finally:
-            self.st.get_by_text("Pausar aquisição",exact=True).click()
             selecionar(self.st,"Período de aquisição","2 s")
 
     def normal(self):
@@ -288,7 +412,14 @@ class Ensaio:
         self.captura(self.sc,"sc-supervisao")
 
     def fase(self,nome):
-        """Entrega ao integrador o controle de cada perturbação fora das IHMs."""
+        """Entrega ao integrador o controle de cada perturbação fora das IHMs.
+
+        Args:
+            nome: Etapa de controle da bancada de campo.
+
+        Raises:
+            TimeoutError: A bancada não confirmou a etapa no prazo.
+        """
         pronto=self.cfg.controle/(nome+".pronto")
         pronto.write_text(agora(),encoding="utf8")
         print("Aguardando",nome,flush=True)
@@ -298,7 +429,11 @@ class Ensaio:
             time.sleep(0.4)
 
     def recusa_scada(self):
-        """Opera duas estações durante a janela entre amostras nativas."""
+        """Opera duas estações durante a janela entre amostras nativas.
+
+        Raises:
+            AssertionError: A operação observada divergiu do resultado esperado.
+        """
         botao=self.tela.locator('[data-alvo="bomba_1"][data-v="0"]')
         for tentativa in range(3):
             self.comandar("Streamlit","modo_automatico",0)
@@ -306,6 +441,11 @@ class Ensaio:
             self.st.get_by_test_id("stRadio").filter(has_text="Estado solicitado").get_by_text(
                 "Automático",exact=True).click()
             def identificador():
+                """Lê o número da aquisição apresentado no ScadaBR.
+
+                Returns:
+                    ID numérico da medição apresentada.
+                """
                 return int(re.search(r"amostra\s*(\d+)",self.tela.locator("#ultima").inner_text())[1])
             anterior=identificador()
             fim=time.monotonic()+12
@@ -336,22 +476,27 @@ class Ensaio:
                 expect(self.tela.locator("#retorno")).to_contain_text("Recusado",timeout=20000)
                 assert self.get("/planta/comandos/intencoes/"+ev["intencao"])["id"]==ev["id"]
                 self.reg["comandos"].append(ev)
-                self.anotar("DTO_Request nativo recusado após o outro operador selecionar AUTO",ihm="ScadaBR",
+                self.anotar("Pedido nativo recusado após o outro operador selecionar AUTO",ihm="ScadaBR",
                              evento=ev["id"],tentativa=tentativa+1,captura=self.captura(self.sc,"recusa-scada"))
                 return
         raise AssertionError("A recusa pela segunda origem não foi demonstrada nas janelas de coleta.")
 
     def alarmes(self):
-        """Exerce reconhecimento, falha e recuperação com estímulos externos sincronizados."""
+        """Exerce reconhecimento, falha e recuperação com estímulos externos sincronizados.
+
+        Raises:
+            AssertionError: A operação observada divergiu do resultado esperado.
+            ValueError: Entrada ou condição da bancada incompatível com o ensaio.
+        """
         if self.cfg.controle is None: raise ValueError("--controle é necessário em alarmes")
         self.cfg.controle.mkdir(parents=True,exist_ok=True)
         if any(self.cfg.controle.glob("*.ok")): raise ValueError("Usar uma pasta de controle nova.")
         self.abrir()
         self.recusa_scada()
         condicoes=(
-            ("01-alto",("Nível ≥ 90%","Proteção de nível"),("Nível ≥ 90%","Proteção de nível")),
+            ("01-alto",("Nível ≥ 90%","Intertravamento de nível ativo"),("Nível ≥ 90%","Intertravamento de nível ativo")),
             ("02-baixo",("Nível < 20%","Desvio da referência"),("Nível < 20%","Desvio da referência")),
-            ("03-pressao",("Pressão > 4,5 bar","Proteção de pressão"),("Pressão > 4,5 bar","Proteção de pressão")),
+            ("03-pressao",("Pressão > 4,5 bar","Intertravamento de pressão ativo"),("Pressão > 4,5 bar","Intertravamento de pressão ativo")),
         )
         for fase,nomes_st,nomes_sc in condicoes:
             self.fase(fase)
@@ -362,13 +507,13 @@ class Ensaio:
                 expect(sc_al).to_be_visible(timeout=35000)
             sc_al.get_by_role("button",name="Reconhecer").click()
             self.st.get_by_role("button",name="Reconhecer alarmes").click()
-            expect(st_al).to_have_count(0,timeout=15000)
-            expect(sc_al).to_have_count(0,timeout=15000)
+            expect(st_al).to_contain_text("reconhecido",timeout=15000)
+            expect(sc_al).to_contain_text("reconhecido",timeout=15000)
             self.anotar("Ocorrências ativas e reconhecimento",fase=fase,streamlit=self.st.locator(".tq-al").all_inner_texts(),
                 scadabr=self.tela.locator("#alarmes li").all_inner_texts(),capturas=[
                     self.captura(self.st,fase+"-st"),self.captura(self.tela.locator("#alarmes"),fase+"-sc")])
         self.fase("03b-retida")
-        expect(self.tela.locator("label").filter(has_text="Proteção retida · rearme disponível")).to_be_visible(timeout=35000)
+        expect(self.tela.locator("label").filter(has_text="Proteção retida — rearme disponível")).to_be_visible(timeout=35000)
         self.comandar("ScadaBR","rearme",1)
         fim=time.monotonic()+30
         while time.monotonic()<fim:
@@ -459,7 +604,7 @@ class Ensaio:
 def principal():
     """Seleciona a bancada e a modalidade de comprovação."""
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--modo",required=True,choices=["integrado","restauro","alarmes"])
+    p.add_argument("--modo",required=True,choices=["integrado","restauro","alarmes","substituto"])
     p.add_argument("--controle",type=Path)
     p.add_argument("--espera",type=int,default=480)
     p.add_argument("--chromium",default=os.getenv("TQ_TEST_CHROMIUM") or os.getenv("CHROMIUM_PATH"))
@@ -488,4 +633,3 @@ def principal():
 
 if __name__=="__main__":
     principal()
-
